@@ -1,3 +1,13 @@
+2.0.6 (2026-11-30)
+LEI codes: client confirmation
+- LEI codes (GoGetSSL): an order the issuer is still working on no longer
+  ends as failed. Right after ordering the LEI can be reported as failed
+  for a few minutes; the module now keeps it as pending and reads it
+  again, so the client gets the confirmation step.
+- LEI codes: the confirmation button on the client page reads
+  "Verify LEI code". The client checks the data and clicks it; the module
+  then sends the confirmation to the LEI issuer.
+
 2.0.5 (2026-11-27)
 Renewal switches, setup wizard and admin screen fixes
 - Settings > SSL Certificates: "Create Automatic Renewal Invoice" and
