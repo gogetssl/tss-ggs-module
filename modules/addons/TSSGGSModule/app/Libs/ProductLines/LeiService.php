@@ -15,8 +15,9 @@ use TSSGGSModule\App\Libs\Certificates\CertificateService;
  * number, jurisdiction, addresses) and the person signing the application.
  *
  * order.status is the general cycle: processing (new_order, renew, processing), pending (the issuer waits for the
- * client's confirmation, or finishes), active, failed (the issuer refused the submission), cancelled, revoked (by the
- * issuer), expired. items[].status is the exact stage, as the gateway's database has it: need_action (the client
+ * client's confirmation, or finishes), active, failed, cancelled, revoked (by the issuer), expired. failed is kept as
+ * pending in WHMCS (Vlad, 2026-11-30): the gateway reports items[].status "pending" as failed, also while the issuer still
+ * works on the record (sandbox: failed for a few minutes, then need_action), so the order stays open and is read again. items[].status is the exact stage, as the gateway's database has it: need_action (the client
  * confirms the submitted data: POST /lei/{id}/confirm) -> user_confirmed -> pre_issue -> active. The data shown for the
  * confirmation is the submitted organization and signatory: the issuer's own data is not available before issue.
  * Submitted data can not be changed (a client with wrong data contacts support; an LEI no longer needed is cancelled).
@@ -42,6 +43,9 @@ class LeiService extends GatewayOrderService
 
     /** terms the gateway sells (months) */
     const TERMS = [12, 24, 36, 48, 60];
+
+    /** final order statuses: as for the other product types, without failed (kept as pending, see applyDetails) */
+    const FINAL_STATUSES = ['active', 'expired', 'cancelled', 'rejected', 'revoked', 'refunded'];
 
     /** items[].status stages that refine an open order (order.status processing / pending) */
     const STAGES = ['need_action', 'user_confirmed', 'pre_issue'];
@@ -434,7 +438,6 @@ class LeiService extends GatewayOrderService
 
     /**
      * The status to show: the exact stage (items[].status) while the order is open, else the order's status.
-     * items[].status alone can mislead: "pending" there is a submission the issuer refused (order.status failed).
      */
     public static function displayStatus(array $stored)
     {
@@ -512,6 +515,18 @@ class LeiService extends GatewayOrderService
     }
 
     // ------------------------------------------------------------------ hooks
+
+    /** the gateway's failed is pending in WHMCS: the order stays open and the client page and the cron keep reading it */
+    protected static function applyDetails(array $stored, $response)
+    {
+        $stored = parent::applyDetails($stored, $response);
+        if(($stored['status'] ?? '') === 'failed')
+        {
+            $stored['status'] = 'pending';
+        }
+
+        return $stored;
+    }
 
     protected static function applyItem(array $stored, array $item)
     {
