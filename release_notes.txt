@@ -1,3 +1,23 @@
+2.2.0 (2026-12-01)
+CodeGuard renews as a subscription
+- TheSSLStore renews a CodeGuard licence by itself on its renewal date and
+  charges you until it is cancelled. The module now bills CodeGuard like
+  ACME and Plan + Automate: with the settings of Settings > Automated SSL >
+  Renewals (Subscription Billing) - renewal invoice the set days before,
+  payment term, expiry notice, "Terminate Unpaid Subscriptions".
+- The service falls due on TheSSLStore's renewal date. A paid renewal
+  orders nothing: the licence simply continues.
+- A renewal still unpaid after its due date ends the licence the day
+  before TheSSLStore would renew it, so you are not charged for a period
+  nobody paid; the service is terminated.
+- CodeGuard services stay monthly or yearly recurring products; upgrades
+  work as before.
+- All subscriptions (ACME, Plan + Automate, CodeGuard): when a
+  subscription ends unpaid, its open renewal invoice is cancelled, so the
+  client gets no more reminders. On WHMCS 9 the module cancels it the way
+  the admin area does (with a credit note). An invoice that could not be
+  cancelled is named in the activity log.
+
 2.1.1 (2026-12-01)
 Mark certificates in the GoGetSSL Module
 - GoGetSSL Module with a connected TheSSLStore account (Settings > API,
