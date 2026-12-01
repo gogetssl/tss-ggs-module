@@ -489,6 +489,11 @@ class Writer
                 // CodeGuard licence (CodeGuardService::stored())
                 $written['requests'][] = $this->insertRequest($rec['service_id'], 'codeguard', $rec['codeguard'], (string)$rec['request_status'], $api, $whmcs, (int)($prices['invoiceid'] ?? 0));
             }
+            if(!empty($rec['markcertificate']))
+            {
+                // mark certificate order (MarkCertificateService::stored())
+                $written['requests'][] = $this->insertRequest($rec['service_id'], \TSSGGSModule\App\Libs\ProductLines\MarkCertificateService::REQUEST_NAME, $rec['markcertificate'], (string)$rec['request_status'], $api, $whmcs, (int)($prices['invoiceid'] ?? 0));
+            }
             if(!empty($rec['autoinstall']))
             {
                 $state = $rec['autoinstall'];

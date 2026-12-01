@@ -323,9 +323,22 @@ class TssReader extends AbstractReader
         return strpos($code, 'cg_') === 0 || strpos($code, 'codeguard') !== false;
     }
 
+    /** Mark certificates (DigiCert VMC / CMC): the gateway category decides, the TheSSLStore product codes are the fallback */
+    public function isMarkCertificateCode(string $code): bool
+    {
+        $mc     = \TSSGGSModule\App\Libs\ProductLines\MarkCertificateService::class;
+        $remote = $this->mapper && $code !== '' ? $this->mapper->forTss($code) : null;
+        if($remote)
+        {
+            return strtolower((string)$remote->category) === $mc::CATEGORY;
+        }
+
+        return in_array($code, $mc::PRODUCTS['TSS'], true);
+    }
+
     public function isUnsupportedCode(string $code): bool
     {
-        if($this->isSmimeCode($code) || $this->isCodeSigningCode($code) || $this->isCodeGuardCode($code))
+        if($this->isSmimeCode($code) || $this->isCodeSigningCode($code) || $this->isCodeGuardCode($code) || $this->isMarkCertificateCode($code))
         {
             return false;
         }
@@ -462,6 +475,10 @@ class TssReader extends AbstractReader
         {
             return $this->readCodeGuard($rec, $svc, $order, $code);
         }
+        if($this->isMarkCertificateCode($code))
+        {
+            return $this->readMarkCertificate($rec, $svc, $order, $code);
+        }
 
         return $this->readSsl($rec, $svc, $order, $cd, $code);
     }
@@ -551,6 +568,94 @@ class TssReader extends AbstractReader
         $rec['target_status']  = $smime['status'] === 'active' ? 'Completed'
             : (in_array($smime['status'], ['cancelled', 'rejected', 'revoked', 'refunded'], true) ? 'Cancelled' : ($smime['status'] === 'expired' ? 'Expired' : self::STATUS_SUBMITTED));
         $rec['smime']  = $smime;
+        $rec['prices'] = [
+            'api_price'   => (float)($od['purchase_amt'] ?? 0),
+            'whmcs_price' => (float)$svc['amount'],
+            'invoiceid'   => (int)($od['invoice_id'] ?? 0),
+        ];
+
+        return $rec;
+    }
+
+    /**
+     * Mark certificates (VMC / CMC): like S/MIME, the TSS module places an "invite" order when the service is created
+     * (tblsslorders.remoteid = TheSSLStore order ID = gateway item ID) and the client enrols on the certificate
+     * authority's page (TinyOrderLink): organization, logo, trademark. The state and the enrolment link are read from
+     * TheSSLStore (order/status); the legacy tables are the fallback. Written as the unified module's "mc" request row
+     * (MarkCertificateService).
+     */
+    protected function readMarkCertificate(array $rec, array $svc, array $order, string $code): array
+    {
+        $rec['kind'] = 'markcertificate';
+        $remote      = $this->mapper ? $this->mapper->forTss($code) : null;
+        $rec['remote_product_id'] = $remote ? (string)$remote->remoteId : $code;
+        if(!$remote)
+        {
+            $rec['warnings'][] = '%%VENDOR%% product not found for TheSSLStore product code "' . $code . '"';
+        }
+
+        $remoteId = trim((string)$order['remoteid']);
+        if($remoteId === '' || $remoteId === '0')
+        {
+            // no invite at TheSSLStore (an unpaid or failed order): the client area offers to order it
+            $rec['target_status']  = self::STATUS_AWAITING;
+            $rec['remote_id']      = '';
+            $rec['request_status'] = 'pending';
+            $rec['warnings'][]     = 'No mark certificate order at TheSSLStore yet; the client area offers to order it';
+
+            return $rec;
+        }
+
+        $od = Schema::tableExists('mod_sslstore_orders_data') ? Capsule::table('mod_sslstore_orders_data')->where('service_id', $rec['service_id'])->orderBy('id', 'desc')->first() : null;
+        $od = $od ? (array)$od : [];
+
+        $mc = [
+            'orderId' => (int)$remoteId, 'itemId' => (int)$remoteId, 'status' => '', 'vendorOrderId' => (string)($od['vendor_order_id'] ?? ''),
+            'validFrom' => '', 'validTill' => '', 'term' => (int)($od['no_of_months'] ?? 12) ?: 12,
+            'orderedAt' => (string)($od['order_placed_date'] ?? ''), 'previous' => [], 'migrated' => true,
+        ];
+
+        $tss = $this->tssOrderStatus($remoteId);
+        if($tss !== null)
+        {
+            $major = strtolower(trim((string)($tss['OrderStatus']['MajorStatus'] ?? '')));
+            $map   = ['initial' => 'incomplete', 'pending' => 'pending', 'active' => 'active', 'cancelled' => 'cancelled', 'canceled' => 'cancelled',
+                      'rejected' => 'rejected', 'expired' => 'expired', 'revoked' => 'revoked', 'refunded' => 'refunded'];
+            $mc['status'] = $map[$major] ?? 'pending';
+            if($mc['status'] === 'incomplete' && !empty($tss['TinyOrderLink']))
+            {
+                // the client has not completed the enrolment yet: the link stays valid after the migration
+                $mc['enrollmentLink'] = (string)$tss['TinyOrderLink'];
+            }
+            if(!empty($tss['VendorOrderID']))
+            {
+                $mc['vendorOrderId'] = (string)$tss['VendorOrderID'];
+            }
+            if($mc['status'] === 'active')
+            {
+                $mc['validFrom'] = $this->tssDate($tss['CertificateStartDate'] ?? '');
+                $mc['validTill'] = $this->tssDate($tss['CertificateEndDate'] ?? '');
+            }
+        }
+        else
+        {
+            $rec['warnings'][] = 'TheSSLStore order status could not be read; the state comes from the legacy tables (the first refresh corrects it)';
+            $mc['status'] = $order['status'] === self::STATUS_AWAITING ? 'incomplete' : $this->normalizeStatus((string)($od['ssl_status'] ?? ''), (string)$order['status']);
+        }
+
+        if($mc['status'] === 'incomplete')
+        {
+            $rec['preordered'] = true;
+            $rec['warnings'][] = empty($mc['enrollmentLink'])
+                ? 'Mark certificate order ' . $remoteId . ' waits for the client enrolment; the enrolment link is in the e-mail the client received'
+                : 'Mark certificate order ' . $remoteId . ' waits for the client enrolment; the client area shows the enrolment link';
+        }
+
+        $rec['remote_id']      = $remoteId;
+        $rec['request_status'] = $mc['status'];
+        $rec['target_status']  = $mc['status'] === 'active' ? 'Completed'
+            : (in_array($mc['status'], ['cancelled', 'rejected', 'revoked', 'refunded'], true) ? 'Cancelled' : ($mc['status'] === 'expired' ? 'Expired' : self::STATUS_SUBMITTED));
+        $rec['markcertificate'] = $mc;
         $rec['prices'] = [
             'api_price'   => (float)($od['purchase_amt'] ?? 0),
             'whmcs_price' => (float)$svc['amount'],
