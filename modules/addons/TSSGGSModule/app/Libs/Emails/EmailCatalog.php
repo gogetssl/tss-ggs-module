@@ -24,6 +24,7 @@ class EmailCatalog
         'CodeGuard Licence Ready'           => ['order', ['ssl_configuration_link'], true],
         'HackerGuardian PCI Configuration Required' => ['order', ['ssl_configuration_link'], true],
         'LEI Configuration Required'        => ['order', ['ssl_configuration_link'], true],
+        'Mark Certificate Enrolment'        => ['order', ['mc_enrollment_link'], true],
         'DNS Validation Switched to Email'  => ['validation', ['domain', 'dcv_email', 'order_url'], true],
         'S/MIME Mailbox Not Confirmed'      => ['validation', ['smime_pending_emails', 'smime_ordered_date', 'order_url'], true],
         'Validation Warning'                => ['validation', ['domain', 'dcv_method', 'order_url'], true],
@@ -96,10 +97,10 @@ class EmailCatalog
             {
                 continue;
             }
-            // document signing, CodeGuard and HackerGuardian PCI are sold through TheSSLStore only; a connected TheSSLStore
+            // document signing, CodeGuard, HackerGuardian PCI and mark certificates are sold through TheSSLStore only; a connected TheSSLStore
             // offers CodeGuard but not document signing or PCI (App\Libs\Gateway\CrossVendor)
             if(in_array($key, [EmailTemplates::DS_CONFIGURATION_TEMPLATE, EmailTemplates::DS_ISSUED_TEMPLATE,
-                    EmailTemplates::PCI_CONFIGURATION_TEMPLATE, EmailTemplates::PCI_READY_TEMPLATE], true) && Edition::primaryVendor() !== Edition::TSS)
+                    EmailTemplates::PCI_CONFIGURATION_TEMPLATE, EmailTemplates::PCI_READY_TEMPLATE, EmailTemplates::MC_ENROLLMENT_TEMPLATE], true) && Edition::primaryVendor() !== Edition::TSS)
             {
                 continue;
             }
@@ -168,6 +169,7 @@ class EmailCatalog
             'pci_organization'       => 'Example Ltd',
             'pci_username'           => 'exampl3ab',
             'pci_login_url'          => \TSSGGSModule\App\Libs\ProductLines\PciService::LOGIN_URL,
+            'mc_enrollment_link'     => 'https://certificategeneration.com/en/certificate/process/0123456789abcdef',
             'lei_number'             => '529900T8BM49AURSDO55',
             'lei_legal_name'         => 'Example SIA',
             'lei_valid_till'         => date('Y-m-d', strtotime('+1 year')),

@@ -1596,6 +1596,8 @@ $_LANG['admin.emails.name_hackerguardian_pci_configuration_required'] = 'HackerG
 $_LANG['admin.emails.when_hackerguardian_pci_configuration_required'] = 'Sent when a HackerGuardian PCI service is created: the client enters the organization and the administrator of the scan account.';
 $_LANG['admin.emails.name_hackerguardian_pci_scan_account_ready'] = 'HackerGuardian PCI scan account ready';
 $_LANG['admin.emails.when_hackerguardian_pci_scan_account_ready'] = 'Sent when the scan account is created, with its username and the sign-in page (the password is on the service page only).';
+$_LANG['admin.emails.name_mark_certificate_enrolment'] = 'Mark certificate: enrolment link';
+$_LANG['admin.emails.when_mark_certificate_enrolment'] = 'Sent when a mark certificate (VMC / CMC) is ordered after payment: the link to the enrolment page of the certificate authority, where the client enters the organization, the logo and the trademark.';
 
 // certificate revoked / expired e-mails
 $_LANG['admin.emails.name_certificate_revoked'] = 'Certificate revoked';

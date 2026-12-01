@@ -35,7 +35,7 @@ abstract class GatewayOrderService
     const FINAL_STATUSES = ['active', 'expired', 'cancelled', 'failed', 'rejected', 'revoked', 'refunded'];
 
     /** product types: gateway category => class */
-    const TYPES = ['smime' => SmimeService::class, 'cs' => CodeSigningService::class, 'code-guard' => CodeGuardService::class, 'ds' => DocumentSigningService::class, 'pci' => PciService::class, 'lei' => LeiService::class];
+    const TYPES = ['smime' => SmimeService::class, 'cs' => CodeSigningService::class, 'code-guard' => CodeGuardService::class, 'ds' => DocumentSigningService::class, 'pci' => PciService::class, 'lei' => LeiService::class, 'mc' => MarkCertificateService::class];
 
     /** @var array "category:product ID" => bool */
     protected static $products = [];
@@ -274,7 +274,7 @@ abstract class GatewayOrderService
         {
             static::onStatusChange($serviceId, '', $stored);
         }
-        else
+        elseif(static::notifiesOrganizationValidation())
         {
             // OV / EV (S/MIME, code signing, document signing): the certificate authority now verifies the organization
             OrganizationValidation::notify((int)$serviceId, $itemId, !empty($stored['previous']));
@@ -646,6 +646,12 @@ abstract class GatewayOrderService
     /** After a cron refresh of an open order: reminders */
     protected static function afterCronRefresh($serviceId)
     {
+    }
+
+    /** Whether a placed OV / EV order sends the "Organization Validation Required" e-mail */
+    protected static function notifiesOrganizationValidation()
+    {
+        return true;
     }
 
     /** Keys kept for an order replaced by a renewal */
