@@ -92,6 +92,29 @@ class CreateAccount {
             return 'success';
         }
 
+        // Mark certificates (VMC / CMC): TheSSLStore takes no order details through the API. The invite is bought
+        // straight away and the client completes the enrolment (organization, logo, trademark) on the certificate
+        // authority's page; the e-mail carries that link. A failed order leaves the service waiting, and the client
+        // page offers to order again.
+        if($gatewayType === \TSSGGSModule\App\Libs\ProductLines\MarkCertificateService::class)
+        {
+            $configurationLink = (new Config())->getConfigureSSLUrl($sslId, $serviceId);
+            try
+            {
+                \TSSGGSModule\App\Libs\ProductLines\MarkCertificateService::create($serviceId, true);
+                \TSSGGSModule\App\Libs\ProductLines\MarkCertificateService::sendEnrollmentEmail($serviceId, $configurationLink);
+            }
+            catch(\Throwable $e)
+            {
+                \TSSGGSModule\App\Libs\Certificates\CertificateService::event($serviceId, 'error', 'Mark certificate invite could not be ordered: ' . $e->getMessage());
+                EmailTemplates::sendEmail(EmailTemplates::CONFIGURATION_TEMPLATE, $serviceId, [
+                    'ssl_configuration_link' => $configurationLink,
+                ]);
+            }
+
+            return 'success';
+        }
+
         $template = $gatewayType ? $gatewayType::configurationTemplate() : EmailTemplates::CONFIGURATION_TEMPLATE;
         EmailTemplates::sendEmail($template, $serviceId, [
             'ssl_configuration_link' => (new Config())->getConfigureSSLUrl($sslId, $serviceId),

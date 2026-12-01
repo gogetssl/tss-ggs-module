@@ -13,6 +13,7 @@ use TSSGGSModule\App\Libs\ProductLines\CodeSigningService;
 use TSSGGSModule\App\Libs\ProductLines\DocumentSigningService;
 use TSSGGSModule\App\Libs\ProductLines\LeiService;
 use TSSGGSModule\App\Libs\ProductLines\PciService;
+use TSSGGSModule\App\Libs\ProductLines\MarkCertificateService;
 use TSSGGSModule\App\Libs\ProductLines\SmimeService;
 use TSSGGSModule\App\Libs\Support\Edition;
 use TSSGGSModule\App\Libs\Support\GeneralSettings;
@@ -29,7 +30,7 @@ class ProductCatalog
     const OLD_LABELS = ["Additional Single domain SAN's", "Additional Wildcard domain SAN's"];
 
     /** Gateway product categories the module can sell */
-    const SUPPORTED_CATEGORIES = ['tls', 'caas', 'ais', 'smime', 'cs', 'code-guard', 'ds', 'pci', 'lei'];
+    const SUPPORTED_CATEGORIES = ['tls', 'caas', 'ais', 'smime', 'cs', 'code-guard', 'ds', 'pci', 'lei', 'mc'];
 
     /**
      * Products GoGetSSL lists in the "tls" category that are not SSL certificates (document signing, mark certificates)
@@ -45,7 +46,7 @@ class ProductCatalog
 
     /**
      * The module can sell the gateway product: SSL/TLS, ACME, AutoInstall SSL, S/MIME, GoGetSSL hardware code signing
-     * and TheSSLStore CodeGuard and HackerGuardian PCI scanning, GoGetSSL LEI codes (161, 162). Cloud code signing, document signing, mark certificates and the other website
+     * and TheSSLStore CodeGuard, HackerGuardian PCI scanning and mark certificates (VMC / CMC), GoGetSSL LEI codes (161, 162). Cloud code signing and the other website
      * security services (SiteLock, cWatch) are not supported.
      */
     public static function importable($remoteProduct)
@@ -87,6 +88,10 @@ class ProductCatalog
         if($category === LeiService::CATEGORY)
         {
             return LeiService::isSupportedRemoteProduct($remoteProduct->vendor, $category, $remoteProduct->remoteId);
+        }
+        if($category === MarkCertificateService::CATEGORY)
+        {
+            return MarkCertificateService::isSupportedRemoteProduct($remoteProduct->vendor, $category, $remoteProduct->remoteId);
         }
         if($category === 'tls' && preg_match(self::NOT_SSL_NAMES, (string)$remoteProduct->name))
         {

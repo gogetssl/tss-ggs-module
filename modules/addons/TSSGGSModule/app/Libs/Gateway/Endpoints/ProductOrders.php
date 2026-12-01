@@ -52,6 +52,15 @@ trait ProductOrders
     }
 
     /**
+     * POST /certificates/mc/incomplete {product {id, term}}: a mark certificate (VMC / CMC) bought as an invite order -
+     * status incomplete, items[0].enrollment_link (TheSSLStore's enrolment page) and items[0].token
+     */
+    public function createMarkCertificateInvite(array $data)
+    {
+        return $this->call('/certificates/mc/incomplete', $data);
+    }
+
+    /**
      * POST /lei/{id}/confirm (no body, answers 204): the client confirms the data the issuer is about to register -
      * only while the LEI record waits for it (items[].status need_action), else 400 GGS-3
      */

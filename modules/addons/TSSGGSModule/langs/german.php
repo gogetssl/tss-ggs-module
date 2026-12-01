@@ -1587,6 +1587,8 @@ $_LANG['admin.emails.name_hackerguardian_pci_configuration_required'] = 'HackerG
 $_LANG['admin.emails.when_hackerguardian_pci_configuration_required'] = 'Wird gesendet, wenn ein HackerGuardian-PCI-Dienst angelegt wird: Der Kunde gibt die Organisation und den Administrator des Scan-Kontos ein.';
 $_LANG['admin.emails.name_hackerguardian_pci_scan_account_ready'] = 'HackerGuardian-PCI-Scan-Konto bereit';
 $_LANG['admin.emails.when_hackerguardian_pci_scan_account_ready'] = 'Wird gesendet, wenn das Scan-Konto angelegt ist, mit Benutzername und Anmeldeseite (das Passwort steht nur auf der Dienstseite).';
+$_LANG['admin.emails.name_mark_certificate_enrolment'] = 'Markenzertifikat: Link zur Registrierung';
+$_LANG['admin.emails.when_mark_certificate_enrolment'] = 'Wird gesendet, wenn ein Markenzertifikat (VMC / CMC) nach der Zahlung bestellt ist: der Link zur Registrierungsseite der Zertifizierungsstelle, auf der der Kunde Organisation, Logo und Marke angibt.';
 
 // certificate revoked / expired e-mails
 $_LANG['admin.emails.name_certificate_revoked'] = 'Zertifikat widerrufen';

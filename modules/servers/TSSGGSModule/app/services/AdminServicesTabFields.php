@@ -140,6 +140,10 @@ class AdminServicesTabFields
             {
                 return $this->getLeiDetails((int)$params['serviceid'], $sslService);
             }
+            if(CertificateService::category($params['serviceid']) === CertificateService::CATEGORY_MC)
+            {
+                return $this->getMarkCertificateDetails((int)$params['serviceid'], $sslService);
+            }
             if(CertificateService::category($params['serviceid']) !== CertificateService::CATEGORY_TLS)
             {
                 return [AdminText::get('vendor_item_id', '%%VENDOR%% Item ID') => (int)$sslService->remoteid];
@@ -297,6 +301,32 @@ class AdminServicesTabFields
                 . htmlspecialchars($login['password']) . '" onclick="this.textContent=this.getAttribute(\'data-secret\')">&bull;&bull;&bull;&bull;&bull;&bull;</code>'
                 . ' <a href="' . htmlspecialchars($pci::LOGIN_URL) . '" target="_blank" rel="noopener">' . htmlspecialchars($pci::LOGIN_URL) . '</a>'
             : '-';
+
+        return $fields + $this->getSmimePreviousOrders($stored);
+    }
+
+    /**
+     * Mark certificate (VMC / CMC) on the module tab: status, order, enrolment link while the client has not completed
+     * the enrolment, validity
+     */
+    private function getMarkCertificateDetails($serviceId, $sslService)
+    {
+        $mc     = \TSSGGSModule\App\Libs\ProductLines\MarkCertificateService::class;
+        $stored = $mc::stored($serviceId);
+        $status = (string)($stored['status'] ?? '');
+        $labels = ['active' => 'label-success', 'processing' => 'label-info', 'pending' => 'label-info', 'incomplete' => 'label-warning',
+                   'cancelled' => 'label-danger', 'rejected' => 'label-danger', 'failed' => 'label-danger', 'revoked' => 'label-danger', 'expired' => 'label-default'];
+        $link   = $mc::enrollmentLink($stored);
+
+        $fields = [];
+        $fields[AdminText::get('configuration_status', 'Configuration Status')] = htmlspecialchars($sslService->status);
+        $fields[AdminText::get('vendor_order', '%%VENDOR%% Order')] = self::orderLine($stored['orderId'] ?? 0, $stored['itemId'] ?? 0, $stored['vendorOrderId'] ?? '');
+        $fields[AdminText::get('vendor_status', 'Vendor Status')]   = self::vendorStatus($status, $labels, $stored['orderedAt'] ?? '', $stored['refreshedAt'] ?? '');
+        $fields[AdminText::get('mc_enrollment_link', 'Enrolment Link')] = $link
+            ? '<a href="' . htmlspecialchars($link) . '" target="_blank" rel="noopener" style="word-break:break-all">' . htmlspecialchars($link) . '</a>'
+            : '-';
+        $fields[AdminText::get('mc_validity', 'Validity')] = (!empty($stored['validFrom']) ? htmlspecialchars(substr($stored['validFrom'], 0, 10)) : '-') . ' &rarr; '
+            . (!empty($stored['validTill']) ? htmlspecialchars(substr($stored['validTill'], 0, 10)) : '-');
 
         return $fields + $this->getSmimePreviousOrders($stored);
     }
