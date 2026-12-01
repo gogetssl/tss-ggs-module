@@ -20,7 +20,8 @@ use WHMCS\Database\Capsule;
  *  - paid: WHMCS renews the service (next due date one billing cycle on), TheSSLStore renews the licence on its date
  *    and the new date is read once that date has come;
  *  - still unpaid after its due date, from the day before the renewal: the licence is deleted at TheSSLStore (the
- *    reseller is not charged for a period nobody paid) and the service terminated ("Terminate Unpaid Subscriptions").
+ *    reseller is not charged for a period nobody paid), the service terminated ("Terminate Unpaid Subscriptions") and
+ *    the open renewal invoice cancelled.
  *
  * The services stay recurring WHMCS products (monthly or yearly, as TheSSLStore sells them; upgrades work as usual).
  * WHMCS's own invoicing is kept away from them like from every service of the module.
@@ -176,6 +177,9 @@ class CodeGuardRenewals
 
         Capsule::table('tblhosting')->where('id', (int)$serviceId)->update(['domainstatus' => 'Terminated', 'termination_date' => date('Y-m-d')]);
         CertificateService::event($serviceId, 'info', '[Subscription] Renewal invoice not paid: CodeGuard licence deleted at TheSSLStore, service terminated');
+
+        // the period the renewal invoice asks for will not come: the client is not asked to pay it any more
+        SubscriptionBilling::cancelOpenRenewalInvoices($serviceId);
     }
 
     protected static function settingOff(array $settings, $key)

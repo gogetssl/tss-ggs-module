@@ -374,6 +374,51 @@ class SubscriptionBilling
         return round($amount, 2);
     }
 
+    /**
+     * A subscription that ended because its renewal was not paid (or was not renewed): its open renewal invoices are
+     * cancelled, so the client is no longer asked to pay for a period that will not come. Only invoices that bill this
+     * service alone are touched; an invoice with other items is left as it is and noted in the service's log.
+     *
+     * @return int[] the cancelled invoice IDs
+     */
+    public static function cancelOpenRenewalInvoices($serviceId)
+    {
+        $cancelled = [];
+        $ids = Capsule::table('tblinvoiceitems')
+            ->join('tblinvoices', 'tblinvoices.id', '=', 'tblinvoiceitems.invoiceid')
+            ->where('tblinvoiceitems.type', 'Hosting')
+            ->where('tblinvoiceitems.relid', (int)$serviceId)
+            ->whereIn('tblinvoices.status', ['Unpaid', 'Draft'])
+            ->distinct()
+            ->pluck('tblinvoices.id');
+        foreach($ids as $invoiceId)
+        {
+            $others = Capsule::table('tblinvoiceitems')->where('invoiceid', (int)$invoiceId)
+                ->where(function($other) use ($serviceId) {
+                    $other->where('type', '!=', 'Hosting')->orWhere('relid', '!=', (int)$serviceId);
+                })
+                ->whereNotIn('type', ['LateFee', 'GroupDiscount', 'PromoHosting'])
+                ->exists();
+            if($others)
+            {
+                CertificateService::event($serviceId, 'info', '[Subscription] Invoice #' . (int)$invoiceId . ' also bills other items: left open, cancel the renewal line by hand');
+                continue;
+            }
+            $result = localAPI('UpdateInvoice', ['invoiceid' => (int)$invoiceId, 'status' => 'Cancelled']);
+            if(($result['result'] ?? '') === 'success')
+            {
+                $cancelled[] = (int)$invoiceId;
+                CertificateService::event($serviceId, 'info', '[Subscription] Unpaid renewal invoice #' . (int)$invoiceId . ' cancelled');
+            }
+            else
+            {
+                CertificateService::event($serviceId, 'error', '[Subscription] Renewal invoice #' . (int)$invoiceId . ' could not be cancelled: ' . ($result['message'] ?? 'unknown error'));
+            }
+        }
+
+        return $cancelled;
+    }
+
     /** ACME or Plan + Automate product (billed as a one-time product with the module's own renewal invoice) */
     public static function isSubscriptionProduct($whmcsProductId)
     {
