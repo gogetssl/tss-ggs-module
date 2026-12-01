@@ -1335,7 +1335,7 @@ $_LANG['admin.settings.index.forms.ssl_settings_form.renewals_desc']            
 $_LANG['admin.settings.index.forms.ssl_settings_form.recurringAndOneTime']       = 'Recurring and One-time Orders';
 $_LANG['admin.settings.index.forms.ssl_settings_form.recurringAndOneTime_desc'] = 'Additional SAN pricing for every order, then renewal invoices and expiry reminders for recurring and one-time orders.';
 $_LANG['admin.settings.index.forms.ssl_settings_form.autoInstall_desc']          = 'DNS wait, TLS check of the cPanel servers and automatic reissue.';
-$_LANG['admin.settings.index.forms.ssl_settings_form.renewalsSubscription_desc'] = 'Renewal invoices and reminders for ACME and plan subscriptions.';
+$_LANG['admin.settings.index.forms.ssl_settings_form.renewalsSubscription_desc'] = 'Renewal invoices and reminders for ACME and plan subscriptions and CodeGuard licences.';
 $_LANG['admin.log_policy.apiMode_off'] = 'Don\'t log';
 $_LANG['admin.log_policy.apiMode_errors'] = 'Failures only';
 $_LANG['admin.log_policy.apiMode_changes'] = 'Failures and changes (recommended)';

@@ -14,10 +14,12 @@ class InvoiceRenew {
 
     /**
      * Renewal invoice for the cron - false when an invoice for the period already exists
+     *
+     * @param string $type renewal settings of the invoice (RenewalPolicy::CERTIFICATE, or SUBSCRIPTION for CodeGuard)
      */
-    public function createAutoInvoice($serviceId)
+    public function createAutoInvoice($serviceId, $type = \TSSGGSModule\App\Libs\Billing\RenewalPolicy::CERTIFICATE)
     {
-        list($invoiceId, $created) = $this->getOrCreateInvoice($serviceId);
+        list($invoiceId, $created) = $this->getOrCreateInvoice($serviceId, $type);
 
         return $created ? $invoiceId : false;
     }
@@ -26,7 +28,7 @@ class InvoiceRenew {
      * [invoice ID, created] - the check and the creation run under a per-service lock, so the cron and a client
      * clicking "Renew" at the same moment can not both create an invoice
      */
-    public function getOrCreateInvoice($serviceId)
+    public function getOrCreateInvoice($serviceId, $type = \TSSGGSModule\App\Libs\Billing\RenewalPolicy::CERTIFICATE)
     {
         $lock = 'tssggs_renewal_invoice_' . (int)$serviceId;
         $row  = Capsule::select('SELECT GET_LOCK(?, 10) AS l', [$lock]);
@@ -43,7 +45,7 @@ class InvoiceRenew {
                 return [$invoiceId, false];
             }
 
-            return [$this->createInvoice($serviceId), true];
+            return [$this->createInvoice($serviceId, $type), true];
         }
         finally
         {
@@ -84,7 +86,7 @@ class InvoiceRenew {
     }
 
 
-    public function createInvoice($serviceId) {
+    public function createInvoice($serviceId, $type = \TSSGGSModule\App\Libs\Billing\RenewalPolicy::CERTIFICATE) {
 
         $configuration = (new AddonModuleRepository())->getModuleConfiguration();
 
@@ -128,7 +130,7 @@ class InvoiceRenew {
         // due the payment term after today (App\Libs\Billing\RenewalPolicy); a term longer than the lead puts it after the
         // order end, which the settings page warns about
         $invoiceDate    = date('Y-m-d');
-        $invoiceDueDate = \TSSGGSModule\App\Libs\Billing\RenewalPolicy::invoiceDueDate(\TSSGGSModule\App\Libs\Billing\RenewalPolicy::CERTIFICATE, $invoiceDate);
+        $invoiceDueDate = \TSSGGSModule\App\Libs\Billing\RenewalPolicy::invoiceDueDate($type, $invoiceDate);
 
         $results = localAPI('CreateInvoice', [
             'userid' => $service['userid'],

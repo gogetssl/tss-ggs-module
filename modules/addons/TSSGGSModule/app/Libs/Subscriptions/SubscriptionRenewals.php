@@ -57,7 +57,8 @@ class SubscriptionRenewals
             }
         }
 
-        return $errors;
+        // CodeGuard licences are subscriptions too, kept as recurring services (CodeGuardRenewals)
+        return $errors + CodeGuardRenewals::run($sslSettings);
     }
 
     protected static function handle($category, $subscription, $itemColumn, array $settings)

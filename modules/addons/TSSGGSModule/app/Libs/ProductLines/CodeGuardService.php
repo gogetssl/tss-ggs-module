@@ -15,6 +15,10 @@ use TSSGGSModule\App\Libs\Support\Edition;
  * dashboard, which the client opens through a one-time SSO link. The licence can be suspended and activated again
  * (WHMCS suspend / unsuspend), moved to another plan (ChangePackage) and deleted (Terminate).
  *
+ * The licence is a subscription: TheSSLStore renews it by itself on its renewal date and charges the reseller until
+ * it is deleted. A paid renewal orders nothing; the billing follows the subscription settings
+ * (App\Libs\Subscriptions\CodeGuardRenewals).
+ *
  * Stored order (see GatewayOrderService) plus: contact {first_name, last_name, email}, vendor licence id and the
  * licence figures the gateway reports (quotas, backup period, last backup).
  * tblhosting.domain = the administrator's e-mail address (the licence has no domain of its own; the websites are
@@ -154,9 +158,9 @@ class CodeGuardService extends GatewayOrderService
     }
 
     /**
-     * A paid renewal does NOT order a second licence: the licence runs on at the vendor, so only the period the
-     * client is shown moves on by the term that was paid for. (The gateway has no renewal call for CodeGuard; if one
-     * is added, it belongs here.)
+     * A paid renewal does NOT order a second licence: the licence is a subscription that TheSSLStore renews by itself
+     * on its renewal date, so only the period the client is shown moves on by the term that was paid for (from the
+     * renewal date). There is no renewal call, neither at the gateway nor at TheSSLStore.
      *
      * @return string 'kept' (nothing to order) or '' (nothing ordered yet)
      */
@@ -168,15 +172,31 @@ class CodeGuardService extends GatewayOrderService
             return '';
         }
 
-        $period = static::period($serviceId);
-        $from   = ($period && $period['end'] > date('Y-m-d')) ? $period['end'] : date('Y-m-d');
-        $term   = (int)($stored['term'] ?? 12) ?: 12;
+        $renewal = static::renewalDate($stored);
+        $period  = static::period($serviceId);
+        $from    = $renewal !== '' ? $renewal : (($period && $period['end'] > date('Y-m-d')) ? $period['end'] : date('Y-m-d'));
+        $term    = (int)($stored['term'] ?? 12) ?: 12;
 
         $stored['periodEnd'] = date('Y-m-d', strtotime('+' . $term . ' months', strtotime($from)));
         static::save($serviceId, $stored);
-        CertificateService::event($serviceId, 'info', 'CodeGuard renewal paid: the licence continues until ' . $stored['periodEnd']);
+        CertificateService::event($serviceId, 'info', 'CodeGuard renewal paid: the licence continues until ' . $stored['periodEnd']
+            . ($renewal !== '' ? ' (TheSSLStore renews it on ' . $renewal . ')' : ''));
 
         return 'kept';
+    }
+
+    /**
+     * TheSSLStore's next renewal date of a running licence (Y-m-d), '' when it is not known or the licence has ended
+     * (an ended subscription reports its end date, not a renewal)
+     */
+    public static function renewalDate(array $stored)
+    {
+        if(!in_array($stored['status'] ?? '', [self::STATUS_ACTIVE, self::STATUS_SUSPENDED], true))
+        {
+            return '';
+        }
+
+        return !empty($stored['renewalDate']) ? (string)$stored['renewalDate'] : '';
     }
 
     // ------------------------------------------------------------------ details
@@ -236,6 +256,15 @@ class CodeGuardService extends GatewayOrderService
         $subscription = isset($item['subscription']) ? (array)$item['subscription'] : [];
         $begin        = (string)($subscription['begin'] ?? '');
         $end          = (string)($subscription['next_renewal'] ?? ($subscription['end'] ?? ''));
+        // the date TheSSLStore renews (and charges) the licence; an ended subscription has an "end" instead
+        if(!empty($subscription['next_renewal']) && strtotime((string)$subscription['next_renewal']))
+        {
+            $stored['renewalDate'] = date('Y-m-d', strtotime((string)$subscription['next_renewal']));
+        }
+        elseif(!empty($subscription['end']))
+        {
+            unset($stored['renewalDate']);
+        }
         if($begin !== '' && strtotime($begin) && $end !== '' && strtotime($end) > strtotime($begin))
         {
             $stored['subscriptionBegin'] = date('Y-m-d', strtotime($begin));
