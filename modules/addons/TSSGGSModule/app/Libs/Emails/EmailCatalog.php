@@ -100,11 +100,12 @@ class EmailCatalog
             // document signing, CodeGuard, HackerGuardian PCI and mark certificates are sold through TheSSLStore only; a connected TheSSLStore
             // offers CodeGuard but not document signing or PCI (App\Libs\Gateway\CrossVendor)
             if(in_array($key, [EmailTemplates::DS_CONFIGURATION_TEMPLATE, EmailTemplates::DS_ISSUED_TEMPLATE,
-                    EmailTemplates::PCI_CONFIGURATION_TEMPLATE, EmailTemplates::PCI_READY_TEMPLATE, EmailTemplates::MC_ENROLLMENT_TEMPLATE], true) && Edition::primaryVendor() !== Edition::TSS)
+                    EmailTemplates::PCI_CONFIGURATION_TEMPLATE, EmailTemplates::PCI_READY_TEMPLATE], true) && Edition::primaryVendor() !== Edition::TSS)
             {
                 continue;
             }
-            if($key === EmailTemplates::CODE_GUARD_READY_TEMPLATE && !in_array('tss', Edition::vendors(), true))
+            // CodeGuard and mark certificates: also with TheSSLStore connected to the GoGetSSL Module
+            if(in_array($key, [EmailTemplates::CODE_GUARD_READY_TEMPLATE, EmailTemplates::MC_ENROLLMENT_TEMPLATE], true) && !in_array('tss', Edition::vendors(), true))
             {
                 continue;
             }
