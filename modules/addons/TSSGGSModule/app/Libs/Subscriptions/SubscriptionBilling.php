@@ -374,6 +374,84 @@ class SubscriptionBilling
         return round($amount, 2);
     }
 
+    /**
+     * A subscription that ended because its renewal was not paid (or was not renewed): its open renewal invoices are
+     * cancelled, so the client is no longer asked to pay for a period that will not come. Only invoices that bill this
+     * service alone are touched; an invoice with other items is left as it is and noted in the service's log.
+     * The administrator is told in the activity log to cancel an invoice that could not be cancelled.
+     *
+     * @return int[] the cancelled invoice IDs
+     */
+    public static function cancelOpenRenewalInvoices($serviceId)
+    {
+        $cancelled = [];
+        $ids = Capsule::table('tblinvoiceitems')
+            ->join('tblinvoices', 'tblinvoices.id', '=', 'tblinvoiceitems.invoiceid')
+            ->where('tblinvoiceitems.type', 'Hosting')
+            ->where('tblinvoiceitems.relid', (int)$serviceId)
+            ->whereIn('tblinvoices.status', ['Unpaid', 'Draft'])
+            ->distinct()
+            ->pluck('tblinvoices.id');
+        foreach($ids as $invoiceId)
+        {
+            $others = Capsule::table('tblinvoiceitems')->where('invoiceid', (int)$invoiceId)
+                ->where(function($other) use ($serviceId) {
+                    $other->where('type', '!=', 'Hosting')->orWhere('relid', '!=', (int)$serviceId);
+                })
+                ->whereNotIn('type', ['LateFee', 'GroupDiscount', 'PromoHosting'])
+                ->exists();
+            if($others)
+            {
+                CertificateService::event($serviceId, 'info', '[Subscription] Invoice #' . (int)$invoiceId . ' also bills other items: left open, cancel the renewal line by hand');
+                continue;
+            }
+            $error = self::cancelInvoice((int)$invoiceId);
+            if($error === '')
+            {
+                $cancelled[] = (int)$invoiceId;
+                CertificateService::event($serviceId, 'info', '[Subscription] Unpaid renewal invoice #' . (int)$invoiceId . ' cancelled');
+            }
+            else
+            {
+                // nothing cancelled it: the administrator is told to cancel it in Billing (always logged: it needs an action)
+                CertificateService::event($serviceId, 'error', '[Subscription] Renewal invoice #' . (int)$invoiceId . ' could not be cancelled: ' . $error);
+                \logActivity(\TSSGGSModule\App\Libs\Support\Edition::name() . ': Unpaid renewal invoice #' . (int)$invoiceId . ' of ended service #' . (int)$serviceId
+                    . ' is still open: cancel it in Billing, so the client gets no more reminders (' . $error . ')');
+            }
+        }
+
+        return $cancelled;
+    }
+
+    /**
+     * Cancels one invoice the way WHMCS's own "Cancel" does. WHMCS 9 cancels an issued invoice only with a credit note
+     * (a "billing adjustment"), which its API can not create (UpdateInvoice answers "A billing adjustment set is
+     * required"): its BillingAdjustmentFactory does it, as the admin area does. WHMCS 8: UpdateInvoice.
+     *
+     * @return string '' when cancelled, else the error
+     */
+    protected static function cancelInvoice($invoiceId)
+    {
+        $factory = 'WHMCS\Billing\BillingAdjustmentFactory';
+        if(class_exists($factory) && method_exists($factory, 'cancelInvoice') && class_exists('WHMCS\Billing\Invoice'))
+        {
+            try
+            {
+                (new $factory())->cancelInvoice(\WHMCS\Billing\Invoice::findOrFail((int)$invoiceId));
+
+                return Capsule::table('tblinvoices')->where('id', (int)$invoiceId)->value('status') === 'Cancelled' ? '' : 'WHMCS did not cancel it';
+            }
+            catch(\Throwable $e)
+            {
+                return $e->getMessage();
+            }
+        }
+
+        $result = localAPI('UpdateInvoice', ['invoiceid' => (int)$invoiceId, 'status' => 'Cancelled']);
+
+        return ($result['result'] ?? '') === 'success' ? '' : (string)($result['message'] ?? 'unknown error');
+    }
+
     /** ACME or Plan + Automate product (billed as a one-time product with the module's own renewal invoice) */
     public static function isSubscriptionProduct($whmcsProductId)
     {

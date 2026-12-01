@@ -1,5 +1,5 @@
 {*
-    Settings > Automated SSL: AutoInstall (cPanel) and the renewal of subscriptions (ACME / AutoInstall plans).
+    Settings > Automated SSL: AutoInstall (cPanel) and the renewal of subscriptions (ACME / AutoInstall plans / CodeGuard).
     $extra (App\Libs\Settings\SslScreen): checkSubscription, pendingWaitRisk.
 *}
 {include file='admin/settings/section_start.tpl' name='autoInstall' icon='cog-outline'}

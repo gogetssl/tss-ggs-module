@@ -57,7 +57,8 @@ class SubscriptionRenewals
             }
         }
 
-        return $errors;
+        // CodeGuard licences are subscriptions too, kept as recurring services (CodeGuardRenewals)
+        return $errors + CodeGuardRenewals::run($sslSettings);
     }
 
     protected static function handle($category, $subscription, $itemColumn, array $settings)
@@ -193,6 +194,9 @@ class SubscriptionRenewals
         $subscription->save();
         Capsule::table('tblhosting')->where('id', $serviceId)->update(['domainstatus' => $serviceStatus] + ($serviceStatus === 'Terminated' ? ['termination_date' => date('Y-m-d')] : []));
         CertificateService::event($serviceId, 'info', '[Subscription] ' . $reason . ': ' . ($atVendor ? 'cancelled at the vendor' : 'ended at the vendor with its period') . ', service ' . strtolower($serviceStatus));
+
+        // the period the open renewal invoice asks for will not come: the client is not asked to pay it any more
+        SubscriptionBilling::cancelOpenRenewalInvoices($serviceId);
 
         // the renewal was not paid: domains already paid for the year that does not come are credited back
         if($serviceStatus === 'Terminated' && $subscription->renewal_date)
