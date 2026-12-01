@@ -378,6 +378,8 @@ class SubscriptionBilling
      * A subscription that ended because its renewal was not paid (or was not renewed): its open renewal invoices are
      * cancelled, so the client is no longer asked to pay for a period that will not come. Only invoices that bill this
      * service alone are touched; an invoice with other items is left as it is and noted in the service's log.
+     * WHMCS 9 refuses to cancel an issued invoice through the API (it needs a credit note): the administrator is then
+     * told in the activity log to cancel it by hand.
      *
      * @return int[] the cancelled invoice IDs
      */
@@ -412,7 +414,12 @@ class SubscriptionBilling
             }
             else
             {
-                CertificateService::event($serviceId, 'error', '[Subscription] Renewal invoice #' . (int)$invoiceId . ' could not be cancelled: ' . ($result['message'] ?? 'unknown error'));
+                // WHMCS 9 cancels an issued invoice only with a credit note ("billing adjustment"), which its API can not
+                // create: the administrator is told to cancel it in Billing (always logged: it needs an action)
+                $message = (string)($result['message'] ?? 'unknown error');
+                CertificateService::event($serviceId, 'error', '[Subscription] Renewal invoice #' . (int)$invoiceId . ' could not be cancelled: ' . $message);
+                \logActivity(\TSSGGSModule\App\Libs\Support\Edition::name() . ': ' . 'Unpaid renewal invoice #' . (int)$invoiceId . ' of ended service #' . (int)$serviceId
+                    . ' is still open: cancel it in Billing' . (stripos($message, 'billing adjustment') !== false ? ' (WHMCS needs a credit note for it)' : '') . ', so the client gets no more reminders');
             }
         }
 
