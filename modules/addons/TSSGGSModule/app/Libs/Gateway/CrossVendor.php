@@ -12,7 +12,7 @@ use TSSGGSModule\App\Libs\Support\Edition;
  * not sell (Vlad, 2026-11-20) - a reseller can never import the same RapidSSL / PositiveSSL twice:
  *  - GoGetSSL connected to TheSSLStore Plugin: GoGetSSL-brand DV / OV / EV certificates, GoGetSSL-brand code signing,
  *    LEI codes
- *  - TheSSLStore connected to the GoGetSSL Module: SiteLock, cWatch, CodeGuard
+ *  - TheSSLStore connected to the GoGetSSL Module: SiteLock, cWatch, CodeGuard, mark certificates (VMC / CMC)
  * Everything else of the connected vendor stays hidden. Legacy migration never looks at the connected vendor.
  */
 class CrossVendor
@@ -20,7 +20,7 @@ class CrossVendor
     /** vendor => ['brands' => [brand => categories], 'categories' => [categories of any brand]] */
     const OFFERED = [
         Edition::GGS => ['brands' => ['gogetssl' => ['tls', 'cs']], 'categories' => ['lei']],
-        Edition::TSS => ['brands' => [], 'categories' => ['site-lock', 'c-watch', 'code-guard']],
+        Edition::TSS => ['brands' => [], 'categories' => ['site-lock', 'c-watch', 'code-guard', 'mc']],
     ];
 
     /**
