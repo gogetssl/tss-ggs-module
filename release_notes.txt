@@ -1,3 +1,18 @@
+2.1.0 (2026-12-01)
+Mark certificates (VMC / CMC)
+- TheSSLStore Plugin: DigiCert Verified Mark Certificates (VMC) and Common
+  Mark Certificates (CMC) can be imported and sold. After payment the
+  module orders the certificate and sends the client the enrolment link
+  (new e-mail "Mark Certificate Enrolment"). On the certificate
+  authority's page the client enters the organization, uploads the logo
+  and gives the trademark details. The module follows the order until the
+  certificate is issued; the service page shows the status and the link.
+- Cancel and terminate cancel the order with TheSSLStore. A renewal orders
+  a new certificate and the client enrols again.
+- Migration from the TheSSLStore module: VMC and CMC orders are carried
+  over (they were skipped before), with the enrolment link while the client
+  has not completed it.
+
 2.0.6 (2026-11-30)
 LEI codes: client confirmation
 - LEI codes (GoGetSSL): an order the issuer is still working on no longer
