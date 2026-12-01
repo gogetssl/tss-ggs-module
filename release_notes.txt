@@ -1,3 +1,11 @@
+2.1.1 (2026-12-01)
+Mark certificates in the GoGetSSL Module
+- GoGetSSL Module with a connected TheSSLStore account (Settings > API,
+  Connect TheSSLStore products): the mark certificates VMC and CMC can be
+  imported and sold too, next to CodeGuard. They work as in the TheSSLStore
+  Plugin: after payment the client gets the enrolment link and the module
+  follows the order until the certificate is issued.
+
 2.1.0 (2026-12-01)
 Mark certificates (VMC / CMC)
 - TheSSLStore Plugin: DigiCert Verified Mark Certificates (VMC) and Common
