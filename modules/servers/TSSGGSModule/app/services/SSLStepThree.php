@@ -187,7 +187,7 @@ class SSLStepThree
                 : Request::where('serviceid', $params['serviceid'])->where('name', $sameRenewal ? 'renewOrder' : 'addOrder')->orderBy('id', 'desc')->first();
 
             // a completed order was paid at the purchase: its price is on its row already
-            $apiPrice = $incomplete ? (float)($purchaseRow->api_price ?? 0) : $newOrder['order']['total_amount'];
+            $apiPrice = $incomplete ? (float)($purchaseRow->api_price ?? 0) : \TSSGGSModule\App\Libs\Billing\VendorCost::orderCost($newOrder, $params['serviceid']);
 
             // the invoice of this order (a renewal has its own), not the first one of the service
             $invoiceId = 0;

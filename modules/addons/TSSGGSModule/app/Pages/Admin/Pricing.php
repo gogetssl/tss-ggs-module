@@ -45,6 +45,7 @@ class Pricing extends Page
             'error'      => (string)($session['error'] ?? ''),
             'notices'    => $notices,
             'markupNote' => $this->markupNote(),
+            'vatNotes'   => $this->vatNotes(),
             'showHelp'   => !GeneralSettings::enabled('hideInfoMessages'),
             'preview'    => !empty($session['preview']) ? $this->previewData($session['preview']) : null,
             'currencies' => $currencies,
@@ -52,6 +53,25 @@ class Pricing extends Page
             'terms'      => array_keys(PricingService::TERMS),
             'rows'       => $this->rows($service, $currencyId),
         ]);
+    }
+
+    /**
+     * "Reseller costs include VAT" for every provider account that pays VAT (GET /profile billing.tax_rate, read by
+     * the balance check): the costs on this page are selling price + VAT (VendorCost)
+     */
+    protected function vatNotes(): array
+    {
+        $notes = [];
+        foreach(\TSSGGSModule\App\Libs\Support\Edition::vendors() as $vendor)
+        {
+            $rate = \TSSGGSModule\App\Libs\Billing\BalanceMonitor::taxRate($vendor);
+            if($rate)
+            {
+                $notes[] = $this->t('vat_included', ['rate' => rtrim(rtrim(number_format($rate, 2, '.', ''), '0'), '.'), 'vendor' => Helpers::vendorToDisplay(strtoupper((string)$vendor))]);
+            }
+        }
+
+        return $notes;
     }
 
     /** POST price[pid][item][term], auto[pid], currency */

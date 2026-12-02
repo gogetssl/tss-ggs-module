@@ -270,7 +270,7 @@ class OrderImport
                     'name'        => 'addOrder',
                     'serviceid'   => $serviceId,
                     'invoiceid'   => $invoiceId,
-                    'api_price'   => $remoteOrderData['order']['total_amount'],
+                    'api_price'   => \TSSGGSModule\App\Libs\Billing\VendorCost::orderCost($remoteOrderData, $serviceId),
                     'whmcs_price' => 0,
                     'rate'        => $addonConfig['financeSettings']['rate'] ?: 1,
                     'diff_price'  => 0,

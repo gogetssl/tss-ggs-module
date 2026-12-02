@@ -127,25 +127,26 @@ class RenewalPrices
             return null;
         }
 
-        $base = $pricing->remoteCost($product['remote'], 'base', $months);
-        if($base === null)
+        $basePrice = $pricing->remotePrice($product['remote'], 'base', $months);
+        if($basePrice === null)
         {
             return null;
         }
-        $cost = $pricing->convert($base, (int)$service->currency);
-
-        // SANs bought on top of the ones included in the product
-        $included = Capsule::table('tblproducts')->where('id', (int)$service->packageid)->first(['configoption7', 'configoption8']);
+        // the renewal is one order: the base and the SANs bought on top of the included ones, with the VAT computed
+        // once on their net total (VendorCost::total)
+        $parts    = [[$basePrice, 1]];
+        $included = Capsule::table('tblproducts')->where('id', (int)$service->packageid)->first(['configoption1', 'configoption7', 'configoption8']);
         $current  = SanUpgrade::currentQuantities((int)$service->id);
         foreach(['single' => ['sans', 'configoption7'], 'wildcard' => ['sans_wildcard', 'configoption8']] as $type => list($item, $column))
         {
             $bought = max(0, (int)($current[$type] ?? 0) - (int)($included->$column ?? 0));
-            $unit   = $bought ? $pricing->remoteCost($product['remote'], $item, $months) : null;
+            $unit   = $bought ? $pricing->remotePrice($product['remote'], $item, $months) : null;
             if($unit !== null)
             {
-                $cost += $bought * $pricing->convert($unit, (int)$service->currency);
+                $parts[] = [$unit, $bought];
             }
         }
+        $cost = $pricing->convert(VendorCost::total($parts, (string)($included->configoption1 ?? '')), (int)$service->currency);
 
         // a wildcard main domain on a FLEX product
         $vendor = (string)Capsule::table('tblproducts')->where('id', (int)$service->packageid)->value('configoption1');

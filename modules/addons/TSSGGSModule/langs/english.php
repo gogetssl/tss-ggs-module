@@ -880,6 +880,7 @@ $_LANG['admin.pricing_grid.client_price']      = 'client pays :price (:rate %)';
 $_LANG['admin.pricing_grid.client_price_title'] = 'Price for clients without a client-specific rule';
 $_LANG['admin.pricing_grid.cost']              = 'cost :cost';
 $_LANG['admin.pricing_grid.below_cost']        = 'below cost';
+$_LANG['admin.pricing_grid.vat_included'] = 'Reseller costs include :rate % VAT: your :vendor account pays VAT. Automatic prices and the below-cost checks use the cost with VAT.';
 $_LANG['admin.pricing_grid.save_all']          = 'Save all';
 $_LANG['admin.pricing_grid.preview_title']     = 'CSV import preview';
 $_LANG['admin.pricing_grid.preview_summary']   = ':accepted price changes, :rejected rejected rows, :unchanged unchanged.';

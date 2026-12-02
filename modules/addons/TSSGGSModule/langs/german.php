@@ -843,6 +843,7 @@ $_LANG['admin.pricing_grid.disabled'] = 'deaktiviert';
 $_LANG['admin.pricing_grid.no_cost'] = 'kein Reseller-Preis';
 $_LANG['admin.pricing_grid.cost'] = 'Einkaufspreis :cost';
 $_LANG['admin.pricing_grid.below_cost'] = 'unter Einkaufspreis';
+$_LANG['admin.pricing_grid.vat_included'] = 'Einkaufspreise enthalten :rate % MwSt.: Ihr :vendor-Konto zahlt MwSt. Automatische Preise und die Prüfung auf Preise unter Einkaufspreis rechnen mit dem Preis inklusive MwSt.';
 $_LANG['admin.pricing_grid.save_all'] = 'Alle speichern';
 $_LANG['admin.pricing_grid.preview_title'] = 'Vorschau des CSV-Imports';
 $_LANG['admin.pricing_grid.preview_summary'] = ':accepted Preisänderungen, :rejected abgelehnte Zeilen, :unchanged unverändert.';

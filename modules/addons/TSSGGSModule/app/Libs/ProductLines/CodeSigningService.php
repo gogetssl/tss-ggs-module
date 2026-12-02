@@ -133,14 +133,18 @@ class CodeSigningService extends GatewayOrderService
         return $methods;
     }
 
-    /** Price of the hardware token itself (TheSSLStore charges it with a new token, GoGetSSL includes it) */
+    /**
+     * Price of the hardware token itself (TheSSLStore charges it with a new token, GoGetSSL includes it), with its VAT
+     * (VendorCost)
+     */
     public static function tokenPrice(array $rawData)
     {
         foreach((array)($rawData['tokens'] ?? []) as $token)
         {
-            if(is_numeric($token['selling'] ?? null))
+            $cost = \TSSGGSModule\App\Libs\Billing\VendorCost::of($token);
+            if($cost !== null)
             {
-                return (float)$token['selling'];
+                return $cost;
             }
         }
 
@@ -149,7 +153,7 @@ class CodeSigningService extends GatewayOrderService
 
     /**
      * Token shipping options of the gateway product: [['id' => 'STANDARD', 'label' => .., 'selling' => float], ...],
-     * STANDARD first
+     * STANDARD first; 'selling' is what the reseller pays for it, VAT included (VendorCost)
      */
     public static function shippingOptions(array $rawData)
     {
@@ -171,7 +175,7 @@ class CodeSigningService extends GatewayOrderService
                 $options[$id] = [
                     'id'      => $id,
                     'label'   => $label,
-                    'selling' => is_numeric($option['selling'] ?? null) ? (float)$option['selling'] : 0.0,
+                    'selling' => (float)\TSSGGSModule\App\Libs\Billing\VendorCost::of($option),
                 ];
             }
         }

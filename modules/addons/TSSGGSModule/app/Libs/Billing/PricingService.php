@@ -183,11 +183,26 @@ class PricingService
         return null;
     }
 
+    /**
+     * What the reseller pays for one item of a term: the selling price plus its VAT (VendorCost); null when the
+     * gateway has no price for it
+     */
     public function remoteCost(?array $remote, $item, $term)
+    {
+        $price = $this->remotePrice($remote, $item, $term);
+
+        return $item === MainDomain::PRICE_ITEM ? MainDomain::wildcardCost($remote, (int)$term) : VendorCost::of($price);
+    }
+
+    /**
+     * The gateway price object of an item and term (selling, tax), null when there is none or for the wildcard main
+     * domain (a difference of two prices, see MainDomain::wildcardCost())
+     */
+    public function remotePrice(?array $remote, $item, $term): ?array
     {
         if($item === MainDomain::PRICE_ITEM)
         {
-            return MainDomain::wildcardCost($remote, (int)$term);
+            return null;
         }
         foreach((array)($remote['prices'] ?? []) as $price)
         {
@@ -195,16 +210,8 @@ class PricingService
             {
                 continue;
             }
-            if($item === 'base')
-            {
-                $value = $price['base']['single']['selling'] ?? ($price['base']['wildcard']['selling'] ?? ($price['selling'] ?? null));
-            }
-            else
-            {
-                $value = $price['san'][self::REMOTE[$item]]['selling'] ?? null;
-            }
 
-            return $value === null ? null : (float)$value;
+            return $item === 'base' ? VendorCost::basePrice((array)$price) : (is_array($price['san'][self::REMOTE[$item]] ?? null) ? $price['san'][self::REMOTE[$item]] : null);
         }
 
         return null;
