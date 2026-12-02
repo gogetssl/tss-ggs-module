@@ -23,6 +23,23 @@
                 <h3>{$productName|escape}</h3>
             </div>
         </div>
+        {if $mcStep}
+        {* where the order stands: paid, the client's enrolment, the certificate authority's validation, issued *}
+        <div class="tssggs-steps">
+            <span class="tssggs-step tssggs-step--done">
+                <span class="tssggs-step__n"><svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg></span> {$text->t('sslStepPaid')}
+            </span>
+            <span class="tssggs-step{if $mcStep > 2} tssggs-step--done{elseif $mcStep == 2} tssggs-step--current{/if}">
+                <span class="tssggs-step__n">{if $mcStep > 2}<svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>{else}2{/if}</span> {$text->t('mcStepEnrolment')}
+            </span>
+            <span class="tssggs-step{if $mcStep > 3} tssggs-step--done{elseif $mcStep == 3} tssggs-step--current{/if}">
+                <span class="tssggs-step__n">{if $mcStep > 3}<svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>{else}3{/if}</span> {$text->t('mcStepValidation')}
+            </span>
+            <span class="tssggs-step{if $mcStep == 4} tssggs-step--done{/if}">
+                <span class="tssggs-step__n">{if $mcStep == 4}<svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>{else}4{/if}</span> {$text->t('sslStepIssued')}
+            </span>
+        </div>
+        {/if}
         <div class="tssggs-hero__foot">
             <p>
                 {if !$mcOrdered}{$text->t('mcInfoNotOrdered')}
@@ -54,6 +71,25 @@
         </div>
     </section>
 
+    {if $mcStep == 3}
+    {* the certificate authority validates the order: what it checks and what the client has to watch for *}
+    <section class="tssggs-card">
+        <h4 class="tssggs-card__title">
+            <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            {$text->t('mcValidationSection')}
+        </h4>
+        <div class="tssggs-form">
+            <p class="tssggs-note tssggs-note--plain">{$text->t('mcValidationIntro')}</p>
+            <ul class="tssggs-list">
+                <li><strong>{$text->t('mcValidationOrgTitle')}</strong> {$text->t('mcValidationOrg')}</li>
+                <li><strong>{$text->t('mcValidationMarkTitle')}</strong> {$text->t('mcValidationMark')}</li>
+                <li><strong>{$text->t('mcValidationDomainsTitle')}</strong> {$text->t('mcValidationDomains')}</li>
+            </ul>
+            <p class="tssggs-note tssggs-note--plain">{$text->t('mcValidationIssued')}</p>
+        </div>
+    </section>
+    {/if}
+
     {if $mcEnrollmentLink}
     <section class="tssggs-card">
         <h4 class="tssggs-card__title">
@@ -76,6 +112,7 @@
             </h4>
             <dl class="tssggs-dl">
                 <dt>{$text->t('mcValidity')}</dt><dd>{if $mcValidFrom || $mcValidTill}{if $mcValidFrom}{$mcValidFrom}{else}-{/if} &ndash; {if $mcValidTill}{$mcValidTill}{else}-{/if}{elseif $mcTerm}{$mcTerm} {$text->t('mcMonths')}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                {if $mcSans || $mcSansWildcard}<dt>{$text->t('mcAdditionalDomains')}</dt><dd>{$mcSans}{if $mcSansWildcard} + {$mcSansWildcard} {$text->t('mcWildcard')}{/if}</dd>{/if}
                 <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $mcOrderedAt}{$mcOrderedAt}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{if $mcItemId}{$mcItemId|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{if $mcVendorOrderId}{$mcVendorOrderId|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>

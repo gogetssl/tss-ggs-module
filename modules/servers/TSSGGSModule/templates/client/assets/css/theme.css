@@ -331,6 +331,11 @@ table.table-validation-details td.break-all {
 .tssggs-step--current .tssggs-step__n { background: var(--c-amber); border-color: var(--c-amber); color: #fff; }
 .tssggs-step .tssggs-ic { width: 12px; height: 12px; }
 
+/* a short list inside a card (mark certificate validation: what the certificate authority checks) */
+.tssggs-list { margin: 10px 0 12px; padding-left: 20px; }
+.tssggs-list li { margin: 0 0 6px; line-height: 1.5; }
+.tssggs-list li:last-child { margin-bottom: 0; }
+
 .tssggs-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .tssggs-choice__item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); cursor: pointer; text-align: left; width: 100%; }
 .tssggs-choice__item:hover { border-color: var(--c-green-soft); }

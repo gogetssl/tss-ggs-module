@@ -57,6 +57,12 @@ trait MarkCertificateActions
         $vars['mcValidFrom']      = $this->smimeDate($stored['validFrom'] ?? '');
         $vars['mcValidTill']      = $this->smimeDate($stored['validTill'] ?? '');
         $vars['mcOrderedAt']      = $this->smimeDate($stored['orderedAt'] ?? '');
+        // the additional domains bought with the invite (the client names them on the enrolment page)
+        $domains                  = (array)($stored['request']['domains'] ?? []);
+        $vars['mcSans']           = (int)($domains['single'] ?? 0);
+        $vars['mcSansWildcard']   = (int)($domains['wildcard'] ?? 0);
+        // where the order stands: 2 enrolment, 3 validation, 4 issued (0 = not shown: closed or failed)
+        $vars['mcStep']           = !$vars['mcOrdered'] ? 0 : ($status === 'incomplete' ? 2 : ($status === 'active' ? 4 : (in_array($status, ['pending', 'processing'], true) ? 3 : 0)));
         // the invite is bought at setup; when that failed the client can order it here
         $vars['mcCanOrder']       = !$vars['mcOrdered'] && $ssl->status === 'Awaiting Configuration' && ($input['params']['status'] ?? '') === 'Active';
         $vars['flashSuccess']     = $_SESSION['mod-success'] ?? '';
