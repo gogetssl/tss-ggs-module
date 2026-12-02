@@ -1,3 +1,28 @@
+2.3.0 (2026-12-02)
+Mark certificates: additional domains, validation and logo
+- Additional domains the client pays for (the product's SAN option) are
+  now ordered with the mark certificate; before, they were billed but
+  not ordered. The client names them on the enrolment page.
+- While DigiCert validates the order, the client page shows the order
+  steps, a "Validation in progress" card (organization, mark, domains)
+  and every domain with its approval status.
+- New "Mark and logo" card: the uploaded logo, the mark type,
+  registration and citation, and once issued DigiCert's hosted logo and
+  certificate links. "Download logo" saves the SVG; "Change logo" opens
+  the logo step of the enrolment page.
+- The logo is kept in its own table and shown only as an image (an SVG
+  can carry scripts). It is removed when the service is deleted.
+- Admin service tab: additional domains, domains with their approval,
+  the mark, the logo and the logo step link.
+
+Reseller cost includes VAT
+- GoGetSSL accounts that pay VAT (EU, no validated VAT number): the
+  reseller cost is now the price plus VAT, as you are charged. Automatic
+  pricing, the Pricing page and its below-cost check, renewal costs and
+  the cost and profit reports use it. The Pricing page says which VAT
+  rate is included.
+- No change for TheSSLStore accounts and for accounts without VAT.
+
 2.2.0 (2026-12-01)
 CodeGuard renews as a subscription
 - TheSSLStore renews a CodeGuard licence by itself on its renewal date and
