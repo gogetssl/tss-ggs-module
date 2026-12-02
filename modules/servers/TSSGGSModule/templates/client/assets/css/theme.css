@@ -338,7 +338,7 @@ table.table-validation-details td.break-all {
 .tssggs-card--running .tssggs-card__title .tssggs-ic { color: #1f5fae; }
 .tssggs-spin { animation: tssggs-spin 1.4s linear infinite; transform-origin: 50% 50%; }
 .tssggs-step--running .tssggs-step__n { position: relative; }
-.tssggs-step--running .tssggs-step__n::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--c-amber); border-right-color: var(--c-amber); animation: tssggs-spin 1.2s linear infinite; }
+.tssggs-step--running .tssggs-step__n::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--c-amber); border-right-color: var(--c-amber); animation: tssggs-spin 2.4s linear infinite; }
 @keyframes tssggs-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .tssggs-spin, .tssggs-step--running .tssggs-step__n::after { animation: none; } }
 
