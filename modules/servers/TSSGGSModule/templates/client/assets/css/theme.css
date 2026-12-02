@@ -349,6 +349,7 @@ table.table-validation-details td.break-all {
 .tssggs-mark__logo img { max-width: 140px; max-height: 140px; width: auto; height: auto; }
 .tssggs-mark__logo .tssggs-note { padding: 0 12px; text-align: center; }
 .tssggs-mark__details { flex: 1 1 260px; min-width: 0; padding: 0; }
+.tssggs-mark__hint { margin-top: 14px; }
 
 /* a short list inside a card (mark certificate validation: what the certificate authority checks) */
 .tssggs-list { margin: 10px 0 12px; padding-left: 20px; }

@@ -138,7 +138,7 @@
                     </a>
                 {/if}
             </div>
-            {if $mcLogoLink}<p class="tssggs-note tssggs-note--plain">{$text->t('mcUpdateLogoHint')}</p>{/if}
+            {if $mcLogoLink}<p class="tssggs-note tssggs-note--plain tssggs-mark__hint">{$text->t('mcUpdateLogoHint')}</p>{/if}
         </div>
         {/if}
     </section>
