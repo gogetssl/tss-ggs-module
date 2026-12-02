@@ -52,7 +52,8 @@ trait ProductOrders
     }
 
     /**
-     * POST /certificates/mc/incomplete {product {id, term}}: a mark certificate (VMC / CMC) bought as an invite order -
+     * POST /certificates/mc/incomplete {product {id, term}, domains {single, wildcard}}: a mark certificate (VMC / CMC)
+     * with its additional domains bought as an invite order -
      * status incomplete, items[0].enrollment_link (TheSSLStore's enrolment page) and items[0].token
      */
     public function createMarkCertificateInvite(array $data)

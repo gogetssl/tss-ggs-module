@@ -15,6 +15,8 @@ use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
  * TheSSLStore takes no order details for these products through the API (a normal order is refused, TSS-9013): the
  * module buys an invite right after payment and the client completes everything on TheSSLStore's enrolment page -
  * organization, the BIMI SVG logo, the trademark (or government mark) and the contact. So there is no order form.
+ * The additional domains the client paid for (the product's SAN options) are bought with the invite
+ * (domains {single, wildcard}); the client names them on the enrolment page.
  *
  * Statuses (GET /certificates/mc/{id}): incomplete (items[0].enrollment_link while the client has not finished the
  * enrolment) -> pending (DigiCert has the enrolment, vendor.id filled) -> active (issued, subscription.begin / end).
@@ -70,7 +72,12 @@ class MarkCertificateService extends GatewayOrderService
 
         $productId = (string)Capsule::table('tblproducts')->where('id', (int)$service->packageid)->value('configoption2');
         $term      = static::termForBillingCycle(AddonCertificates::billingCycleOf((int)$serviceId) ?? $service->billingcycle, static::availableTerms($service->packageid));
-        $payload   = ['product' => ['id' => SSLTrustCenterApi::productId($productId), 'term' => $term]];
+        $sans      = \TSSGGSModule\App\Libs\Billing\SanUpgrade::currentQuantities((int)$serviceId);
+        $payload   = [
+            'product' => ['id' => SSLTrustCenterApi::productId($productId), 'term' => $term],
+            // the additional domains paid with the service: the client names them on the enrolment page
+            'domains' => ['single' => max(0, (int)$sans['single']), 'wildcard' => max(0, (int)$sans['wildcard'])],
+        ];
 
         // one order per service: a second call (setup run twice, double click) must not buy a second invite
         $locked = Capsule::table('tblsslorders')->where('id', $ssl->id)->where('status', 'Awaiting Configuration')->update(['status' => 'Configuration Submitted']);
@@ -92,7 +99,8 @@ class MarkCertificateService extends GatewayOrderService
         $stored = static::saveCreated($serviceId, $ssl, [
             'request' => $payload,
             'term'    => $term,
-        ], $response, $domain, self::LABEL . ' invite ordered (' . $payload['product']['id'] . ', ' . $term . ' months)');
+        ], $response, $domain, self::LABEL . ' invite ordered (' . $payload['product']['id'] . ', ' . $term . ' months'
+            . ($payload['domains']['single'] + $payload['domains']['wildcard'] ? ', additional domains ' . $payload['domains']['single'] . ' / wildcard ' . $payload['domains']['wildcard'] : '') . ')');
 
         return static::stored($serviceId) ?: $stored;
     }
