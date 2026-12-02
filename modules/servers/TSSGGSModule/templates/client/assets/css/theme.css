@@ -331,6 +331,31 @@ table.table-validation-details td.break-all {
 .tssggs-step--current .tssggs-step__n { background: var(--c-amber); border-color: var(--c-amber); color: #fff; }
 .tssggs-step .tssggs-ic { width: 12px; height: 12px; }
 
+/* a process someone else is working on (mark certificate validation): light blue card title, a turning icon and a
+   turning ring around the current step's number */
+.tssggs-card--running { border-color: #cfe0f5; }
+.tssggs-card--running .tssggs-card__title { background: #eaf2fc; border-bottom-color: #cfe0f5; }
+.tssggs-card--running .tssggs-card__title .tssggs-ic { color: #1f5fae; }
+.tssggs-spin { animation: tssggs-spin 1.4s linear infinite; transform-origin: 50% 50%; }
+.tssggs-step--running .tssggs-step__n { position: relative; }
+.tssggs-step--running .tssggs-step__n::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--c-amber); border-right-color: var(--c-amber); animation: tssggs-spin 2.4s linear infinite; }
+@keyframes tssggs-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tssggs-spin, .tssggs-step--running .tssggs-step__n::after { animation: none; } }
+
+/* mark certificate: the logo beside the mark's details (an <img>, never inline SVG markup) */
+.tssggs-mark { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; padding: 16px 20px 4px; }
+.tssggs-mark__logo { flex: none; width: 160px; height: 160px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--c-border); border-radius: 10px;
+    background: repeating-conic-gradient(#f2f4f5 0% 25%, #ffffff 0% 50%) 50% / 16px 16px; }
+.tssggs-mark__logo img { max-width: 140px; max-height: 140px; width: auto; height: auto; }
+.tssggs-mark__logo .tssggs-note { padding: 0 12px; text-align: center; }
+.tssggs-mark__details { flex: 1 1 260px; min-width: 0; padding: 0; }
+.tssggs-mark__hint { margin-top: 14px; }
+
+/* a short list inside a card (mark certificate validation: what the certificate authority checks) */
+.tssggs-list { margin: 10px 0 12px; padding-left: 20px; }
+.tssggs-list li { margin: 0 0 6px; line-height: 1.5; }
+.tssggs-list li:last-child { margin-bottom: 0; }
+
 .tssggs-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .tssggs-choice__item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); cursor: pointer; text-align: left; width: 100%; }
 .tssggs-choice__item:hover { border-color: var(--c-green-soft); }

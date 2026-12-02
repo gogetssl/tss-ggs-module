@@ -57,6 +57,23 @@ trait MarkCertificateActions
         $vars['mcValidFrom']      = $this->smimeDate($stored['validFrom'] ?? '');
         $vars['mcValidTill']      = $this->smimeDate($stored['validTill'] ?? '');
         $vars['mcOrderedAt']      = $this->smimeDate($stored['orderedAt'] ?? '');
+        // the additional domains bought with the invite (the client names them on the enrolment page)
+        $sans                     = (array)($stored['san'] ?? ($stored['request']['domains'] ?? []));
+        $vars['mcSans']           = (int)($sans['single'] ?? 0);
+        $vars['mcSansWildcard']   = (int)($sans['wildcard'] ?? 0);
+        // after the enrolment: the domains with their approval, the mark and the logo (MarkLogos)
+        $vars['mcDomains']        = array_values(array_filter((array)($stored['domains'] ?? []), 'is_array'));
+        $mark                     = (array)($stored['mark'] ?? []);
+        $vars['mcMark']           = $mark && (($mark['type'] ?? '') !== '' || ($mark['citation'] ?? '') !== '' || array_filter((array)($mark['registration'] ?? []))) ? $mark : [];
+        if($vars['mcMark'])
+        {
+            $type                        = (string)($mark['type'] ?? '');
+            $vars['mcMark']['typeLabel'] = $type !== '' ? $this->mcText('mcMarkType_' . $type, MarkCertificateService::markTypeLabel($type)) : '';
+        }
+        $vars['mcLogo']           = $vars['mcOrdered'] ? \TSSGGSModule\App\Libs\ProductLines\MarkLogos::dataUri($serviceId) : '';
+        $vars['mcLogoLink']       = MarkCertificateService::logoLink($stored);
+        // where the order stands: 2 enrolment, 3 validation, 4 issued (0 = not shown: closed or failed)
+        $vars['mcStep']           = !$vars['mcOrdered'] ? 0 : ($status === 'incomplete' ? 2 : ($status === 'active' ? 4 : (in_array($status, ['pending', 'processing'], true) ? 3 : 0)));
         // the invite is bought at setup; when that failed the client can order it here
         $vars['mcCanOrder']       = !$vars['mcOrdered'] && $ssl->status === 'Awaiting Configuration' && ($input['params']['status'] ?? '') === 'Active';
         $vars['flashSuccess']     = $_SESSION['mod-success'] ?? '';

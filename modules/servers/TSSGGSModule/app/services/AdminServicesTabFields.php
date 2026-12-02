@@ -307,7 +307,8 @@ class AdminServicesTabFields
 
     /**
      * Mark certificate (VMC / CMC) on the module tab: status, order, enrolment link while the client has not completed
-     * the enrolment, validity
+     * the enrolment (after it: the logo step), validity, the domains with their approval, the mark and its logo
+     * (an <img> data: URI - the SVG is never put into the page as markup)
      */
     private function getMarkCertificateDetails($serviceId, $sslService)
     {
@@ -325,8 +326,56 @@ class AdminServicesTabFields
         $fields[AdminText::get('mc_enrollment_link', 'Enrolment Link')] = $link
             ? '<a href="' . htmlspecialchars($link) . '" target="_blank" rel="noopener" style="word-break:break-all">' . htmlspecialchars($link) . '</a>'
             : '-';
+        $logoLink = $mc::logoLink($stored);
+        if($logoLink !== '')
+        {
+            $fields[AdminText::get('mc_logo_link', 'Logo Step Link')] = '<a href="' . htmlspecialchars($logoLink) . '" target="_blank" rel="noopener" style="word-break:break-all">' . htmlspecialchars($logoLink) . '</a>';
+        }
         $fields[AdminText::get('mc_validity', 'Validity')] = (!empty($stored['validFrom']) ? htmlspecialchars(substr($stored['validFrom'], 0, 10)) : '-') . ' &rarr; '
             . (!empty($stored['validTill']) ? htmlspecialchars(substr($stored['validTill'], 0, 10)) : '-');
+
+        $san = (array)($stored['san'] ?? ($stored['request']['domains'] ?? []));
+        if((int)($san['single'] ?? 0) + (int)($san['wildcard'] ?? 0) > 0)
+        {
+            $fields[AdminText::get('mc_additional_domains', 'Additional Domains')] = (int)($san['single'] ?? 0) . ((int)($san['wildcard'] ?? 0) ? ' + ' . (int)$san['wildcard'] . ' wildcard' : '');
+        }
+        if(!empty($stored['domains']))
+        {
+            $lines = [];
+            foreach((array)$stored['domains'] as $domain)
+            {
+                $lines[] = '<code>' . htmlspecialchars((string)($domain['name'] ?? '')) . '</code> '
+                    . (!empty($domain['approved']) ? '<span class="label label-success">' . htmlspecialchars(AdminText::get('mc_domain_approved', 'Approved')) . '</span>'
+                                                   : '<span class="label label-warning">' . htmlspecialchars(AdminText::get('mc_domain_waiting', 'Waiting for approval')) . '</span>');
+            }
+            $fields[AdminText::get('mc_domains', 'Domains')] = implode('<br>', $lines);
+        }
+
+        $mark = (array)($stored['mark'] ?? []);
+        if($mark)
+        {
+            $registration = (array)($mark['registration'] ?? []);
+            $parts = array_filter([
+                ($mark['type'] ?? '') !== '' ? htmlspecialchars($mc::markTypeLabel($mark['type'])) : '',
+                ($registration['number'] ?? '') !== '' ? htmlspecialchars(AdminText::get('mc_registration', 'Registration')) . ' <code>' . htmlspecialchars($registration['number']) . '</code>' : '',
+                htmlspecialchars(implode(', ', array_filter([$registration['locality'] ?? '', $registration['state'] ?? '', $registration['country'] ?? ''], 'strlen'))),
+                ($mark['citation'] ?? '') !== '' ? htmlspecialchars(AdminText::get('mc_citation', 'Citation')) . ': ' . htmlspecialchars($mark['citation']) : '',
+            ], 'strlen');
+            $fields[AdminText::get('mc_mark', 'Mark')] = $parts ? implode('<br>', $parts) : '-';
+            foreach(['logoUrl' => ['mc_hosted_logo', 'Hosted Logo'], 'certificateUrl' => ['mc_hosted_certificate', 'Hosted Certificate']] as $key => list($textKey, $default))
+            {
+                if(!empty($mark[$key]))
+                {
+                    $fields[AdminText::get($textKey, $default)] = '<a href="' . htmlspecialchars($mark[$key]) . '" target="_blank" rel="noopener" style="word-break:break-all">' . htmlspecialchars($mark[$key]) . '</a>';
+                }
+            }
+        }
+        $logo = \TSSGGSModule\App\Libs\ProductLines\MarkLogos::dataUri($serviceId);
+        if($logo !== '')
+        {
+            $fields[AdminText::get('mc_logo', 'Logo')] = '<img src="' . htmlspecialchars($logo) . '" alt="" style="width:96px;height:96px;object-fit:contain;border:1px solid #ddd;border-radius:6px;background:#fff;vertical-align:middle"> '
+                . '<a href="' . htmlspecialchars($logo) . '" download="logo-' . (int)$serviceId . '.svg">' . htmlspecialchars(AdminText::get('mc_download_logo', 'Download SVG')) . '</a>';
+        }
 
         return $fields + $this->getSmimePreviousOrders($stored);
     }

@@ -52,6 +52,12 @@ parameters:
 			message: '#^Variable \$hookManager might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
+			path: modules/addons/TSSGGSModule/app/Hooks/ServiceDelete.php
+
+		-
+			message: '#^Variable \$hookManager might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
 			path: modules/addons/TSSGGSModule/app/Hooks/ShoppingCartValidateCheckout.php
 
 		-
