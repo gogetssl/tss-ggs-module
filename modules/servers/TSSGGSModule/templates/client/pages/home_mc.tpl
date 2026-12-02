@@ -32,7 +32,7 @@
             <span class="tssggs-step{if $mcStep > 2} tssggs-step--done{elseif $mcStep == 2} tssggs-step--current{/if}">
                 <span class="tssggs-step__n">{if $mcStep > 2}<svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>{else}2{/if}</span> {$text->t('mcStepEnrolment')}
             </span>
-            <span class="tssggs-step{if $mcStep > 3} tssggs-step--done{elseif $mcStep == 3} tssggs-step--current{/if}">
+            <span class="tssggs-step{if $mcStep > 3} tssggs-step--done{elseif $mcStep == 3} tssggs-step--current tssggs-step--running{/if}">
                 <span class="tssggs-step__n">{if $mcStep > 3}<svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>{else}3{/if}</span> {$text->t('mcStepValidation')}
             </span>
             <span class="tssggs-step{if $mcStep == 4} tssggs-step--done{/if}">
@@ -73,9 +73,9 @@
 
     {if $mcStep == 3}
     {* the certificate authority validates the order: what it checks and what the client has to watch for *}
-    <section class="tssggs-card">
+    <section class="tssggs-card tssggs-card--running">
         <h4 class="tssggs-card__title">
-            <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            <svg class="tssggs-ic tssggs-spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg>
             {$text->t('mcValidationSection')}
         </h4>
         <div class="tssggs-form">

@@ -331,6 +331,17 @@ table.table-validation-details td.break-all {
 .tssggs-step--current .tssggs-step__n { background: var(--c-amber); border-color: var(--c-amber); color: #fff; }
 .tssggs-step .tssggs-ic { width: 12px; height: 12px; }
 
+/* a process someone else is working on (mark certificate validation): light blue card title, a turning icon and a
+   turning ring around the current step's number */
+.tssggs-card--running { border-color: #cfe0f5; }
+.tssggs-card--running .tssggs-card__title { background: #eaf2fc; border-bottom-color: #cfe0f5; }
+.tssggs-card--running .tssggs-card__title .tssggs-ic { color: #1f5fae; }
+.tssggs-spin { animation: tssggs-spin 1.4s linear infinite; transform-origin: 50% 50%; }
+.tssggs-step--running .tssggs-step__n { position: relative; }
+.tssggs-step--running .tssggs-step__n::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--c-amber); border-right-color: var(--c-amber); animation: tssggs-spin 1.2s linear infinite; }
+@keyframes tssggs-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tssggs-spin, .tssggs-step--running .tssggs-step__n::after { animation: none; } }
+
 /* a short list inside a card (mark certificate validation: what the certificate authority checks) */
 .tssggs-list { margin: 10px 0 12px; padding-left: 20px; }
 .tssggs-list li { margin: 0 0 6px; line-height: 1.5; }
