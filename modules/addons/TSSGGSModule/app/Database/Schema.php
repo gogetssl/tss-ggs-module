@@ -30,6 +30,7 @@ class Schema
         6 => ['catalogueChangesTable', 'CatalogueChanges table'],
         7 => ['autoInstallReportTable', 'AutoInstallReport table'],
         8 => ['autoInstallQueueTables', 'AutoInstallQueue and AutoInstallLogs tables'],
+        9 => ['markLogosTable', 'MarkLogos table (logos of mark certificates)'],
     ];
 
     const SETTING = 'schema_version';
@@ -209,6 +210,19 @@ class Schema
         });
 
         return $queue || $logs;
+    }
+
+    protected static function markLogosTable(): bool
+    {
+        return self::createTable(Edition::table('MarkLogos'), function($table) {
+            $table->increments('id');
+            $table->integer('service_id')->unique();
+            $table->integer('order_id')->default(0);
+            $table->mediumText('svg');
+            $table->string('sha256', 64);
+            $table->string('source', 16)->default('gateway');
+            $table->dateTime('updated_at');
+        });
     }
 
     /**

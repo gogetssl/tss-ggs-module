@@ -21,13 +21,17 @@ use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
  * Statuses (GET /certificates/mc/{id}): incomplete (items[0].enrollment_link while the client has not finished the
  * enrolment) -> pending (DigiCert has the enrolment, vendor.id filled) -> active (issued, subscription.begin / end).
  * The cron and the client page read the order from time to time. Cancel / refund: POST /orders/{order id}/cancel.
- * The logo data of an issued VMC (VMCData) is not in the details yet (tracker MC-3).
+ * After the enrolment the details carry the mark (type, registration, citation, the logo as SVG markup and, once
+ * issued, DigiCert's hosted logo and certificate), the domains with their approval and the additional domains; the
+ * enrolment link then opens the logo step (upload or change the logo). The logo is kept in MarkLogos.
  *
  * Renewal: a new invite order (the client enrols again: the mark is validated again for every certificate).
  *
  * Products: digicert_vmc, digicert_cmc (12 / 24 / 36 months); TheSSLStore only.
  *
- * Stored order (see GatewayOrderService) plus: enrollmentLink, token. tblhosting.domain is left as it is.
+ * Stored order (see GatewayOrderService) plus: enrollmentLink, token, domains [{name, approved}], san {single,
+ * wildcard}, mark {type, logoUrl, certificateUrl, registration {number, country, state, locality}, citation}.
+ * tblhosting.domain is left as it is.
  */
 class MarkCertificateService extends GatewayOrderService
 {
@@ -129,10 +133,46 @@ class MarkCertificateService extends GatewayOrderService
         return [$service, $ssl];
     }
 
+    /** the service whose order refresh() is reading (applyItem() stores its logo) */
+    protected static $refreshing = 0;
+
     /** the enrolment link while the client has not completed it, '' otherwise */
     public static function enrollmentLink(array $stored)
     {
         return ($stored['status'] ?? '') === 'incomplete' ? (string)($stored['enrollmentLink'] ?? '') : '';
+    }
+
+    /** after the enrolment the same link opens the logo step: upload or change the logo ('' when closed) */
+    public static function logoLink(array $stored)
+    {
+        return in_array($stored['status'] ?? '', ['pending', 'processing', 'active'], true) ? (string)($stored['enrollmentLink'] ?? '') : '';
+    }
+
+    /** the mark type in words (DigiCert's value when it is not known) */
+    public static function markTypeLabel($type)
+    {
+        $labels = [
+            'registered_mark'          => 'Registered trademark',
+            'government_mark'          => 'Government mark',
+            'prior_use_mark'           => 'Prior use mark',
+            'modified_registered_mark' => 'Modified registered trademark',
+        ];
+
+        return $labels[(string)$type] ?? ucfirst(str_replace('_', ' ', (string)$type));
+    }
+
+    /** Reads the order and keeps the logo it carries (MarkLogos) */
+    public static function refresh($serviceId)
+    {
+        static::$refreshing = (int)$serviceId;
+        try
+        {
+            return parent::refresh($serviceId);
+        }
+        finally
+        {
+            static::$refreshing = 0;
+        }
     }
 
     /** sends the client the enrolment link (after the order and after a renewal order) */
@@ -207,7 +247,10 @@ class MarkCertificateService extends GatewayOrderService
 
     // ------------------------------------------------------------------ hooks
 
-    /** the enrolment link and its token (only while the order is incomplete) */
+    /**
+     * The enrolment link (after the enrolment: the logo step), its token (only while the order is incomplete), the
+     * domains with their approval, the additional domains and the mark. The logo itself goes to MarkLogos.
+     */
     protected static function applyItem(array $stored, array $item)
     {
         if(!empty($item['enrollment_link']))
@@ -217,6 +260,50 @@ class MarkCertificateService extends GatewayOrderService
         if(!empty($item['token']))
         {
             $stored['token'] = (string)$item['token'];
+        }
+        if(isset($item['domains']) && is_array($item['domains']))
+        {
+            $stored['domains'] = [];
+            foreach($item['domains'] as $domain)
+            {
+                if(is_array($domain) && !empty($domain['name']))
+                {
+                    $stored['domains'][] = ['name' => (string)$domain['name'], 'approved' => !empty($domain['approved'])];
+                }
+            }
+        }
+        if(isset($item['san']) && is_array($item['san']))
+        {
+            $stored['san'] = ['single' => (int)($item['san']['single'] ?? 0), 'wildcard' => (int)($item['san']['wildcard'] ?? 0)];
+        }
+        if(isset($item['mark']) && is_array($item['mark']))
+        {
+            $mark         = $item['mark'];
+            $registration = isset($mark['registration']) && is_array($mark['registration']) ? $mark['registration'] : [];
+            $stored['mark'] = [
+                'type'           => (string)($mark['type'] ?? ''),
+                'logoUrl'        => (string)($mark['logo_url'] ?? ''),
+                'certificateUrl' => (string)($mark['certificate_url'] ?? ''),
+                'registration'   => [
+                    'number'   => (string)($registration['number'] ?? ''),
+                    'country'  => (string)($registration['country'] ?? ''),
+                    'state'    => (string)($registration['state'] ?? ''),
+                    'locality' => (string)($registration['locality'] ?? ''),
+                ],
+                'citation'       => (string)($mark['citation'] ?? ''),
+            ];
+            if(static::$refreshing && !empty($mark['logo']) && is_string($mark['logo']))
+            {
+                try
+                {
+                    MarkLogos::save(static::$refreshing, (int)($stored['orderId'] ?? 0), $mark['logo']);
+                }
+                catch(\Throwable $e)
+                {
+                    // the order details are saved all the same; the logo is stored on the next refresh
+                    CertificateService::event(static::$refreshing, 'error', 'Mark certificate logo could not be stored: ' . $e->getMessage());
+                }
+            }
         }
 
         return $stored;

@@ -342,6 +342,14 @@ table.table-validation-details td.break-all {
 @keyframes tssggs-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .tssggs-spin, .tssggs-step--running .tssggs-step__n::after { animation: none; } }
 
+/* mark certificate: the logo beside the mark's details (an <img>, never inline SVG markup) */
+.tssggs-mark { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; padding: 16px 20px 4px; }
+.tssggs-mark__logo { flex: none; width: 160px; height: 160px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--c-border); border-radius: 10px;
+    background: repeating-conic-gradient(#f2f4f5 0% 25%, #ffffff 0% 50%) 50% / 16px 16px; }
+.tssggs-mark__logo img { max-width: 140px; max-height: 140px; width: auto; height: auto; }
+.tssggs-mark__logo .tssggs-note { padding: 0 12px; text-align: center; }
+.tssggs-mark__details { flex: 1 1 260px; min-width: 0; padding: 0; }
+
 /* a short list inside a card (mark certificate validation: what the certificate authority checks) */
 .tssggs-list { margin: 10px 0 12px; padding-left: 20px; }
 .tssggs-list li { margin: 0 0 6px; line-height: 1.5; }
