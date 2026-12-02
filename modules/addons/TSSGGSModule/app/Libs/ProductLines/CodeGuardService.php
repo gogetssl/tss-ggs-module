@@ -557,10 +557,10 @@ class CodeGuardService extends GatewayOrderService
         foreach((array)($raw['prices'] ?? []) as $price)
         {
             $term    = (int)($price['term'] ?? 0);
-            $selling = $price['selling'] ?? ($price['base']['single']['selling'] ?? null);
-            if($term > 0 && is_numeric($selling) && ($best === null || $term < $best[0]))
+            $selling = \TSSGGSModule\App\Libs\Billing\VendorCost::base((array)$price);
+            if($term > 0 && $selling !== null && ($best === null || $term < $best[0]))
             {
-                $best = [$term, (float)$selling / $term];
+                $best = [$term, $selling / $term];
             }
         }
 
@@ -599,7 +599,7 @@ class CodeGuardService extends GatewayOrderService
         static::save($serviceId, $stored);
 
         Capsule::table('tblsslorders')->where('serviceid', (int)$serviceId)->update(['remoteid' => $itemId, 'updated_at' => date('Y-m-d H:i:s')]);
-        static::saveCost($serviceId, (float)($response['order']['total_amount'] ?? 0));
+        static::saveCost($serviceId, \TSSGGSModule\App\Libs\Billing\VendorCost::orderCost($response, $serviceId));
         CertificateService::event($serviceId, 'info', 'CodeGuard plan changed (new order #' . $orderId . ')');
 
         return $stored;

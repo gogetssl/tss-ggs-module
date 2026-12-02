@@ -158,11 +158,9 @@ trait ProductResync
                                 continue;
                             }
 
-                            if(isset($remotePriceData['san'][$remoteOptionName]['selling']))
-                            {
-                                $price = floatval($remotePriceData['san'][$remoteOptionName]['selling']);
-                            }
-                            else
+                            // what the reseller pays: the selling price plus its VAT (VendorCost)
+                            $price = \TSSGGSModule\App\Libs\Billing\VendorCost::san((array)$remotePriceData, (string)$remoteOptionName);
+                            if($price === null)
                             {
                                 continue;
                             }

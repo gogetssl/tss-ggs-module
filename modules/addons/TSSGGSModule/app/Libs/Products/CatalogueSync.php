@@ -252,20 +252,13 @@ class CatalogueSync
         return $fields;
     }
 
-    /** The reseller cost of a term, as the import and the price update read it */
+    /** The reseller cost of a term (with its VAT), as the import and the price update read it */
     public static function cost(array $price)
     {
-        foreach([['base', 'single', 'selling'], ['base', 'wildcard', 'selling'], ['selling']] as $path)
+        $cost = \TSSGGSModule\App\Libs\Billing\VendorCost::base($price);
+        if($cost !== null)
         {
-            $value = $price;
-            foreach($path as $key)
-            {
-                $value = is_array($value) && array_key_exists($key, $value) ? $value[$key] : null;
-            }
-            if($value !== null && $value !== '')
-            {
-                return (float)$value;
-            }
+            return $cost;
         }
 
         return null;
@@ -275,7 +268,7 @@ class CatalogueSync
     {
         if(strpos((string)$field, 'cost_') === 0)
         {
-            return 'Reseller cost, ' . (int)substr($field, 5) . ' months (USD)';
+            return 'Reseller cost incl. VAT, ' . (int)substr($field, 5) . ' months (USD)';
         }
 
         return self::FIELDS[$field] ?? (string)$field;

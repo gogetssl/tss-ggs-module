@@ -270,7 +270,8 @@ class Renew
                 CertificateService::keepPreviousCertificate($serviceId);
             }
             $item     = InvoiceItem::where('relid', $targetServiceId)->where('type', 'Hosting')->orderBy('id', 'desc')->first();
-            $apiPrice = $newOrder['order']['total_amount'] ?? 0;
+            // what the order cost, VAT included (VendorCost)
+            $apiPrice = \TSSGGSModule\App\Libs\Billing\VendorCost::orderCost($newOrder, $targetServiceId);
             $invoice  = !empty($item->invoiceid) ? $item->invoiceid : 0;
             // a product addon's certificate: the renewal was paid on the addon's invoice, at the addon's price
             $addonBilling = \TSSGGSModule\App\Libs\Certificates\AddonCertificates::billing((int)$targetServiceId);

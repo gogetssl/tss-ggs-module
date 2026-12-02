@@ -267,7 +267,7 @@ abstract class GatewayOrderService
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
         Capsule::table('tblhosting')->where('id', (int)$serviceId)->update(['domain' => mb_substr((string)$domain, 0, 255)]);
-        static::saveCost($serviceId, (float)($response['order']['total_amount'] ?? 0));
+        static::saveCost($serviceId, \TSSGGSModule\App\Libs\Billing\VendorCost::orderCost($response, $serviceId));
 
         CertificateService::event($serviceId, 'info', $logMessage . ' (order #' . $orderId . ')');
         if(($stored['status'] ?? '') === 'active')

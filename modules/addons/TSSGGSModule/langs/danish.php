@@ -845,6 +845,7 @@ $_LANG['admin.pricing_grid.disabled']          = 'deaktiveret';
 $_LANG['admin.pricing_grid.no_cost']           = 'ingen forhandlerpris';
 $_LANG['admin.pricing_grid.cost']              = 'omkostning :cost';
 $_LANG['admin.pricing_grid.below_cost']        = 'under omkostning';
+$_LANG['admin.pricing_grid.vat_included'] = 'Omkostninger inkluderer :rate % moms: din :vendor-konto betaler moms. Automatiske priser og kontrollen af priser under omkostning bruger omkostningen med moms.';
 $_LANG['admin.pricing_grid.save_all']          = 'Gem alle';
 $_LANG['admin.pricing_grid.preview_title']     = 'Forhåndsvisning af CSV-import';
 $_LANG['admin.pricing_grid.preview_summary']   = ':accepted prisændringer, :rejected afviste rækker, :unchanged uændrede.';

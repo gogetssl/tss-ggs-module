@@ -73,7 +73,9 @@ class MainDomain
         {
             if((int)($price['term'] ?? 0) === $term && isset($price['base']['single']['selling'], $price['base']['wildcard']['selling']))
             {
-                return max(0.0, (float)$price['base']['wildcard']['selling'] - (float)$price['base']['single']['selling']);
+                // both with their VAT: the difference is what the wildcard main domain adds to the reseller's cost
+                return max(0.0, round((float)\TSSGGSModule\App\Libs\Billing\VendorCost::of($price['base']['wildcard'])
+                    - (float)\TSSGGSModule\App\Libs\Billing\VendorCost::of($price['base']['single']), 2));
             }
         }
 

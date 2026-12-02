@@ -36,14 +36,22 @@ class BalanceMonitor
     }
 
     /**
-     * The last check of a vendor account: currency, balance, terms, credit_limit, status, left (null = not checked),
-     * low, checked (timestamp), error; [] before the first check
+     * The last check of a vendor account: currency, balance, terms, credit_limit, tax_rate, status, left (null = not
+     * checked), low, checked (timestamp), error; [] before the first check
      */
     public static function info($vendor): array
     {
         $all = (array)GeneralSettings::get('balanceInfo');
 
         return (array)($all[strtolower((string)$vendor)] ?? []);
+    }
+
+    /** The VAT rate of the vendor account in percent (0 = no VAT), null when it is not known (not checked yet) */
+    public static function taxRate($vendor): ?float
+    {
+        $rate = self::info($vendor)['tax_rate'] ?? null;
+
+        return is_numeric($rate) ? (float)$rate : null;
     }
 
     /** The money left to order with, null when the terms do not limit orders (invoice, credit without limit) */
@@ -96,6 +104,8 @@ class BalanceMonitor
                 'balance'      => (float)($billing['balance'] ?? 0),
                 'terms'        => strtolower((string)($billing['terms'] ?? 'prepaid')) ?: 'prepaid',
                 'credit_limit' => isset($billing['credit_limit']) ? (float)$billing['credit_limit'] : null,
+                // the VAT rate of the account in percent (0: no VAT); null = the gateway does not send it
+                'tax_rate'     => isset($billing['tax_rate']) && is_numeric($billing['tax_rate']) ? (float)$billing['tax_rate'] : null,
                 'status'       => isset($profile['status']) ? strtolower((string)$profile['status']) : null,
                 'left'         => self::left($billing),
                 'error'        => '',

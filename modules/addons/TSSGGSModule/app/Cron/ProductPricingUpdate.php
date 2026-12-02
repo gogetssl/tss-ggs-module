@@ -134,19 +134,9 @@ class ProductPricingUpdate extends Command
 
                 foreach($remoteProductData['prices'] as $remotePriceData)
                 {
-                    if(isset($remotePriceData['base']['single']['selling']))
-                    {
-                        $apiPrice = floatval($remotePriceData['base']['single']['selling']);
-                    }
-                    elseif(isset($remotePriceData['base']['wildcard']['selling']))
-                    {
-                        $apiPrice = floatval($remotePriceData['base']['wildcard']['selling']);
-                    }
-                    elseif(isset($remotePriceData['selling']))
-                    {
-                        $apiPrice = floatval($remotePriceData['selling']);
-                    }
-                    else
+                    // what the reseller pays: the selling price plus its VAT (VendorCost)
+                    $apiPrice = \TSSGGSModule\App\Libs\Billing\VendorCost::base((array)$remotePriceData);
+                    if($apiPrice === null)
                     {
                         continue;
                     }
@@ -223,11 +213,8 @@ class ProductPricingUpdate extends Command
                             continue;
                         }
 
-                        if(isset($remotePriceData['san'][$remoteOptionName]['selling']))
-                        {
-                            $apiPrice = floatval($remotePriceData['san'][$remoteOptionName]['selling']);
-                        }
-                        else
+                        $apiPrice = \TSSGGSModule\App\Libs\Billing\VendorCost::san((array)$remotePriceData, (string)$remoteOptionName);
+                        if($apiPrice === null)
                         {
                             continue;
                         }
