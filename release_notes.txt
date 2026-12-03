@@ -1,3 +1,13 @@
+2.3.1 (2026-12-03)
+Fixes
+- Orders, renewals, reissues, cancels and other changes now wait up to
+  250 seconds for an answer (was 60). TheSSLStore can take up to four
+  minutes; before, a slow order could be placed and charged while the
+  module reported an error and saved nothing, so a retry ordered it
+  again. Reads still wait 60 seconds, checks while a page loads 8.
+- Plan + Automate: removing a domain no longer fails when its name is
+  written in other capitals than in the subscription.
+
 2.3.0 (2026-12-02)
 Mark certificates: additional domains, validation and logo
 - Additional domains the client pays for (the product's SAN option) are
