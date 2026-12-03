@@ -370,6 +370,33 @@ class AdminServicesTabFields
                 }
             }
         }
+        $org = (array)($stored['organization'] ?? []);
+        if(($org['name'] ?? '') !== '')
+        {
+            $parts = array_filter([
+                '<b>' . htmlspecialchars($org['name']) . '</b>' . (($org['assumedName'] ?? '') !== '' ? ' (' . htmlspecialchars($org['assumedName']) . ')' : ''),
+                htmlspecialchars((string)($org['unit'] ?? '')),
+                htmlspecialchars(implode(', ', array_filter([$org['address'] ?? '', $org['address2'] ?? '', trim(($org['postalCode'] ?? '') . ' ' . ($org['locality'] ?? '')), $org['state'] ?? '', $org['country'] ?? ''], 'strlen'))),
+                htmlspecialchars((string)($org['phone'] ?? '')),
+                ($org['duns'] ?? '') !== '' ? 'D-U-N-S <code>' . htmlspecialchars($org['duns']) . '</code>' : '',
+                ($org['id'] ?? '') !== '' ? htmlspecialchars(AdminText::get('mc_org_id', 'Organization ID')) . ' <code>' . htmlspecialchars($org['id']) . '</code>' : '',
+            ], 'strlen');
+            $fields[AdminText::get('mc_organization', 'Organization')] = implode('<br>', $parts);
+        }
+        foreach(['administrator' => ['mc_administrator', 'Administrator'], 'technical' => ['mc_technical_contact', 'Technical Contact']] as $role => list($textKey, $default))
+        {
+            $contact = (array)($stored['contacts'][$role] ?? []);
+            $name    = trim(($contact['firstName'] ?? '') . ' ' . ($contact['lastName'] ?? ''));
+            if($name === '' && ($contact['email'] ?? '') === '')
+            {
+                continue;
+            }
+            $fields[AdminText::get($textKey, $default)] = implode('<br>', array_filter([
+                htmlspecialchars($name) . (($contact['title'] ?? '') !== '' ? ', ' . htmlspecialchars($contact['title']) : ''),
+                ($contact['email'] ?? '') !== '' ? '<a href="mailto:' . htmlspecialchars($contact['email']) . '">' . htmlspecialchars($contact['email']) . '</a>' : '',
+                htmlspecialchars((string)($contact['phone'] ?? '')),
+            ], 'strlen'));
+        }
         $logo = \TSSGGSModule\App\Libs\ProductLines\MarkLogos::dataUri($serviceId);
         if($logo !== '')
         {
