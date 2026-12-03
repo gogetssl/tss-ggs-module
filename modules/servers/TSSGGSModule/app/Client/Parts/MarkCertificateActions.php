@@ -72,6 +72,29 @@ trait MarkCertificateActions
         }
         $vars['mcLogo']           = $vars['mcOrdered'] ? \TSSGGSModule\App\Libs\ProductLines\MarkLogos::dataUri($serviceId) : '';
         $vars['mcLogoLink']       = MarkCertificateService::logoLink($stored);
+        // the organization and its contacts from the enrolment (empty until the client entered them)
+        $org                      = (array)($stored['organization'] ?? []);
+        $vars['mcOrg']            = ($org['name'] ?? '') !== '' ? $org : [];
+        if($vars['mcOrg'])
+        {
+            $vars['mcOrg']['addressLines'] = array_values(array_filter([
+                (string)($org['address'] ?? ''),
+                (string)($org['address2'] ?? ''),
+                trim(implode(' ', array_filter([(string)($org['postalCode'] ?? ''), (string)($org['locality'] ?? '')], 'strlen'))),
+                implode(', ', array_filter([(string)($org['state'] ?? ''), (string)($org['country'] ?? '')], 'strlen')),
+            ], 'strlen'));
+        }
+        $vars['mcContacts']       = [];
+        foreach(['administrator' => ['mcContactAdmin', 'Administrator'], 'technical' => ['mcContactTech', 'Technical contact']] as $role => list($key, $default))
+        {
+            $contact = (array)($stored['contacts'][$role] ?? []);
+            $name    = trim(($contact['firstName'] ?? '') . ' ' . ($contact['lastName'] ?? ''));
+            if($name !== '' || ($contact['email'] ?? '') !== '')
+            {
+                $vars['mcContacts'][] = ['label' => $this->mcText($key, $default), 'name' => $name, 'title' => (string)($contact['title'] ?? ''),
+                                         'email' => (string)($contact['email'] ?? ''), 'phone' => (string)($contact['phone'] ?? '')];
+            }
+        }
         // where the order stands: 2 enrolment, 3 validation, 4 issued (0 = not shown: closed or failed)
         $vars['mcStep']           = !$vars['mcOrdered'] ? 0 : ($status === 'incomplete' ? 2 : ($status === 'active' ? 4 : (in_array($status, ['pending', 'processing'], true) ? 3 : 0)));
         // the invite is bought at setup; when that failed the client can order it here

@@ -144,6 +144,29 @@
     </section>
     {/if}
 
+    {if $mcOrg || $mcContacts}
+    <section class="tssggs-card">
+        <h4 class="tssggs-card__title">
+            <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+            {$text->t('mcOrgSection')}
+        </h4>
+        <dl class="tssggs-dl">
+            {if $mcOrg}
+            <dt>{$text->t('mcOrgName')}</dt><dd>{$mcOrg.name|escape}</dd>
+            {if $mcOrg.assumedName}<dt>{$text->t('mcOrgAssumedName')}</dt><dd>{$mcOrg.assumedName|escape}</dd>{/if}
+            {if $mcOrg.unit}<dt>{$text->t('mcOrgUnit')}</dt><dd>{$mcOrg.unit|escape}</dd>{/if}
+            {if $mcOrg.addressLines}<dt>{$text->t('mcOrgAddress')}</dt><dd>{foreach $mcOrg.addressLines as $mcLine}{$mcLine|escape}{if !$mcLine@last}<br>{/if}{/foreach}</dd>{/if}
+            {if $mcOrg.phone}<dt>{$text->t('mcOrgPhone')}</dt><dd>{$mcOrg.phone|escape}</dd>{/if}
+            {if $mcOrg.duns}<dt>{$text->t('mcOrgDuns')}</dt><dd class="tssggs-mono">{$mcOrg.duns|escape}</dd>{/if}
+            {/if}
+            {foreach $mcContacts as $mcContact}
+            <dt>{$mcContact.label|escape}</dt>
+            <dd>{$mcContact.name|escape}{if $mcContact.title}, {$mcContact.title|escape}{/if}{if $mcContact.email}<br><a href="mailto:{$mcContact.email|escape}">{$mcContact.email|escape}</a>{/if}{if $mcContact.phone}<br>{$mcContact.phone|escape}{/if}</dd>
+            {/foreach}
+        </dl>
+    </section>
+    {/if}
+
     {if $mcEnrollmentLink}
     <section class="tssggs-card">
         <h4 class="tssggs-card__title">

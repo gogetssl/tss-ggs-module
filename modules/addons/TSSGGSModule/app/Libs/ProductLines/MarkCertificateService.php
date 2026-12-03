@@ -249,7 +249,8 @@ class MarkCertificateService extends GatewayOrderService
 
     /**
      * The enrolment link (after the enrolment: the logo step), its token (only while the order is incomplete), the
-     * domains with their approval, the additional domains and the mark. The logo itself goes to MarkLogos.
+     * domains with their approval, the additional domains, the mark, the organization and its contacts (as entered on
+     * the enrolment page). The logo itself goes to MarkLogos.
      */
     protected static function applyItem(array $stored, array $item)
     {
@@ -302,6 +303,33 @@ class MarkCertificateService extends GatewayOrderService
                 {
                     // the order details are saved all the same; the logo is stored on the next refresh
                     CertificateService::event(static::$refreshing, 'error', 'Mark certificate logo could not be stored: ' . $e->getMessage());
+                }
+            }
+        }
+        if(isset($item['organization']) && is_array($item['organization']))
+        {
+            $org = $item['organization'];
+            $stored['organization'] = [];
+            foreach(['id' => 'id', 'name' => 'name', 'assumed_name' => 'assumedName', 'unit' => 'unit', 'address' => 'address', 'address_2' => 'address2',
+                     'locality' => 'locality', 'state' => 'state', 'postal_code' => 'postalCode', 'country' => 'country', 'phone' => 'phone', 'duns' => 'duns'] as $from => $to)
+            {
+                $stored['organization'][$to] = is_scalar($org[$from] ?? null) ? trim((string)$org[$from]) : '';
+            }
+        }
+        if(isset($item['contacts']) && is_array($item['contacts']))
+        {
+            $stored['contacts'] = [];
+            foreach(['administrator', 'technical'] as $role)
+            {
+                $contact = $item['contacts'][$role] ?? null;
+                if(!is_array($contact))
+                {
+                    continue;
+                }
+                $stored['contacts'][$role] = [];
+                foreach(['first_name' => 'firstName', 'last_name' => 'lastName', 'title' => 'title', 'email' => 'email', 'phone' => 'phone'] as $from => $to)
+                {
+                    $stored['contacts'][$role][$to] = is_scalar($contact[$from] ?? null) ? trim((string)$contact[$from]) : '';
                 }
             }
         }
