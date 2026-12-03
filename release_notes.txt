@@ -1,3 +1,16 @@
+2.4.0 (2026-12-03)
+Mark certificates: organization and contacts
+- The client page has a new "Organization and contacts" card with the
+  organization the client entered on the enrolment page (name, trading
+  name, department, address, phone, D-U-N-S number) and its
+  administrator and technical contacts. It appears once the enrolment
+  is filled in.
+- The admin service tab shows the same details, with DigiCert's
+  organization ID.
+Other
+- Test added: the CA bundle never contains the self-signed root (it is
+  left out in every download, e-mail and AutoInstall).
+
 2.3.2 (2026-12-03)
 Fixes
 - The order form, reissue and the change of validation method now offer
