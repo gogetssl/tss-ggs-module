@@ -28,6 +28,14 @@ class SSLTrustCenterApi
     const CONNECT_TIMEOUT = 10;
     const TIMEOUT         = 60;
 
+    /**
+     * Requests that change something (POST, PUT, PATCH, DELETE: orders, renewals, reissues, cancels) wait longer: the
+     * gateway waits up to 240 s for TheSSLStore before it answers 502 GEX-2 (DOC-4). Giving up sooner leaves an order
+     * that the gateway still completes and the vendor charges, while the module saved nothing; a retry then buys it
+     * a second time.
+     */
+    const WRITE_TIMEOUT   = 250;
+
     /** categories of the subscription products */
     const SUBSCRIPTION_CATEGORIES = ['caas', 'ais'];
 
@@ -44,8 +52,8 @@ class SSLTrustCenterApi
     protected $category;
     protected $serviceHint = null;
 
-    /** seconds this client waits for an answer (TIMEOUT unless set shorter with withTimeout) */
-    protected $timeout = self::TIMEOUT;
+    /** seconds this client waits for an answer: null = by request (TIMEOUT to read, WRITE_TIMEOUT to change), or withTimeout */
+    protected $timeout = null;
 
     /** an admin page that asks the gateway while it loads waits at most this long (seconds) */
     const PAGE_TIMEOUT = 8;
@@ -64,13 +72,24 @@ class SSLTrustCenterApi
 
     /**
      * A shorter wait for checks made while a page loads (connection status, balance): a slow gateway then costs the
-     * page seconds, not a minute. Orders and other actions keep the full TIMEOUT.
+     * page seconds, not a minute. Orders and other actions keep their full wait (timeoutFor).
      */
     public function withTimeout(int $seconds): self
     {
         $this->timeout = max(1, min($seconds, self::TIMEOUT));
 
         return $this;
+    }
+
+    /** seconds to wait for a request with this HTTP method (see WRITE_TIMEOUT) */
+    public function timeoutFor(string $method): int
+    {
+        if($this->timeout !== null)
+        {
+            return $this->timeout;
+        }
+
+        return in_array(strtoupper($method), ['GET', 'HEAD'], true) ? self::TIMEOUT : self::WRITE_TIMEOUT;
     }
 
     /** true when this client talks to the sandbox gateway */
