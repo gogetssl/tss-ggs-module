@@ -63,6 +63,15 @@ class RemoteProduct extends Model
                 $model->rawData     = $remoteProductData;
                 $model->save();
 
+                // the WHMCS products keep the provider's current validation methods (DV-34)
+                try
+                {
+                    \TSSGGSModule\App\Libs\Products\ProductDcv::refreshSaved((string)$vendor, (string)$remoteId, $remoteProductData);
+                }
+                catch(\Throwable $e)
+                {
+                }
+
                 CatalogueSync::compare($vendor, $model, $before[(string)$remoteId] ?? null, (array)$remoteProductData, $baseline);
             }
 
