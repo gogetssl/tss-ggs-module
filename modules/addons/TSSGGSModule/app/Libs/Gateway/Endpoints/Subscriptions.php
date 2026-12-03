@@ -163,17 +163,8 @@ trait Subscriptions
 
     public function removeAcmeDomain($itemId, $data)
     {
-        $domainId = null;
-        $response = $this->getCertificateDetails('caas', $itemId);
-
-        foreach($response['items'][0]['domains'] as $remoteDomainData)
-        {
-            if($remoteDomainData['name'] == $data['domain'])
-            {
-                $domainId = $remoteDomainData['id'];
-                break;
-            }
-        }
+        // the domain's id by its name, case and spaces ignored (TheSSLStore: the CRC32 of the lowercased name)
+        $domainId = $this->findAcmeDomainId($this->getCertificateDetails('caas', $itemId), $data['domain'] ?? '');
 
         if(empty($domainId))
         {
