@@ -27,6 +27,11 @@ class ProductRepository
                 $results[$this->configOptions[$key]] = $value;
             }
         }
+        // the validation methods the provider offers now, not the ones saved at import (DV-34)
+        if(isset($results['dcv']))
+        {
+            $results['dcv'] = \TSSGGSModule\App\Libs\Products\ProductDcv::methods($results);
+        }
         return $results;
     }
 

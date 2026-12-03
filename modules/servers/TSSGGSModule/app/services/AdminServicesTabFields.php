@@ -600,7 +600,7 @@ class AdminServicesTabFields
     {
         $allowed = array_values(array_intersect(self::DCV_METHODS, array_map(function($m) {
             return in_array($m, ['dns-cname', 'dns-txt'], true) ? 'dns' : $m;
-        }, explode(',', strtolower((string)$params['configoption5'])))));
+        }, explode(',', strtolower(\TSSGGSModule\App\Libs\Products\ProductDcv::methods(['provider' => $params['configoption1'] ?? '', 'product_id' => $params['configoption2'] ?? '', 'dcv' => $params['configoption5'] ?? '']))))));
         $allowed = $allowed ?: self::DCV_METHODS;
 
         $html = '<table class="table table-condensed" style="margin:0;max-width:760px;"><tr><th>' . self::t('domain', 'Domain') . '</th><th>' . self::t('method', 'Method') . '</th><th>' . self::t('status', 'Status') . '</th></tr>';
