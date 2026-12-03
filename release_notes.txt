@@ -1,3 +1,13 @@
+2.3.2 (2026-12-03)
+Fixes
+- The order form, reissue and the change of validation method now offer
+  the validation methods the provider offers today. They were saved once
+  when the product was imported, so older TheSSLStore products still
+  offered DNS TXT for Sectigo (now refused: Sectigo validates by CNAME)
+  and HTTPS for DigiCert (refused: use HTTP, DigiCert checks the file over
+  HTTP and HTTPS). The product sync also updates the saved list, so the
+  product's module settings show the same methods.
+
 2.3.1 (2026-12-03)
 Fixes
 - Orders, renewals, reissues, cancels and other changes now wait up to
