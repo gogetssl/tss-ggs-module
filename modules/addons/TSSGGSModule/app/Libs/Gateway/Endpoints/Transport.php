@@ -168,14 +168,20 @@ trait Transport
         curl_setopt($c, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($c, CURLINFO_HEADER_OUT, true);
         curl_setopt($c, CURLOPT_HEADER, true);
-        curl_setopt($c, CURLOPT_CONNECTTIMEOUT, min(self::CONNECT_TIMEOUT, $this->timeout));
-        curl_setopt($c, CURLOPT_TIMEOUT, $this->timeout);
+        $method  = $customMethod !== false ? strtoupper((string)$customMethod) : ($post ? 'POST' : 'GET');
+        $timeout = $this->timeoutFor($method);
+        curl_setopt($c, CURLOPT_CONNECTTIMEOUT, min(self::CONNECT_TIMEOUT, $timeout));
+        curl_setopt($c, CURLOPT_TIMEOUT, $timeout);
+        if($timeout > self::TIMEOUT)
+        {
+            // a long wait for the answer must not end the PHP request first (web requests: wall time on some hosts)
+            @set_time_limit($timeout + 30);
+        }
 
         $started = microtime(true);
         $hint    = $this->serviceHint; // logCall() clears it
         $data    = curl_exec($c);
         $info    = curl_getinfo($c);
-        $method  = $customMethod !== false ? strtoupper((string)$customMethod) : ($post ? 'POST' : 'GET');
 
         if($data === false)
         {
