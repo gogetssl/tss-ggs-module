@@ -1,3 +1,27 @@
+2.8.0 (2026-12-04)
+Protection against double orders
+- When an order request gets no answer (time-out or a vendor outage),
+  the order may still have been placed and charged. The module now
+  marks the service as "Unconfirmed Order" and blocks a second order
+  for it, so a retry cannot buy the same certificate twice. The client
+  sees a short note that the order is being checked.
+- The SSL Certificates cron looks for the order in the vendor's recent
+  orders (same product, category and domain). A matching SSL
+  certificate is linked to the service automatically; for other
+  products the found order IDs are shown to the admin.
+- The admin service tab shows the mark and a "Clear Unconfirmed Order"
+  button. Without a match the mark is removed after 30 minutes.
+Plan + Automate (AutoInstall SSL) sign-in links
+- The links to sign in and to manage the installation are now fetched
+  as soon as they exist: right after the order, on the client page and
+  with "Refresh details". TheSSLStore clients did not get these links
+  before. While GoGetSSL is still setting up the installation the links
+  appear on the next refresh.
+Client area
+- The page of an order no longer fails with only a general error on
+  installs where a WHMCS helper function was not loaded; the general
+  error text now has its own translation.
+
 2.7.0 (2026-12-04)
 Replacement for a discontinued product
 - When a vendor stops selling a product, the admin can pick a
