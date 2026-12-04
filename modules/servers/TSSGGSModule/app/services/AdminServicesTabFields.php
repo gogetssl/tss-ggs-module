@@ -171,6 +171,25 @@ class AdminServicesTabFields
         }
     }
 
+    /** App\Libs\Certificates\SignatureHash::label() for the service's current order; '' = not shown */
+    private function signatureHash($params, $serviceId, $status)
+    {
+        try
+        {
+            $row     = Request::currentOrder($serviceId);
+            $request = $row && !empty($row->request) ? (json_decode(\decrypt((string)$row->request), true) ?: []) : [];
+            $crt     = $status === 'active' ? (string)CertificateService::bundle($serviceId)->crt() : '';
+            $config  = (new \TSSGGSModule\App\Repositories\Whmcs\ProductRepository())->getProductConfiguration($params['packageid']);
+            $offered = \TSSGGSModule\App\Libs\Certificates\SignatureHash::offered((string)$config['provider'], (string)($request['product']['id'] ?? $config['product_id']));
+
+            return \TSSGGSModule\App\Libs\Certificates\SignatureHash::label($request, $crt, $offered);
+        }
+        catch(\Throwable $e)
+        {
+            return '';
+        }
+    }
+
     /** CAA warning of a pending TLS certificate (App\Libs\Certificates\CaaCheck), '' when nothing blocks it */
     private function caaWarning($serviceId)
     {
@@ -575,6 +594,13 @@ class AdminServicesTabFields
         {
             $fields[AdminText::get('validity', 'Validity')] = (!empty($validity['begin']) ? self::t('validity_certificate', 'Certificate :from: - :to:', ['from' => substr($validity['begin'], 0, 10), 'to' => substr((string)($validity['end'] ?? ''), 0, 10)]) : '')
                 . (!empty($item['subscription']['end']) ? ' &nbsp;| ' . self::t('validity_subscription', 'Subscription :from: - :to:', ['from' => substr((string)$item['subscription']['begin'], 0, 10), 'to' => substr($item['subscription']['end'], 0, 10)]) : '');
+        }
+
+        // M-15: the issued certificate's signature algorithm; before issuance the requested one (TheSSLStore DigiCert OV / EV)
+        $hash = $this->signatureHash($params, $serviceId, $status);
+        if($hash !== '')
+        {
+            $fields[AdminText::get('signature_hash', 'Signature Hash')] = htmlspecialchars($hash);
         }
 
         $fields[AdminText::get('domain_validation', 'Domain Validation')] = $this->validationTable($params, $item, $status);

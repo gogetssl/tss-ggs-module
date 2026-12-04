@@ -13,6 +13,7 @@ $_LANG['vendor_order']                  = 'Commande %%VENDOR%%';
 $_LANG['vendor_status']                 = 'Statut fournisseur';
 $_LANG['caa_record']                    = 'Enregistrement CAA';
 $_LANG['renewal_additional_days']       = 'Jours supplémentaires au renouvellement';
+$_LANG['signature_hash'] = 'Hachage de signature';
 $_LANG['error']                         = 'Erreur';
 $_LANG['email_addresses']               = 'Adresses e-mail';
 $_LANG['validity']                      = 'Validité';

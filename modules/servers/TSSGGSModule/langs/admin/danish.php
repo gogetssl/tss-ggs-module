@@ -13,6 +13,7 @@ $_LANG['vendor_order']                  = '%%VENDOR%% ordre';
 $_LANG['vendor_status']                 = 'Leverandørstatus';
 $_LANG['caa_record']                    = 'CAA-post';
 $_LANG['renewal_additional_days']       = 'Ekstra dage ved fornyelse';
+$_LANG['signature_hash'] = 'Signatur-hash';
 $_LANG['error']                         = 'Fejl';
 $_LANG['email_addresses']               = 'E-mailadresser';
 $_LANG['validity']                      = 'Gyldighed';

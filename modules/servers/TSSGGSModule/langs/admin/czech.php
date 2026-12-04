@@ -13,6 +13,7 @@ $_LANG['vendor_order']                  = 'Objednávka %%VENDOR%%';
 $_LANG['vendor_status']                 = 'Stav u dodavatele';
 $_LANG['caa_record']                    = 'Záznam CAA';
 $_LANG['renewal_additional_days']       = 'Dny navíc při obnově';
+$_LANG['signature_hash'] = 'Hash podpisu';
 $_LANG['error']                         = 'Chyba';
 $_LANG['email_addresses']               = 'E-mailové adresy';
 $_LANG['validity']                      = 'Platnost';
