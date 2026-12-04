@@ -8,6 +8,16 @@ class ProductConfigOptions {
     public static function get($pid, $serviceid, $billingCycle)
     {
         $results = [];
+        // a WHMCS function that not every request loads (the client area page of an order threw
+        // "Call to undefined function getCartConfigOptions()" and showed only a general error)
+        if(!function_exists('getCartConfigOptions') && defined('ROOTDIR') && is_file(ROOTDIR . '/includes/configoptionsfunctions.php'))
+        {
+            require_once ROOTDIR . '/includes/configoptionsfunctions.php';
+        }
+        if(!function_exists('getCartConfigOptions'))
+        {
+            return $results;
+        }
         $configuratbleOptions = getCartConfigOptions($pid, [], $billingCycle, $serviceid);
         foreach ($configuratbleOptions as $configuratbleOption)
         {

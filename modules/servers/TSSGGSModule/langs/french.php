@@ -1,6 +1,7 @@
 <?php
 
 $_LANG['token'] = 'Jeton';
+$_LANG['generalError'] = 'Une erreur s\'est produite. Veuillez contacter le support.';
 
 $_LANG['product_title_awaiting_configuration']                            = 'Votre certificat %s est prêt à être configuré';
 $_LANG['serverCA']['home']['awaiting_configuration']['order_number']      = 'Numéro de commande';

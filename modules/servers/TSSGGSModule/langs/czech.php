@@ -1,6 +1,7 @@
 <?php
 
 $_LANG['token'] = 'Token';
+$_LANG['generalError'] = 'Něco se pokazilo. Kontaktujte prosím podporu.';
 
 $_LANG['product_title_awaiting_configuration'] = 'Váš certifikát %s je připraven k nastavení';
 $_LANG['serverCA']['home']['awaiting_configuration']['order_number'] = 'Číslo objednávky';

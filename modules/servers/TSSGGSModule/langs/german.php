@@ -1,6 +1,7 @@
 <?php
 
 $_LANG['token'] = 'Token';
+$_LANG['generalError'] = 'Etwas ist schiefgelaufen. Bitte wenden Sie sich an den Support.';
 
 $_LANG['product_title_awaiting_configuration'] = 'Ihr %s-Zertifikat ist bereit zur Einrichtung';
 $_LANG['serverCA']['home']['awaiting_configuration']['order_number'] = 'Bestellnummer';
