@@ -86,7 +86,8 @@ class UnconfirmedOrder
         $data = json_decode((string)\decrypt((string)$row->request), true);
         $data = is_array($data) ? $data : [];
 
-        return ['id' => (int)$row->id, 'serviceid' => $serviceId] + $data + ['at' => strtotime((string)$row->created_at) ?: time(), 'found' => []];
+        // the time of the row is the time of the request
+        return ['id' => (int)$row->id, 'serviceid' => $serviceId, 'at' => strtotime((string)$row->created_at) ?: time()] + $data + ['found' => []];
     }
 
     /** remembers an order request that got no answer */
@@ -99,7 +100,6 @@ class UnconfirmedOrder
         $path = (string)strtok($uri, '?');
         preg_match('~^/certificates/([a-z0-9-]+)~', $path, $m);
         $data = [
-            'at'       => time(),
             'vendor'   => strtolower($vendor),
             'sandbox'  => $sandbox,
             'uri'      => $path,
@@ -362,7 +362,7 @@ class UnconfirmedOrder
     {
         $data          = $pending;
         $data['found'] = array_values($ids);
-        unset($data['id'], $data['serviceid']);
+        unset($data['id'], $data['serviceid'], $data['at']);
         Request::where('id', (int)$pending['id'])->update(['request' => \encrypt(json_encode($data)), 'updated_at' => date('Y-m-d H:i:s')]);
     }
 
