@@ -75,6 +75,7 @@ class ProductPricingUpdate extends Command
             $countryCode = \WHMCS\Config\Setting::getValue('DefaultCountry');
             foreach(Helpers::getConfiguredApis() as $configuredApi)
             {
+                \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
                 $configuredApi->getAnnouncements(true);
                 $configuredApi->getManager($countryCode, true);
             }

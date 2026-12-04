@@ -76,6 +76,7 @@ class SSLCertificates extends Command
 
         foreach ($credentials as $vendor => $credential)
         {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
             try {
 
                 $provider = strtolower($vendor);
@@ -94,6 +95,7 @@ class SSLCertificates extends Command
 
                 foreach ($updates as $update)
                 {
+                    \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
                     // TLS only: S/MIME, code / document signing and the other orders have their own refresh below
                     if(empty($update['id']) || (isset($update['category']) && $update['category'] !== 'tls'))
                     {
@@ -146,6 +148,7 @@ class SSLCertificates extends Command
         $failed  = [];
         $toCheck = array_merge($certificatesQuery->get()->toArray(), $legacyCertificates);
         foreach ($toCheck as $certificate) {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
 
             $io->progressAdvance(1);
 
@@ -226,6 +229,7 @@ class SSLCertificates extends Command
         // ACME subscriptions waiting for their certificate (were refreshed by the retired SSLCertificatesProcessing)
         foreach(\TSSGGSModule\App\Models\AcmeSubscription::where('status', 'pending')->get() as $subscription)
         {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
             try
             {
                 \TSSGGSModule\App\Libs\Subscriptions\AcmeHelpers::refreshAcmeCertificateDetails($subscription->service_id);

@@ -38,6 +38,7 @@ class CodeGuardRenewals
         $ids    = Request::where('name', CodeGuardService::REQUEST_NAME)->pluck('serviceid');
         foreach($ids as $serviceId)
         {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
             try
             {
                 self::handle((int)$serviceId, $settings);

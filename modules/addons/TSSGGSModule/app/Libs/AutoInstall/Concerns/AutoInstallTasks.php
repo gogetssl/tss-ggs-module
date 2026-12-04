@@ -53,6 +53,7 @@ trait AutoInstallTasks
         {
             foreach(AutoInstallQueue::getPendingTasks($type, 20) as $task)
             {
+                \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
                 if(!AutoInstallQueue::claim($task->id))
                 {
                     continue;
