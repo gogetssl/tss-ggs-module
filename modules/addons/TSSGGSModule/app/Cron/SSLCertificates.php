@@ -119,6 +119,19 @@ class SSLCertificates extends Command
             (new AddonModuleRepository())->updateLastCertificatesSync($timestamp);
         }
 
+        // order requests that got no answer: find their orders (M-30)
+        try
+        {
+            foreach(\TSSGGSModule\App\Libs\Certificates\UnconfirmedOrder::reconcile() as $line)
+            {
+                $io->write('Unconfirmed order ' . $line . "\n");
+            }
+        }
+        catch(\Throwable $e)
+        {
+            $io->write('Unconfirmed orders: ' . $e->getMessage());
+        }
+
         // product addons and their certificate services ended outside the module's own calls (M-14)
         try
         {

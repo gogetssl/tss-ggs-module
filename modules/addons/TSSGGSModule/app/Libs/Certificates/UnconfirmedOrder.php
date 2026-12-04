@@ -1,0 +1,369 @@
+<?php
+
+namespace TSSGGSModule\App\Libs\Certificates;
+
+use TSSGGSModule\App\Libs\Gateway\GatewayException;
+use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
+use TSSGGSModule\App\Libs\Logs\Logger;
+use TSSGGSModule\App\Libs\Support\AdminText;
+use TSSGGSModule\App\Libs\Support\ClientText;
+use TSSGGSModule\App\Models\Request;
+use WHMCS\Database\Capsule;
+
+/**
+ * Orders sent without an answer (M-30, DOC-4). When an order request ends without a readable answer (no connection,
+ * timeout, 502 / 503 / 504 of a proxy, GEX-2 "vendor did not answer in time") the vendor may still have placed and
+ * charged the order while the module saved nothing: a retry would buy it a second time.
+ *
+ * The request is then kept on the service (Requests row "unconfirmedOrder", encrypted) and every new order request for
+ * that service is refused (guard). The status sync looks for the order (reconcile): it reads the vendor's changes of
+ * the last minutes, and an order of the same category and product (and domain, when known) that no service holds is
+ * that order. One match: a TLS order is linked to the service, any other order is shown to the administrator. No order
+ * after WAIT seconds: the mark is removed, the client may order again. An administrator can remove the mark at once
+ * (Clear Unconfirmed Order). Until the gateway has an idempotency key this is the best the module can do on its own.
+ */
+class UnconfirmedOrder
+{
+    const NAME = 'unconfirmedOrder';
+
+    /** POST requests that buy something: /certificates/{category}[/incomplete], /pci, /lei */
+    const CREATE_URI = '~^/(certificates/[a-z0-9-]+(/incomplete)?|pci|lei)$~';
+
+    /** seconds after which an order that was not found is taken as not placed */
+    const WAIT = 1800;
+
+    /** the order was placed at most this long before the request was recorded (clock difference, slow answer) */
+    const BEFORE = 300;
+
+    /** order details read per unconfirmed order and run */
+    const MAX_DETAILS = 10;
+
+    /** the request buys something */
+    public static function isCreate(string $method, string $uri): bool
+    {
+        return strtoupper($method) === 'POST' && preg_match(self::CREATE_URI, (string)strtok($uri, '?')) === 1;
+    }
+
+    /**
+     * The request ended without telling whether the order was placed: no answer at all, a proxy error page without
+     * the gateway's own code, or GEX-2 (the vendor did not answer the gateway in time)
+     */
+    public static function isNoAnswer(\Throwable $e): bool
+    {
+        if(!$e instanceof GatewayException || $e instanceof UnconfirmedOrderException)
+        {
+            return false;
+        }
+        $http = $e->getHttpCode();
+        if($http === 0 || $e->getGatewayCode() === 'GEX-2')
+        {
+            return true;
+        }
+
+        return in_array($http, [502, 503, 504], true) && $e->getGatewayCode() === '';
+    }
+
+    /** the unconfirmed order of a service: [id, at, vendor, sandbox, uri, category, payload, found], null when none */
+    public static function pending(int $serviceId): ?array
+    {
+        if($serviceId <= 0)
+        {
+            return null;
+        }
+        $row = Request::where('serviceid', $serviceId)->where('name', self::NAME)->orderBy('id', 'desc')->first();
+        if(!$row)
+        {
+            return null;
+        }
+        $data = json_decode((string)\decrypt((string)$row->request), true);
+        $data = is_array($data) ? $data : [];
+
+        return ['id' => (int)$row->id, 'serviceid' => $serviceId] + $data + ['at' => strtotime((string)$row->created_at) ?: time(), 'found' => []];
+    }
+
+    /** remembers an order request that got no answer */
+    public static function record(int $serviceId, string $vendor, bool $sandbox, string $uri, array $payload): void
+    {
+        if($serviceId <= 0)
+        {
+            return;
+        }
+        $path = (string)strtok($uri, '?');
+        preg_match('~^/certificates/([a-z0-9-]+)~', $path, $m);
+        $data = [
+            'at'       => time(),
+            'vendor'   => strtolower($vendor),
+            'sandbox'  => $sandbox,
+            'uri'      => $path,
+            'category' => $m[1] ?? ltrim($path, '/'),
+            'payload'  => $payload,
+            'found'    => [],
+        ];
+        Request::where('serviceid', $serviceId)->where('name', self::NAME)->delete();
+        Request::insert([
+            'serviceid'  => $serviceId,
+            'name'       => self::NAME,
+            'request'    => \encrypt(json_encode($data)),
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        self::event($serviceId, 'error', '[Order] The order request got no answer from the vendor. The order may have been placed: no new order is sent for this service until the status sync finds it (up to ' . (int)(self::WAIT / 60) . ' minutes) or an administrator clears the unconfirmed order.');
+    }
+
+    /** refuses a new order request while the previous one is unconfirmed */
+    public static function guard(int $serviceId): void
+    {
+        if(self::pending($serviceId) === null)
+        {
+            return;
+        }
+
+        throw new UnconfirmedOrderException(self::clientMessage(), 0);
+    }
+
+    public static function clientMessage(): string
+    {
+        return ClientText::get('orderUnconfirmed', 'Your order was sent, but the certificate authority did not confirm it in time. It may have been placed: we are checking and will update this page. Please do not order again - if nothing changes within an hour, contact support.');
+    }
+
+    /** removes the mark (order found, not placed, or cleared by an administrator) */
+    public static function clear(int $serviceId, string $why = ''): void
+    {
+        Request::where('serviceid', $serviceId)->where('name', self::NAME)->delete();
+        if($why !== '')
+        {
+            self::event($serviceId, 'info', '[Order] ' . $why);
+        }
+    }
+
+    /** text for the admin tab, '' when the service has no unconfirmed order */
+    public static function adminLine(int $serviceId): string
+    {
+        $pending = self::pending($serviceId);
+        if($pending === null)
+        {
+            return '';
+        }
+        $line = AdminText::get('unconfirmed_order_since', 'Order request without answer since :time: - new orders are blocked until the status sync finds the order or you clear it.', ['time' => date('Y-m-d H:i', (int)$pending['at'])]);
+        if(!empty($pending['found']))
+        {
+            $line .= ' ' . AdminText::get('unconfirmed_order_found', 'Possible order item ID(s): :ids:', ['ids' => implode(', ', array_map('intval', (array)$pending['found']))]);
+        }
+
+        return $line;
+    }
+
+    /**
+     * Status sync: looks for the order of every unconfirmed request; returns lines for the cron output
+     * @param callable|null $apiFor fn(string $vendor, string $category): SSLTrustCenterApi (tests)
+     */
+    public static function reconcile(?callable $apiFor = null): array
+    {
+        $lines  = [];
+        $apiFor = $apiFor ?: function($vendor, $category) {
+            return SSLTrustCenterApi::forVendor($vendor, $category);
+        };
+        $serviceIds = Request::where('name', self::NAME)->pluck('serviceid')->all();
+        foreach(array_unique(array_map('intval', $serviceIds)) as $serviceId)
+        {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
+            try
+            {
+                $lines[] = 'service #' . $serviceId . ': ' . self::reconcileOne($serviceId, $apiFor);
+            }
+            catch(\Throwable $e)
+            {
+                $lines[] = 'service #' . $serviceId . ': ' . $e->getMessage();
+            }
+        }
+
+        return $lines;
+    }
+
+    protected static function reconcileOne(int $serviceId, callable $apiFor): string
+    {
+        $pending = self::pending($serviceId);
+        if($pending === null)
+        {
+            return 'nothing to check';
+        }
+        $api = $apiFor((string)$pending['vendor'], (string)$pending['category']);
+        if($api->isSandbox() !== (bool)$pending['sandbox'])
+        {
+            return 'the vendor mode changed (sandbox / live), not checked';
+        }
+
+        $matches = self::findMatches($api, $pending);
+        if(count($matches) === 1)
+        {
+            return self::adopt($serviceId, $pending, $matches[0]);
+        }
+        if(count($matches) > 1)
+        {
+            $ids = array_map(function($m) { return (int)$m['id']; }, $matches);
+            if($ids != (array)$pending['found'])
+            {
+                self::saveFound($pending, $ids);
+                self::event($serviceId, 'error', '[Order] Several orders match the unconfirmed order request (item IDs ' . implode(', ', $ids) . '): check them in the vendor panel, link the right one and clear the unconfirmed order.');
+            }
+
+            return 'several matches: ' . implode(', ', $ids);
+        }
+        if(time() - (int)$pending['at'] >= self::WAIT)
+        {
+            self::clear($serviceId, 'No order was found for the unconfirmed order request within ' . (int)(self::WAIT / 60) . ' minutes: it was not placed, a new order may be sent.');
+
+            return 'no order found, mark removed';
+        }
+
+        return 'no order found yet';
+    }
+
+    /** orders of the vendor's recent changes that fit the request and no service holds */
+    public static function findMatches(SSLTrustCenterApi $api, array $pending): array
+    {
+        $at       = (int)$pending['at'];
+        $updates  = (array)$api->ordersUpdate($at - self::BEFORE);
+        $category = (string)$pending['category'];
+        $known    = self::knownIds();
+        $matches  = [];
+        $read     = 0;
+        foreach($updates as $update)
+        {
+            $id = (int)($update['id'] ?? 0);
+            if($id <= 0 || isset($known[$id]) || (isset($update['category']) && (string)$update['category'] !== $category))
+            {
+                continue;
+            }
+            if($read++ >= self::MAX_DETAILS)
+            {
+                break;
+            }
+            $details = (array)$api->getCertificateDetails($category, $id);
+            if(self::fits($pending, $details))
+            {
+                $matches[] = ['id' => $id, 'details' => $details];
+            }
+        }
+
+        return $matches;
+    }
+
+    /** the order details fit the request: same product, placed after it was sent (less BEFORE), same domain if known */
+    public static function fits(array $pending, array $details): bool
+    {
+        $payload = (array)($pending['payload'] ?? []);
+        $item    = (array)($details['items'][0] ?? []);
+        $want    = (string)($payload['product']['id'] ?? ($payload['product_id'] ?? ''));
+        $have    = (string)($item['product_id'] ?? ($item['product']['id'] ?? ''));
+        if($want === '' || $have === '' || strcasecmp($want, $have) !== 0)
+        {
+            return false;
+        }
+        $date = strtotime((string)($details['order']['date'] ?? ($item['date'] ?? '')));
+        if($date && $date < (int)$pending['at'] - self::BEFORE)
+        {
+            return false;
+        }
+        $domain = self::domainOf($payload);
+        $theirs = self::domainOf($item);
+        if($domain !== '' && $theirs !== '' && $domain !== $theirs)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    protected static function domainOf(array $data): string
+    {
+        $name = $data['common_name'] ?? ($data['domain'] ?? '');
+        if(is_array($name))
+        {
+            $name = $name['name'] ?? '';
+        }
+
+        return strtolower(trim((string)$name));
+    }
+
+    /** item IDs already linked to a service */
+    protected static function knownIds(): array
+    {
+        $ids = Capsule::table('tblsslorders')->where('remoteid', '!=', '')->pluck('remoteid')->all();
+        foreach([['AcmeSubscriptions', 'acme_id'], ['AisSubscriptions', 'ais_item_id']] as $table)
+        {
+            try
+            {
+                $ids = array_merge($ids, Capsule::table($table[0])->pluck($table[1])->all());
+            }
+            catch(\Throwable $e)
+            {
+            }
+        }
+
+        return array_fill_keys(array_map('intval', $ids), true);
+    }
+
+    /** one order found: a TLS order is linked to the service, any other is shown to the administrator */
+    protected static function adopt(int $serviceId, array $pending, array $match): string
+    {
+        $itemId = (int)$match['id'];
+        if((string)$pending['category'] !== 'tls' || strpos((string)$pending['uri'], '/incomplete') !== false)
+        {
+            if((array)$pending['found'] != [$itemId])
+            {
+                self::saveFound($pending, [$itemId]);
+                self::event($serviceId, 'error', '[Order] The unconfirmed order request was placed: item ID ' . $itemId . '. Link it to this service, then clear the unconfirmed order.');
+            }
+
+            return 'found ' . $itemId . ', left to the administrator';
+        }
+
+        $details = (array)$match['details'];
+        $payload = (array)$pending['payload'];
+        $status  = (string)($details['order']['status'] ?? '');
+        $renewal = !empty($payload['renewal']);
+        Capsule::table('tblsslorders')->where('serviceid', $serviceId)->update(['remoteid' => (string)$itemId]);
+        if(($domain = self::domainOf($payload)) !== '')
+        {
+            Capsule::table('tblhosting')->where('id', $serviceId)->update(['domain' => $domain]);
+        }
+        Request::insert([
+            'serviceid'  => $serviceId,
+            'name'       => $renewal ? 'renewOrder' : 'addOrder',
+            'request'    => \encrypt(json_encode($payload)),
+            'status'     => $status,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        Request::updateOrInsert(['serviceid' => $serviceId, 'name' => 'certificate'], [
+            'request'    => \encrypt(json_encode(['orderData' => $details, 'orderFiles' => []])),
+            'status'     => $status,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        self::clear($serviceId, 'The order of the unconfirmed order request was found and linked to this service: item ID ' . $itemId . ' (order #' . (int)($details['order']['id'] ?? 0) . '). Check its invoice and price in the order list.');
+
+        return 'linked ' . $itemId;
+    }
+
+    protected static function saveFound(array $pending, array $ids): void
+    {
+        $data          = $pending;
+        $data['found'] = array_values($ids);
+        unset($data['id'], $data['serviceid']);
+        Request::where('id', (int)$pending['id'])->update(['request' => \encrypt(json_encode($data)), 'updated_at' => date('Y-m-d H:i:s')]);
+    }
+
+    protected static function event(int $serviceId, string $level, string $message): void
+    {
+        try
+        {
+            CertificateService::event($serviceId, $level, $message);
+        }
+        catch(\Throwable $e)
+        {
+            Logger::error($message, ['service' => $serviceId]);
+        }
+    }
+}

@@ -1034,6 +1034,7 @@ $_LANG['clientText']['noValidationMethod'] = 'Ingen valideringsmetode for :domai
 $_LANG['clientText']['sanRemoveLimit'] = 'Du kan kun fjerne ekstra domæner købt inden for de sidste :days: dage, som certifikatet endnu ikke bruger, og kun hvis det ikke er genudstedt siden købet (:count: kan fjernes nu).';
 $_LANG['clientText']['sanTooManySingle'] = 'Dette certifikat omfatter :paid: ekstra domænenavn(e); :submitted: blev indsendt.';
 $_LANG['clientText']['orderCompletedElsewhere'] = 'Oplysningerne for dette certifikat er allerede indsendt med dets token (for eksempel af et plugin i et hostingpanel). Genindlæs siden for at følge ordren.';
+$_LANG['clientText']['orderUnconfirmed'] = 'Din ordre blev sendt, men certifikatudstederen bekræftede den ikke i tide. Den kan være afgivet: vi kontrollerer det og opdaterer denne side. Bestil venligst ikke igen - hvis intet ændrer sig inden for en time, så kontakt support.';
 $_LANG['clientText']['sanUpgradeNotEnrolled'] = 'Flere domæner kan tilføjes, når certifikatoplysningerne er indsendt.';
 $_LANG['clientText']['sanTooManyWildcard'] = 'Dette certifikat omfatter :paid: ekstra wildcard-navn(e); :submitted: blev indsendt.';
 $_LANG['clientText']['contactDetails'] = 'Kontaktoplysninger';

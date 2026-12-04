@@ -340,7 +340,7 @@ trait AcmeActions
             $order['contacts']  = $this->subscriptionContacts($input['params']);
             $order['reserved']  = ['single' => max(1, (int)$slots['single']), 'wildcard' => (int)$slots['wildcard']];
         }
-        $response = $api->createAcmeSubscription($order);
+        $response = $api->forService((int)$serviceId)->createAcmeSubscription($order);
 
         $apiOrderId   = isset($response['order_id']) ? (int)$response['order_id'] : (isset($response['id']) ? (int)$response['id'] : 0);
         $apiItems     = isset($response['items']) && is_array($response['items']) ? $response['items'] : [];

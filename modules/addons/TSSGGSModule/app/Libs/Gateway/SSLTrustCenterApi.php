@@ -52,6 +52,17 @@ class SSLTrustCenterApi
     protected $category;
     protected $serviceHint = null;
 
+    /** the service this client places orders for (forService): an order request without an answer marks it (M-30) */
+    protected $orderService = 0;
+
+    /** the service the orders of this client are for (UnconfirmedOrder) */
+    public function forService($serviceId): self
+    {
+        $this->orderService = (int)$serviceId;
+
+        return $this;
+    }
+
     /** seconds this client waits for an answer: null = by request (TIMEOUT to read, WRITE_TIMEOUT to change), or withTimeout */
     protected $timeout = null;
 

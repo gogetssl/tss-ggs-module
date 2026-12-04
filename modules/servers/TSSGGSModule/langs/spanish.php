@@ -1034,6 +1034,7 @@ $_LANG['clientText']['noValidationMethod'] = 'No hay método de validación para
 $_LANG['clientText']['sanRemoveLimit'] = 'Solo puede eliminar dominios adicionales comprados en los últimos :days: días que el certificado aún no utiliza, y solo si no se ha vuelto a emitir desde su compra (se pueden eliminar ahora: :count:).';
 $_LANG['clientText']['sanTooManySingle'] = 'Este certificado incluye :paid: nombre(s) de dominio adicional(es); se enviaron :submitted:.';
 $_LANG['clientText']['orderCompletedElsewhere'] = 'Los datos de este certificado ya se enviaron con su token (por ejemplo, desde un plugin de un panel de hosting). Recargue la página para seguir el pedido.';
+$_LANG['clientText']['orderUnconfirmed'] = 'Su pedido se envió, pero la autoridad de certificación no lo confirmó a tiempo. Es posible que se haya realizado: lo estamos comprobando y actualizaremos esta página. No vuelva a pedirlo - si nada cambia en una hora, contacte con soporte.';
 $_LANG['clientText']['sanUpgradeNotEnrolled'] = 'Se pueden añadir dominios adicionales después de enviar los datos del certificado.';
 $_LANG['clientText']['sanTooManyWildcard'] = 'Este certificado incluye :paid: nombre(s) wildcard adicional(es); se enviaron :submitted:.';
 $_LANG['clientText']['contactDetails'] = 'Datos de contacto';

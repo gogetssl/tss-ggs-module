@@ -134,6 +134,14 @@ class Actions {
         });
     }
 
+    /** removes the unconfirmed order mark: the administrator checked that the order was not placed (or linked it) */
+    public function ClearUnconfirmedOrder($params)
+    {
+        return $this->run(function() use ($params) {
+            \TSSGGSModule\App\Libs\Certificates\UnconfirmedOrder::clear((int)$params['serviceid'], 'The unconfirmed order was cleared by an administrator: a new order may be sent.');
+        });
+    }
+
     public function CancelOrder($params)
     {
         return $this->run(function() use ($params) {
@@ -398,6 +406,16 @@ class Actions {
     public function AdminCustomButtonArray($params = [])
     {
         $serviceId = isset($params['serviceid']) ? (int)$params['serviceid'] : 0;
+        // an order request without answer (M-30): the administrator may allow a new order at once
+        $clear = $serviceId && \TSSGGSModule\App\Libs\Certificates\UnconfirmedOrder::pending($serviceId) !== null
+            ? [AdminText::get('button_clear_unconfirmed', 'Clear Unconfirmed Order') => 'ClearUnconfirmedOrder'] : [];
+
+        return $this->buttons($params, $serviceId) + $clear;
+    }
+
+    /** the order's own buttons */
+    private function buttons($params, int $serviceId)
+    {
         $gatewayType = $serviceId ? \TSSGGSModule\App\Libs\ProductLines\GatewayOrderService::typeOfService($serviceId) : null;
         if($gatewayType)
         {
