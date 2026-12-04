@@ -110,6 +110,8 @@ trait SslConfigurationActions
             'adminFormHidden'    => !empty($sslSettings['autoDetailsForDvOrders']) && $validation === 'DV',
             // SHA-256 / SHA-384 only for TheSSLStore DigiCert OV / EV (M-15); no choice for any other product
             'hashChoice'         => \TSSGGSModule\App\Libs\Certificates\SignatureHash::offered((string)$configProduct['provider'], (string)$configProduct['product_id']),
+            // GW-010: base domain / exact name validation, TheSSLStore DigiCert products only
+            'scopeChoice'        => \TSSGGSModule\App\Libs\Certificates\DcvScope::offered((string)$configProduct['provider'], (string)$configProduct['product_id']),
         ];
     }
 
@@ -224,6 +226,7 @@ trait SslConfigurationActions
         $vars['enableCsrGenerator'] = $settings['enableCsrGenerator'];
         $vars['adminFormHidden']    = $settings['adminFormHidden'];
         $vars['hashChoice']         = $settings['hashChoice'];
+        $vars['scopeChoice']        = $settings['scopeChoice'];
         $vars['productDomain']      = isset($params['domain']) ? $params['domain'] : '';
         // the free www name of the main domain (www.example.com / example.com), tested 2026-11-17: a product without
         // SAN support gets it from the vendor; a SAN-capable product does not - there the www names can be picked as
@@ -686,6 +689,8 @@ trait SslConfigurationActions
             'common_name' => $ipProduct ? $commonName : '',
             // SHA-384 chosen on a TheSSLStore DigiCert OV / EV product (M-15); otherwise the vendor default
             'signature_hash' => \TSSGGSModule\App\Libs\Certificates\SignatureHash::forOrder($settings['hashChoice'], $input['signature_hash'] ?? '', (string)$csrCode),
+            // GW-010: only a chosen scope is sent; none = DigiCert's account default
+            'dcv_scope'      => \TSSGGSModule\App\Libs\Certificates\DcvScope::forOrder($settings['scopeChoice'], $input['dcv_scope'] ?? ''),
         ]);
         $result = (new SSLStepThree())->run($stepParams);
 

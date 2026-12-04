@@ -203,6 +203,29 @@ class AdminServicesTabFields
             . (!empty($organization['checked_at']) ? ' &nbsp;<small class="text-muted">' . self::t('organization_checked', 'checked :date:', ['date' => date('Y-m-d H:i', (int)$organization['checked_at'])]) . '</small>' : '');
     }
 
+    /** the DCV scope of the service's current order (TheSSLStore DigiCert products); '' = not shown */
+    private function dcvScope($params)
+    {
+        try
+        {
+            $row     = Request::currentOrder((int)$params['serviceid']);
+            $request = $row && !empty($row->request) ? (json_decode(\decrypt((string)$row->request), true) ?: []) : [];
+            $config  = (new \TSSGGSModule\App\Repositories\Whmcs\ProductRepository())->getProductConfiguration($params['packageid']);
+            if(!\TSSGGSModule\App\Libs\Certificates\DcvScope::offered((string)$config['provider'], (string)($request['product']['id'] ?? $config['product_id'])))
+            {
+                return '';
+            }
+            $scope = \TSSGGSModule\App\Libs\Certificates\DcvScope::requested($request);
+
+            return $scope === 'base_domain' ? self::t('dcv_scope_base_domain', 'Base domain')
+                : ($scope === 'fqdn' ? self::t('dcv_scope_fqdn', 'Exact name') : self::t('dcv_scope_default', 'Account default'));
+        }
+        catch(\Throwable $e)
+        {
+            return '';
+        }
+    }
+
     /** App\Libs\Certificates\SignatureHash::label() for the service's current order; '' = not shown */
     private function signatureHash($params, $serviceId, $status)
     {
@@ -639,6 +662,13 @@ class AdminServicesTabFields
         if(!empty($item['organization']['id']))
         {
             $fields[AdminText::get('organization_validation', 'Organization Validation')] = $this->organizationValidation((int)$serviceId, $params);
+        }
+
+        // GW-010: the DCV scope requested on a TheSSLStore DigiCert order
+        $scope = $this->dcvScope($params);
+        if($scope !== '')
+        {
+            $fields[AdminText::get('dcv_scope', 'DCV Scope')] = htmlspecialchars($scope);
         }
 
         $fields[AdminText::get('domain_validation', 'Domain Validation')] = $this->validationTable($params, $item, $status);

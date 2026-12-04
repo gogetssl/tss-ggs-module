@@ -116,6 +116,11 @@ class SSLStepThree
 
             // SHA-384 chosen on a TheSSLStore DigiCert OV / EV product (M-15, App\Libs\Certificates\SignatureHash);
             // without it the vendor default (SHA-256), as before
+            if(!empty($params['dcv_scope']))
+            {
+                $orderParams['dcv_scope'] = (string)$params['dcv_scope'];
+            }
+
             if(!empty($params['signature_hash']))
             {
                 $orderParams['signature_hash'] = (string)$params['signature_hash'];

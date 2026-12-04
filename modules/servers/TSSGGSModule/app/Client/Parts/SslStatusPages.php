@@ -105,6 +105,15 @@ trait SslStatusPages
         $vars['signature_hash'] = \TSSGGSModule\App\Libs\Certificates\SignatureHash::label((array)($order['orderData'] ?? []), '',
             \TSSGGSModule\App\Libs\Certificates\SignatureHash::offered((string)$product->configoption1, (string)$remoteProductId));
 
+        // GW-010: the requested DCV scope where the client could choose it ('' = not shown)
+        $vars['dcv_scope'] = '';
+        if(\TSSGGSModule\App\Libs\Certificates\DcvScope::offered((string)$product->configoption1, (string)$remoteProductId))
+        {
+            $current           = Request::currentOrder((int)$input['id']);
+            $requested         = $current && !empty($current->request) ? (json_decode(\decrypt((string)$current->request), true) ?: []) : [];
+            $vars['dcv_scope'] = \TSSGGSModule\App\Libs\Certificates\DcvScope::requested($requested) ?: 'default';
+        }
+
         if($order['order']['status'] == 'active')
         {
             $certificate = $orderDetails['orderFiles'];

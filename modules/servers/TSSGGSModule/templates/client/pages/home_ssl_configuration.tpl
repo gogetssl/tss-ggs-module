@@ -340,6 +340,22 @@
         </div>
     </div>
 
+    {* ===== DCV SCOPE (GW-010): TheSSLStore DigiCert products only ===== *}
+    {if $scopeChoice|default:false}
+    <div class="ssl-contact-section" id="ssl-scope-section">
+        <h3 style="margin-bottom:15px;">{$text->t('sslConfigScopeTitle')}</h3>
+        <div class="form-group">
+            <label for="dcv_scope">{$text->t('sslConfigScopeLabel')}</label>
+            <select class="form-control" id="dcv_scope">
+                <option value="" selected>{$text->t('sslConfigScopeDefault')}</option>
+                <option value="base_domain">{$text->t('sslConfigScopeBase')}</option>
+                <option value="fqdn">{$text->t('sslConfigScopeFqdn')}</option>
+            </select>
+            <p class="help-block text-muted" style="margin-top:6px;">{$text->t('sslConfigScopeHelp')}</p>
+        </div>
+    </div>
+    {/if}
+
     {* ===== SIGNATURE HASH (M-15): TheSSLStore DigiCert OV / EV only, no choice for any other product ===== *}
     {if $hashChoice}
     <div class="ssl-contact-section" id="ssl-hash-section">
@@ -810,6 +826,7 @@
             'dcv_method':         dcvMethod,
             'approver_email':     approverEmail,
             'signature_hash':     $('#signature_hash').length ? $('#signature_hash').val() : '',
+            'dcv_scope':          $('#dcv_scope').length ? $('#dcv_scope').val() : '',
             'csr_country':        $('#csr_country').val(),
             'csr_state':          $('#csr_state').val(),
             'csr_city':           $('#csr_city').val(),
