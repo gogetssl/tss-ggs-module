@@ -107,6 +107,11 @@ function TSSGGSModule_CancelOrder($params) {
     return (new Actions())->CancelOrder($params);
 }
 
+function TSSGGSModule_ClearUnconfirmedOrder($params) {
+    if(($recordOnly = TSSGGSModule_recordOnlyGuard('ClearUnconfirmedOrder', $params)) !== null) return $recordOnly;
+    return (new Actions())->ClearUnconfirmedOrder($params);
+}
+
 function TSSGGSModule_DownloadAuthFile($params) {
     if(($recordOnly = TSSGGSModule_recordOnlyGuard('DownloadAuthFile', $params)) !== null) return $recordOnly;
     return (new Actions())->DownloadAuthFile($params);

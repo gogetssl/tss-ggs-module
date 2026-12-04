@@ -1034,6 +1034,7 @@ $_LANG['clientText']['noValidationMethod'] = 'Aucune méthode de validation pour
 $_LANG['clientText']['sanRemoveLimit'] = 'Vous ne pouvez supprimer que les domaines supplémentaires achetés au cours des :days: derniers jours que le certificat n\'utilise pas encore, et seulement s\'il n\'a pas été réémis depuis leur achat (:count: peuvent être supprimés maintenant).';
 $_LANG['clientText']['sanTooManySingle'] = 'Ce certificat comprend :paid: nom(s) de domaine supplémentaire(s) ; :submitted: ont été envoyés.';
 $_LANG['clientText']['orderCompletedElsewhere'] = 'Les informations de ce certificat ont déjà été envoyées avec son jeton (par exemple par un plugin de panneau d’hébergement). Rechargez la page pour suivre la commande.';
+$_LANG['clientText']['orderUnconfirmed'] = 'Votre commande a été envoyée, mais l\'autorité de certification ne l\'a pas confirmée à temps. Elle a peut-être été passée : nous vérifions et mettrons cette page à jour. Merci de ne pas commander à nouveau - si rien ne change dans l\'heure, contactez le support.';
 $_LANG['clientText']['sanUpgradeNotEnrolled'] = 'Des domaines supplémentaires peuvent être ajoutés une fois les informations du certificat envoyées.';
 $_LANG['clientText']['sanTooManyWildcard'] = 'Ce certificat comprend :paid: nom(s) wildcard supplémentaire(s) ; :submitted: ont été envoyés.';
 $_LANG['clientText']['contactDetails'] = 'Coordonnées';

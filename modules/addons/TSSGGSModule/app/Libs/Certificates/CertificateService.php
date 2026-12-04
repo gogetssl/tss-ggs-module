@@ -65,7 +65,7 @@ class CertificateService
 
         $product = (new ProductRepository())->getProductConfiguration($packageId);
 
-        return SSLTrustCenterApi::forVendor($product['provider'], $product['category'] ?: self::CATEGORY_TLS);
+        return SSLTrustCenterApi::forVendor($product['provider'], $product['category'] ?: self::CATEGORY_TLS)->forService((int)$serviceId);
     }
 
     public static function category($serviceId)

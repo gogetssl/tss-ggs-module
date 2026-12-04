@@ -163,6 +163,11 @@ class SSLStepThree
             }
             catch(\Exception $renewalRefused)
             {
+                // no answer: the order may have been placed - never a second attempt (M-30)
+                if($renewalRefused instanceof \TSSGGSModule\App\Libs\Certificates\UnconfirmedOrderException)
+                {
+                    throw $renewalRefused;
+                }
                 // the token was used meanwhile (a plugin submitted the details): the service follows that order
                 if($incomplete && \TSSGGSModule\App\Libs\Certificates\IncompleteOrder::adoptIfCompleted($params['serviceid']))
                 {

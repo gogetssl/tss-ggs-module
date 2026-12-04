@@ -1034,6 +1034,7 @@ $_LANG['clientText']['noValidationMethod'] = 'Keine Validierungsmethode für :do
 $_LANG['clientText']['sanRemoveLimit'] = 'Sie können nur zusätzliche Domains entfernen, die in den letzten :days: Tagen gekauft wurden und die das Zertifikat noch nicht verwendet, und nur, wenn es seit dem Kauf nicht neu ausgestellt wurde (jetzt entfernbar: :count:).';
 $_LANG['clientText']['sanTooManySingle'] = 'Dieses Zertifikat umfasst :paid: zusätzliche Domainnamen; :submitted: wurden übermittelt.';
 $_LANG['clientText']['orderCompletedElsewhere'] = 'Die Daten dieses Zertifikats wurden bereits mit seinem Token übermittelt (zum Beispiel von einem Hosting-Panel-Plugin). Laden Sie die Seite neu, um die Bestellung zu verfolgen.';
+$_LANG['clientText']['orderUnconfirmed'] = 'Ihre Bestellung wurde gesendet, aber die Zertifizierungsstelle hat sie nicht rechtzeitig bestätigt. Sie wurde möglicherweise aufgegeben: Wir prüfen das und aktualisieren diese Seite. Bitte bestellen Sie nicht erneut - wenn sich innerhalb einer Stunde nichts ändert, wenden Sie sich an den Support.';
 $_LANG['clientText']['sanUpgradeNotEnrolled'] = 'Zusätzliche Domains können hinzugefügt werden, nachdem die Zertifikatsdaten übermittelt wurden.';
 $_LANG['clientText']['sanTooManyWildcard'] = 'Dieses Zertifikat umfasst :paid: zusätzliche Wildcard-Namen; :submitted: wurden übermittelt.';
 $_LANG['clientText']['contactDetails'] = 'Kontaktdaten';
