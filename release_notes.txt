@@ -1,3 +1,13 @@
+2.4.1 (2026-12-04)
+Fixes
+- Migration from the TheSSLStore module: a RapidSSL / GeoTrust Plan +
+  Automate subscription the client had switched to the ACME method was
+  moved as an ACME (CaaS) subscription, which TheSSLStore does not know
+  under that ID, so its page, renewal and cancellation failed. It now
+  stays a Plan + Automate subscription on the ACME method, with its ACME
+  account (account ID, EAB key ID and key, server URL) shown on the
+  client page as before.
+
 2.4.0 (2026-12-03)
 Mark certificates: organization and contacts
 - The client page has a new "Organization and contacts" card with the
