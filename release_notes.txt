@@ -1,3 +1,20 @@
+2.7.0 (2026-12-04)
+Replacement for a discontinued product
+- When a vendor stops selling a product, the admin can pick a
+  replacement for it in the product dialog (Products > edit): a product
+  of the same vendor and category that is still sold. Renewals and new
+  orders of services on the old product are then placed as the
+  replacement; the client keeps the WHMCS product and price.
+- Differences between the two products (validation level, wildcard,
+  SANs, terms) are shown as warnings next to the selector.
+- The "Product discontinued" e-mail is not sent while a replacement is
+  set.
+TheSSLStore X9 PKI
+- The TheSSLStore X9 PKI product is no longer held back: it is
+  imported and ordered as a single-domain product (no SAN options),
+  because TheSSLStore refuses SANs on it for now. GoGetSSL's X9 PKI is
+  not affected and keeps its SAN options.
+
 2.6.0 (2026-12-04)
 Shipment tracking of hardware tokens
 - When the certificate authority ships a hardware token for a code
