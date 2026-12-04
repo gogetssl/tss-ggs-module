@@ -11,6 +11,7 @@ use TSSGGSModule\App\Libs\Support\GeneralSettings;
 use TSSGGSModule\App\Libs\Support\LogPolicy;
 use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
 use TSSGGSModule\App\Libs\Support\SecretValue;
+use TSSGGSModule\App\Libs\Support\TraceId;
 use TSSGGSModule\App\Models\Request;
 use TSSGGSModule\App\Libs\Logs\Logger;
 
@@ -77,6 +78,7 @@ trait Transport
                 'url'       => (strtoupper($this->type) === 'GGS' ? $this->apiUrl . $uri : '/whmcs/v2' . $uri) . ($this->isSandbox() && strtoupper($this->type) !== 'GGS' ? ' (sandbox)' : ''),
                 'http_code' => $httpCode ?: 'no response',
                 'duration'  => round($seconds, 2) . ' s',
+                'trace_id'  => TraceId::current(),
                 'request'   => self::logBody($requestBody),
                 'response'  => self::logBody($error !== '' ? $error : $responseBody),
             ];
@@ -152,6 +154,8 @@ trait Transport
         $headers   = [];
         $headers[] = 'Authorization: ' . $this->type . ' ' . $this->code . ':' . $this->key;
         $headers[] = 'User-Agent: whmcs/' . $CONFIG['Version'] . '|' . $moduleName . '/' . $versionModule;
+        // one ID for all requests of this action (M-02), also in the module log entry of each request
+        $headers[] = TraceId::HEADER . ': ' . TraceId::current();
 
         if($queryData !== '')
         {

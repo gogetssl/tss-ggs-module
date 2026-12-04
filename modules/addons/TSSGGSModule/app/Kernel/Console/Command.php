@@ -2,6 +2,7 @@
 
 namespace TSSGGSModule\App\Kernel\Console;
 
+use TSSGGSModule\App\Libs\Support\TraceId;
 use TSSGGSModule\App\Repositories\Whmcs\AddonModuleRepository;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -75,6 +76,8 @@ abstract class Command extends \Symfony\Component\Console\Command\Command
             }
             try
             {
+                // each run of a job is one action: its gateway requests share one trace ID (M-02)
+                TraceId::begin();
                 $this->beforeProcess($input, $output);
                 $this->process($input, $output, $io);
                 $this->afterProcess($input, $output);
