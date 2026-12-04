@@ -108,6 +108,8 @@ trait SslConfigurationActions
             'useProfileForCsr'   => !empty($sslSettings['useProfileDetailsForCsr']),
             'defaultCsrCountry'  => isset($sslSettings['defaultCsrCountry']) ? (string)$sslSettings['defaultCsrCountry'] : '',
             'adminFormHidden'    => !empty($sslSettings['autoDetailsForDvOrders']) && $validation === 'DV',
+            // SHA-256 / SHA-384 only for TheSSLStore DigiCert OV / EV (M-15); no choice for any other product
+            'hashChoice'         => \TSSGGSModule\App\Libs\Certificates\SignatureHash::offered((string)$configProduct['provider'], (string)$configProduct['product_id']),
         ];
     }
 
@@ -221,6 +223,7 @@ trait SslConfigurationActions
         $vars['certTypeConfig']     = $settings['validation'] === 'DV' ? 'DV' : 'OV';
         $vars['enableCsrGenerator'] = $settings['enableCsrGenerator'];
         $vars['adminFormHidden']    = $settings['adminFormHidden'];
+        $vars['hashChoice']         = $settings['hashChoice'];
         $vars['productDomain']      = isset($params['domain']) ? $params['domain'] : '';
         // the free www name of the main domain (www.example.com / example.com), tested 2026-11-17: a product without
         // SAN support gets it from the vendor; a SAN-capable product does not - there the www names can be picked as
@@ -674,6 +677,8 @@ trait SslConfigurationActions
             'approver'    => $approver,
             // the order's main name when it is not the CSR's common name (IP certificates)
             'common_name' => $ipProduct ? $commonName : '',
+            // SHA-384 chosen on a TheSSLStore DigiCert OV / EV product (M-15); otherwise the vendor default
+            'signature_hash' => \TSSGGSModule\App\Libs\Certificates\SignatureHash::forOrder($settings['hashChoice'], $input['signature_hash'] ?? '', (string)$csrCode),
         ]);
         $result = (new SSLStepThree())->run($stepParams);
 

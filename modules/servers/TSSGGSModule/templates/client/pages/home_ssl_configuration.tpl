@@ -340,6 +340,21 @@
         </div>
     </div>
 
+    {* ===== SIGNATURE HASH (M-15): TheSSLStore DigiCert OV / EV only, no choice for any other product ===== *}
+    {if $hashChoice}
+    <div class="ssl-contact-section" id="ssl-hash-section">
+        <h3 style="margin-bottom:15px;">{$text->t('sslConfigHashTitle')}</h3>
+        <div class="form-group">
+            <label for="signature_hash">{$text->t('sslConfigHashLabel')}</label>
+            <select class="form-control" id="signature_hash">
+                <option value="sha256" selected>{$text->t('sslConfigHashSha256')}</option>
+                <option value="sha384">{$text->t('sslConfigHashSha384')}</option>
+            </select>
+            <p class="help-block text-muted" style="margin-top:6px;">{$text->t('sslConfigHashHelp')}</p>
+        </div>
+    </div>
+    {/if}
+
     {* ===== ADMIN CONTACT ===== *}
     {if !$adminFormHidden}
     <div class="ssl-contact-section">
@@ -785,6 +800,7 @@
             'install_type':       installType,
             'dcv_method':         dcvMethod,
             'approver_email':     approverEmail,
+            'signature_hash':     $('#signature_hash').length ? $('#signature_hash').val() : '',
             'csr_country':        $('#csr_country').val(),
             'csr_state':          $('#csr_state').val(),
             'csr_city':           $('#csr_city').val(),

@@ -114,6 +114,13 @@ class SSLStepThree
                 $orderParams['webserver_type'] = $webServer;
             }
 
+            // SHA-384 chosen on a TheSSLStore DigiCert OV / EV product (M-15, App\Libs\Certificates\SignatureHash);
+            // without it the vendor default (SHA-256), as before
+            if(!empty($params['signature_hash']))
+            {
+                $orderParams['signature_hash'] = (string)$params['signature_hash'];
+            }
+
             if(in_array($configProduct['validation'], ['OV','EV']))
             {
                 $orderParams['contacts']['organization'] = $this->prepareContactOrganization($params);
