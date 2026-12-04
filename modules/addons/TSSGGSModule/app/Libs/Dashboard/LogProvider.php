@@ -11,7 +11,7 @@ use TSSGGSModule\App\Models\Log;
 class LogProvider
 {
     /** the cron jobs the report checks (each should have run within the last day) */
-    const CRONS = ['ProductPricingUpdate', 'SSLCertificates', 'RenewalNotifyCertificate', 'ReSyncProducts', 'SSLCertificatesProcessing', 'SSLAutoInstall'];
+    const CRONS = ['ProductPricingUpdate', 'SSLCertificates', 'RenewalNotifyCertificate', 'OrderDetails', 'ReSyncProducts', 'SSLCertificatesProcessing', 'SSLAutoInstall'];
 
     /** "No issues" or "Issues: N" (a cron that did not run in the last day or ended with an error) */
     public static function cronStatus(): string

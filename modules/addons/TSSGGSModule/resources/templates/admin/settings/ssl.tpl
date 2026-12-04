@@ -37,6 +37,7 @@
 {include file='admin/settings/section_start.tpl' name='ordering' icon='web'}
     {include file='admin/settings/field.tpl' type='yesno' name='useDefaultWebServer'}
     {include file='admin/settings/field.tpl' type='yesno' name='requireAgreement'}
+    {include file='admin/settings/field.tpl' type='yesno' name='dcvScopeChoice'}
     {* one agreement per certificate authority, picked automatically from the product's brand *}
     {foreach $extra.authorities as $authority}
         {include file='admin/settings/section_start.tpl' name="agreement_{$authority}" sub=true}

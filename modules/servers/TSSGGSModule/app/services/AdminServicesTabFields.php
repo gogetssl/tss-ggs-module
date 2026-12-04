@@ -171,6 +171,82 @@ class AdminServicesTabFields
         }
     }
 
+    /** organization ID, validation status (OV / EV) and when it was read */
+    private function organizationValidation(int $serviceId, $params): string
+    {
+        $organization = \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::forService($serviceId);
+        if(!$organization)
+        {
+            return '-';
+        }
+        $type = '';
+        try
+        {
+            $remote = \TSSGGSModule\App\Models\RemoteProduct::where('vendor', (string)($params['configoption1'] ?? ''))->where('remoteId', (string)($params['configoption2'] ?? ''))->first();
+            $type   = $remote ? strtoupper((string)$remote->validation) : '';
+        }
+        catch(\Throwable $e)
+        {
+        }
+        $validation = null;
+        foreach($type !== '' ? [$type] : ['EV', 'OV'] as $candidate)
+        {
+            $validation = $validation ?: \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::validation($organization, $candidate);
+        }
+        $status = $validation ? $validation['status'] : 'pending';
+        $tone   = \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::tone($status);
+        $label  = ['completed' => 'label-success', 'failed' => 'label-danger', 'pending' => 'label-warning'][$tone];
+
+        return '<span class="label ' . $label . '">' . htmlspecialchars(ucfirst($status)) . '</span>'
+            . ' &nbsp;#' . (int)$organization['id']
+            . (!empty($validation['end']) ? ' &nbsp;' . self::t('organization_valid_till', 'valid till :date:', ['date' => substr((string)$validation['end'], 0, 10)]) : '')
+            . (!empty($organization['checked_at']) ? ' &nbsp;<small class="text-muted">' . self::t('organization_checked', 'checked :date:', ['date' => date('Y-m-d H:i', (int)$organization['checked_at'])]) . '</small>' : '');
+    }
+
+    /** the DCV scope of the service's current order (TheSSLStore DigiCert products); '' = not shown */
+    private function dcvScope($params)
+    {
+        try
+        {
+            $row     = Request::currentOrder((int)$params['serviceid']);
+            $request = $row && !empty($row->request) ? (json_decode(\decrypt((string)$row->request), true) ?: []) : [];
+            $config  = (new \TSSGGSModule\App\Repositories\Whmcs\ProductRepository())->getProductConfiguration($params['packageid']);
+            $scope   = \TSSGGSModule\App\Libs\Certificates\DcvScope::shown($request,
+                \TSSGGSModule\App\Libs\Certificates\DcvScope::supports((string)$config['provider'], (string)($request['product']['id'] ?? $config['product_id'])),
+                \TSSGGSModule\App\Libs\Support\GeneralSettings::enabled('dcvScopeChoice'));
+            if($scope === '')
+            {
+                return '';
+            }
+
+            return $scope === 'base_domain' ? self::t('dcv_scope_base_domain', 'Base domain')
+                : ($scope === 'fqdn' ? self::t('dcv_scope_fqdn', 'Exact name') : self::t('dcv_scope_default', 'Account default'));
+        }
+        catch(\Throwable $e)
+        {
+            return '';
+        }
+    }
+
+    /** App\Libs\Certificates\SignatureHash::label() for the service's current order; '' = not shown */
+    private function signatureHash($params, $serviceId, $status)
+    {
+        try
+        {
+            $row     = Request::currentOrder($serviceId);
+            $request = $row && !empty($row->request) ? (json_decode(\decrypt((string)$row->request), true) ?: []) : [];
+            $crt     = $status === 'active' ? (string)CertificateService::bundle($serviceId)->crt() : '';
+            $config  = (new \TSSGGSModule\App\Repositories\Whmcs\ProductRepository())->getProductConfiguration($params['packageid']);
+            $offered = \TSSGGSModule\App\Libs\Certificates\SignatureHash::offered((string)$config['provider'], (string)($request['product']['id'] ?? $config['product_id']));
+
+            return \TSSGGSModule\App\Libs\Certificates\SignatureHash::label($request, $crt, $offered);
+        }
+        catch(\Throwable $e)
+        {
+            return '';
+        }
+    }
+
     /** CAA warning of a pending TLS certificate (App\Libs\Certificates\CaaCheck), '' when nothing blocks it */
     private function caaWarning($serviceId)
     {
@@ -575,6 +651,26 @@ class AdminServicesTabFields
         {
             $fields[AdminText::get('validity', 'Validity')] = (!empty($validity['begin']) ? self::t('validity_certificate', 'Certificate :from: - :to:', ['from' => substr($validity['begin'], 0, 10), 'to' => substr((string)($validity['end'] ?? ''), 0, 10)]) : '')
                 . (!empty($item['subscription']['end']) ? ' &nbsp;| ' . self::t('validity_subscription', 'Subscription :from: - :to:', ['from' => substr((string)$item['subscription']['begin'], 0, 10), 'to' => substr($item['subscription']['end'], 0, 10)]) : '');
+        }
+
+        // M-15: the issued certificate's signature algorithm; before issuance the requested one (TheSSLStore DigiCert OV / EV)
+        $hash = $this->signatureHash($params, $serviceId, $status);
+        if($hash !== '')
+        {
+            $fields[AdminText::get('signature_hash', 'Signature Hash')] = htmlspecialchars($hash);
+        }
+
+        // OV / EV: the organization's validation, as the vendor reports it (re-read when the stored copy is stale)
+        if(!empty($item['organization']['id']))
+        {
+            $fields[AdminText::get('organization_validation', 'Organization Validation')] = $this->organizationValidation((int)$serviceId, $params);
+        }
+
+        // GW-010: the DCV scope requested on a TheSSLStore DigiCert order
+        $scope = $this->dcvScope($params);
+        if($scope !== '')
+        {
+            $fields[AdminText::get('dcv_scope', 'DCV Scope')] = htmlspecialchars($scope);
         }
 
         $fields[AdminText::get('domain_validation', 'Domain Validation')] = $this->validationTable($params, $item, $status);

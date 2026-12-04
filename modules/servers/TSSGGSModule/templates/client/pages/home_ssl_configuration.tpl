@@ -340,11 +340,51 @@
         </div>
     </div>
 
+    {* ===== DCV SCOPE (GW-010): TheSSLStore DigiCert products only ===== *}
+    {if $scopeChoice|default:false}
+    <div class="ssl-contact-section" id="ssl-scope-section">
+        <h3 style="margin-bottom:15px;">{$text->t('sslConfigScopeTitle')}</h3>
+        <div class="form-group">
+            <label for="dcv_scope">{$text->t('sslConfigScopeLabel')}</label>
+            <select class="form-control" id="dcv_scope">
+                <option value="" selected>{$text->t('sslConfigScopeDefault')}</option>
+                <option value="base_domain">{$text->t('sslConfigScopeBase')}</option>
+                <option value="fqdn">{$text->t('sslConfigScopeFqdn')}</option>
+            </select>
+            <p class="help-block text-muted" style="margin-top:6px;">{$text->t('sslConfigScopeHelp')}</p>
+        </div>
+    </div>
+    {/if}
+
+    {* ===== SIGNATURE HASH (M-15): TheSSLStore DigiCert OV / EV only, no choice for any other product ===== *}
+    {if $hashChoice}
+    <div class="ssl-contact-section" id="ssl-hash-section">
+        <h3 style="margin-bottom:15px;">{$text->t('sslConfigHashTitle')}</h3>
+        <div class="form-group">
+            <label for="signature_hash">{$text->t('sslConfigHashLabel')}</label>
+            <select class="form-control" id="signature_hash">
+                <option value="sha256" selected>{$text->t('sslConfigHashSha256')}</option>
+                <option value="sha384">{$text->t('sslConfigHashSha384')}</option>
+            </select>
+            <p class="help-block text-muted" style="margin-top:6px;">{$text->t('sslConfigHashHelp')}</p>
+        </div>
+    </div>
+    {/if}
+
     {* ===== ADMIN CONTACT ===== *}
     {if !$adminFormHidden}
     <div class="ssl-contact-section">
         <h3 style="margin-bottom:15px;"><span class="tssggs-step__n">3</span> {$text->t('sslConfigAdminContact')}</h3>
         <div class="row">
+            {if $certTypeConfig == 'OV'}
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label>{$text->t('sslConfigOrgName')} <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="admin_organization" value="{if $client}{$client->companyname|escape}{/if}">
+                    <p class="help-block">{$text->t('sslConfigOrgNameHelp')}</p>
+                </div>
+            </div>
+            {/if}
             <div class="col-md-6">
                 <div class="form-group">
                     <label>{$text->t('sslConfigFirstname')} <span class="text-danger">*</span></label>
@@ -785,6 +825,8 @@
             'install_type':       installType,
             'dcv_method':         dcvMethod,
             'approver_email':     approverEmail,
+            'signature_hash':     $('#signature_hash').length ? $('#signature_hash').val() : '',
+            'dcv_scope':          $('#dcv_scope').length ? $('#dcv_scope').val() : '',
             'csr_country':        $('#csr_country').val(),
             'csr_state':          $('#csr_state').val(),
             'csr_city':           $('#csr_city').val(),
@@ -796,6 +838,7 @@
             'admin_email':        $('#admin_email').val(),
             'admin_phone':        $('#admin_phone').val(),
             'admin_title':        $('#admin_title').val(),
+            'admin_organization': $('#admin_organization').length ? $('#admin_organization').val() : '',
             'admin_addressline1': $('#admin_addressline1').val(),
             'admin_city':         $('#admin_city').val(),
             'admin_region':       $('#admin_region').val(),

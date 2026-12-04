@@ -49,7 +49,7 @@ class Home extends Page
 
     /** scheduled tasks: icon in the system health panel */
     const TASK_ICONS = ['ProductPricingUpdate' => 'tag-outline', 'SSLCertificatesProcessing' => 'timer-sand', 'SSLCertificates' => 'sync',
-                        'RenewalNotifyCertificate' => 'bell-outline', 'SSLAutoInstall' => 'web'];
+                        'RenewalNotifyCertificate' => 'bell-outline', 'OrderDetails' => 'clipboard-check-outline', 'SSLAutoInstall' => 'web'];
 
     /** edition => support contacts (no phone: the row is left out) */
     const CONTACTS = [

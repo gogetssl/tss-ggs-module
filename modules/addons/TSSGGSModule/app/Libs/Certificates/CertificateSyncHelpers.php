@@ -275,6 +275,12 @@ class CertificateSyncHelpers
         }
 
         $request = ['orderData' => $orderData, 'orderFiles' => $orderFiles];
+        // OV / EV: the organization's validation status (OrganizationStatus)
+        $organization = OrganizationStatus::forSync($api, (array)$orderData, isset($kept) && is_array($kept) ? $kept : CertificateService::stored((int)$certificate['id']));
+        if($organization)
+        {
+            $request['organization'] = $organization;
+        }
 
         $previousStatus = Request::where('serviceid', $certificate['id'])->where('name', 'certificate')->value('status');
         Request::where('serviceid', $certificate['id'])->where('name', 'certificate')->delete();

@@ -75,6 +75,8 @@
                 <dt>{$text->t('validation_page', 'SubscribtionStarts')}</dt><dd>{if $subscribtion_starts}{$subscribtion_starts}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'SubscribtionsEnds')}</dt><dd>{if $subscribtion_ends}{$subscribtion_ends}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'NextReissue')}</dt><dd>{if $next_reissue}{$next_reissue}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                {if $signature_hash|default:''}<dt>{$text->t('validation_page', 'SignatureHash')}</dt><dd>{$signature_hash|escape}</dd>{/if}
+                {if $dcv_scope|default:''}<dt>{$text->t('validation_page', 'DcvScope')}</dt><dd>{if $dcv_scope == 'base_domain'}{$text->t('sslConfigScopeBase')}{elseif $dcv_scope == 'fqdn'}{$text->t('sslConfigScopeFqdn')}{else}{$text->t('sslConfigScopeDefault')}{/if}</dd>{/if}
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$api_order_id}</dd>
                 <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{$vendor_order_id}</dd>
             </dl>
@@ -160,8 +162,14 @@
         {if $validation_product == 'OV' || $validation_product == 'EV'}
             <tr>
                 <td>{$text->t('validation_page', 'Organization Status')}</td>
-                <td class="gold-bold"><i class="fa fa-cog" aria-hidden="true"></i> {$text->t('validation_page', 'Pending')}</td>
-                <td>-</td>
+                {if $org_status.tone|default:'' == 'completed'}
+                    <td class="green-bold"><i class="fa fa-check" aria-hidden="true"></i> {$text->t('validation_page', 'Completed')}</td>
+                {elseif $org_status.tone|default:'' == 'failed'}
+                    <td class="red-bold" style="color:#c9302c;font-weight:bold"><i class="fa fa-times" aria-hidden="true"></i> {$text->t('validation_page', 'Organization Rejected')}</td>
+                {else}
+                    <td class="gold-bold"><i class="fa fa-cog" aria-hidden="true"></i> {$text->t('validation_page', 'Pending')}</td>
+                {/if}
+                <td>{$org_status.updated|default:'-'}</td>
             </tr>
         {/if}
         <tr>
@@ -312,31 +320,31 @@
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'Name')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.name}</td>
+            <td>{$order_details_api.orderData.contacts.organization.name|default:''|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'DUNS Number')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.duns}</td>
+            <td>{$order_details_api.orderData.contacts.organization.duns|default:''|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'Division')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.division}</td>
+            <td>{$order_details_api.orderData.contacts.organization.division|default:''|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'Country')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.country}</td>
+            <td>{$order_details_api.orderData.contacts.organization.country|default:''|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'City')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.city}</td>
+            <td>{$order_details_api.orderData.contacts.organization.city|default:''|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'Street Address')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.address}</td>
+            <td>{assign var=orgDetails value=$order_details_api.orderData.contacts.organization|default:[]}{$orgDetails.address_line_1|default:$orgDetails.address|default:''|escape}{if $orgDetails.address_line_2|default:''}, {$orgDetails.address_line_2|escape}{/if}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'Postal Code')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.postalcode}</td>
+            <td>{$orgDetails.postal_code|default:$orgDetails.postalcode|default:''|escape}</td>
         </tr>
         </tbody>
     </table>

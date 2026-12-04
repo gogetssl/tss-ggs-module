@@ -8,7 +8,7 @@ class GeneralSettingsProvider extends Provider
 {
     const TEXTS = 'admin.settings.index.providers.general_settings_provider';
 
-    const SWITCHES = ['renewReuseOrderDetails', 'downloadFormat_zip', 'downloadFormat_crt', 'downloadFormat_ca', 'downloadFormat_fullchain', 'downloadFormat_nginx', 'downloadFormat_apache', 'downloadFormat_pkcs7', 'clientSummary', 'certificatesByDomain', 'sslTools', 'whmcsActivityLog', 'moduleLog', 'certificateLog', 'internalLog', 'eventLog', 'terminateCancelsOrder', 'requireAgreement', 'useDefaultWebServer', 'keepMarginOnSync', 'belowCostEmail', 'hideInfoMessages', 'issuedMessageOn_sectigo', 'issuedMessageOn_digicert'];
+    const SWITCHES = ['renewReuseOrderDetails', 'downloadFormat_zip', 'downloadFormat_crt', 'downloadFormat_ca', 'downloadFormat_fullchain', 'downloadFormat_nginx', 'downloadFormat_apache', 'downloadFormat_pkcs7', 'clientSummary', 'certificatesByDomain', 'sslTools', 'whmcsActivityLog', 'moduleLog', 'certificateLog', 'internalLog', 'eventLog', 'terminateCancelsOrder', 'requireAgreement', 'useDefaultWebServer', 'dcvScopeChoice', 'keepMarginOnSync', 'belowCostEmail', 'hideInfoMessages', 'issuedMessageOn_sectigo', 'issuedMessageOn_digicert'];
 
     /** WHMCS client area templates offered in "Show the SSL menu on" (any other template name can be typed in) */
     const SIDEBAR_PAGES = ['clientareahome', 'clientareaproducts', 'clientareaproductdetails', 'clientareadomains', 'clientareadomaindetails', 'clientareainvoices',

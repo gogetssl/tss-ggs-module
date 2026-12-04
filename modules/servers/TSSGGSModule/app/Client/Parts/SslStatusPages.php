@@ -60,6 +60,20 @@ trait SslStatusPages
         return ['tpl' => 'awaiting_configuration', 'vars' => $vars];
     }
 
+    /**
+     * The "Organization Status" row: ['tone' => completed / failed / pending, 'updated' => date or '-']
+     */
+    protected static function organizationRow(int $serviceId, string $type): array
+    {
+        $organization = \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::forService($serviceId);
+        $validation   = \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::validation($organization, $type);
+        $tone         = $validation ? \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::tone($validation['status']) : 'pending';
+        $date         = $validation && $tone === 'completed' && !empty($validation['begin']) ? strtotime((string)$validation['begin'])
+            : (int)($organization['checked_at'] ?? 0);
+
+        return ['tone' => $tone, 'updated' => $date ? date('F j, Y H:i', $date) : '-'];
+    }
+
     public function configurationSubmitted($input, $ssl)
     {
         global $CONFIG;
@@ -87,6 +101,18 @@ trait SslStatusPages
         $remoteProductId = isset($order['orderData']['product']['id']) ? $order['orderData']['product']['id'] : $product->configoption2;
         $remoteProduct   = RemoteProduct::where('remoteId', $remoteProductId)->where('vendor', $product->configoption1)->first();
         $productAPI      = $remoteProduct ? $remoteProduct->toArray() : [];
+        // M-15: the signature hash of the order (the requested one until the certificate is issued)
+        $vars['signature_hash'] = \TSSGGSModule\App\Libs\Certificates\SignatureHash::label((array)($order['orderData'] ?? []), '',
+            \TSSGGSModule\App\Libs\Certificates\SignatureHash::offered((string)$product->configoption1, (string)$remoteProductId));
+
+        // GW-010: the requested DCV scope where the client could choose it ('' = not shown)
+        $vars['dcv_scope'] = '';
+        if(\TSSGGSModule\App\Libs\Certificates\DcvScope::supports((string)$product->configoption1, (string)$remoteProductId))
+        {
+            $current           = Request::currentOrder((int)$input['id']);
+            $requested         = $current && !empty($current->request) ? (json_decode(\decrypt((string)$current->request), true) ?: []) : [];
+            $vars['dcv_scope'] = \TSSGGSModule\App\Libs\Certificates\DcvScope::shown($requested, true, \TSSGGSModule\App\Libs\Support\GeneralSettings::enabled('dcvScopeChoice'));
+        }
 
         if($order['order']['status'] == 'active')
         {
@@ -119,6 +145,9 @@ trait SslStatusPages
         $vars['next_reissue']                        = '';
         $vars['ssl_issuer']                          = '';
         $vars['validation_product']                  = isset($productAPI['validation']) ? $productAPI['validation'] : '';
+        // OV / EV: the organization's validation, as the vendor reports it (OrganizationStatus)
+        $vars['org_status'] = in_array($vars['validation_product'], ['OV', 'EV'], true)
+            ? self::organizationRow((int)$input['id'], (string)$vars['validation_product']) : null;
         $vars['order_details']['registration_date']  = date('F j, Y', strtotime($service->regdate));
         $vars['order_details']['expiration_date']    = $service->nextduedate != '0000-00-00' ? date('F j, Y', strtotime($service->nextduedate)) : "";
         $vars['order_details']['reccuring_amount']   = formatCurrency($service->amount, $client->currency);
@@ -376,6 +405,8 @@ trait SslStatusPages
         $cert             = AutoInstallHelpers::extractCertificate($params['certificate'], isset($params['order']['orderData']['common_name']['name']) ? $params['order']['orderData']['common_name']['name'] : '');
         $vars['crt_code'] = $cert['crt'];
         $vars['ca_code']  = $cert['ca'];
+        // M-15: the signature hash of the issued certificate
+        $vars['signature_hash'] = \TSSGGSModule\App\Libs\Certificates\SignatureHash::label([], (string)$cert['crt'], false);
 
         // Purchased vs used SANs ("Purchase additional SANs")
         $vars['configurableOptions'] = ProductConfigOptions::get($params['product']->id, $params['service']->id, $params['service']->billingcycle);
