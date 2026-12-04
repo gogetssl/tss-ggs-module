@@ -76,6 +76,11 @@ class ProductEditor
         }
         $data['terms'] = $terms;
 
+        // a discontinued product: the vendor product its renewals are ordered as (M-06)
+        $data['discontinued']       = ProductCatalog::isDiscontinued($whmcsProduct->id);
+        $data['replacement']        = $data['discontinued'] ? ProductReplacement::stored((int)$whmcsProduct->id) : '';
+        $data['replacementChoices'] = $data['discontinued'] ? ProductReplacement::candidates((int)$whmcsProduct->id) : [];
+
         return $data;
     }
 
@@ -100,6 +105,16 @@ class ProductEditor
         if((int)($form['months'] ?? 0) > self::RECURRING_MAX_MONTHS && $payType === 'recurring')
         {
             throw new \RuntimeException('monthsRecurringTooLong');
+        }
+
+        // the replacement first: a refused one stops the save before anything is changed
+        if(isset($form['replacement']) && ProductCatalog::isDiscontinued($whmcsProduct->id))
+        {
+            $replacement = (string)$form['replacement'];
+            if($replacement !== '' && !isset(ProductReplacement::candidates((int)$whmcsProduct->id)[$replacement]))
+            {
+                throw new \RuntimeException('replacementNotAllowed');
+            }
         }
 
         // ' arrives as &#039;: stored as typed, or every save would encode it again
@@ -135,6 +150,10 @@ class ProductEditor
             $data['included_san_wildcard'] = (int)$form['includedWildcard'];
         }
         $productRepository->updateProductConfiguration($whmcsProduct->id, $data);
+        if(isset($form['replacement']) && ProductCatalog::isDiscontinued($whmcsProduct->id))
+        {
+            ProductReplacement::save((int)$whmcsProduct->id, (string)$form['replacement']);
+        }
 
         $options = new ConfigurableOptions($whmcsProduct);
         foreach(self::SAN_OPTIONS as $field => $optionName)

@@ -35,6 +35,28 @@ class ProductRepository
         return $results;
     }
 
+    /**
+     * The configuration a NEW vendor order of the product is built from: a discontinued product with a replacement
+     * (App\Libs\Products\ProductReplacement) is ordered as the replacement - its product ID and validation methods.
+     * Existing orders (reissue, validation, status) keep getProductConfiguration().
+     */
+    public function forNewOrder($productId)
+    {
+        $results     = $this->getProductConfiguration($productId);
+        $replacement = \TSSGGSModule\App\Libs\Products\ProductReplacement::remoteId((int)$productId);
+        if($replacement !== null)
+        {
+            $results['replaced_product_id'] = $results['product_id'];
+            $results['product_id']          = $replacement;
+            if(isset($results['dcv']))
+            {
+                $results['dcv'] = \TSSGGSModule\App\Libs\Products\ProductDcv::methods($results);
+            }
+        }
+
+        return $results;
+    }
+
     public function updateProductConfiguration($productId, $data)
     {
         $update = [];

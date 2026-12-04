@@ -134,7 +134,7 @@ class IncompleteOrder
             return $pending;
         }
 
-        $configProduct = (new ProductRepository())->getProductConfiguration($packageId);
+        $configProduct = (new ProductRepository())->forNewOrder($packageId);
         $api           = SSLTrustCenterApi::forVendor($configProduct['provider'], $configProduct['category']);
         // a product addon's certificate: its term follows the addon's billing cycle (the service itself is free)
         $billingCycle  = AddonCertificates::billingCycleOf((int)$serviceId) ?? $billingCycle;

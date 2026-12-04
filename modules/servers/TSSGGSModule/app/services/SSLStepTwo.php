@@ -19,7 +19,7 @@ class SSLStepTwo
             $decode = $this->decodeCSR($params['csr']);
             $domains = $this->validateDomains($decode['CN'], $params['fields'], $params);
 
-            $configProduct = (new ProductRepository())->getProductConfiguration($params['packageid']);
+            $configProduct = (new ProductRepository())->forNewOrder($params['packageid']);
             $addonConfig = (new AddonModuleRepository())->getModuleConfiguration();
 
             $available_method_validation = explode(',',$configProduct['dcv']);

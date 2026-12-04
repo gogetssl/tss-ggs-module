@@ -165,7 +165,8 @@ class ProductCatalog
 
     /**
      * With a renewal invoice for a discontinued product: the admin gets a warning (activity log, certificate log) and
-     * the client the "Product discontinued" e-mail (it can be disabled on the Emails page)
+     * the client the "Product discontinued" e-mail (it can be disabled on the Emails page). With a replacement set
+     * (ProductReplacement) only a note in the certificate log: the renewal is ordered as the replacement.
      * @return bool whether the product is discontinued
      */
     public static function noticeIfDiscontinued($serviceId)
@@ -174,6 +175,15 @@ class ProductCatalog
         if(!$service || !self::isDiscontinued($service->packageid))
         {
             return false;
+        }
+
+        // a replacement is set (M-06): the renewal is ordered as it, the client needs no "discontinued" e-mail
+        $replacement = ProductReplacement::remoteId((int)$service->packageid);
+        if($replacement !== null)
+        {
+            CertificateService::event((int)$serviceId, 'info', 'The product of this service is discontinued: the renewal will be ordered as ' . $replacement . ' (replacement set on the Products page)');
+
+            return true;
         }
 
         $text = 'The product of this service is discontinued at ' . CrossVendor::brandOfService($serviceId) . ': renewal under the same product may be refused - arrange a replacement certificate';

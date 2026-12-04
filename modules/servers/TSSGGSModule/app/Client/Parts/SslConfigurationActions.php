@@ -37,7 +37,7 @@ trait SslConfigurationActions
 
     private function getSslConfigurationSettings($params)
     {
-        $configProduct = (new ProductRepository())->getProductConfiguration($params['packageid']);
+        $configProduct = (new ProductRepository())->forNewOrder($params['packageid']);
         $addonConfig   = (new AddonModuleRepository())->getModuleConfiguration();
         $sslSettings   = isset($addonConfig['sslSettings']) && is_array($addonConfig['sslSettings']) ? $addonConfig['sslSettings'] : [];
 
@@ -331,7 +331,7 @@ trait SslConfigurationActions
     /** The gateway product has no SAN support (catalogue san missing or null): the vendor adds the free www name itself */
     private function productWithoutSans($packageId)
     {
-        $config = (new ProductRepository())->getProductConfiguration((int)$packageId);
+        $config = (new ProductRepository())->forNewOrder((int)$packageId);
         $remote = RemoteProduct::where('remoteId', (string)($config['product_id'] ?? ''))->where('vendor', (string)($config['provider'] ?? ''))->first();
         $raw    = $remote ? $remote->rawData : null;
         $raw    = is_array($raw) ? $raw : (json_decode((string)$raw, true) ?: []);
@@ -343,7 +343,7 @@ trait SslConfigurationActions
     /** The gateway product accepts IP addresses as SANs (san.ip_allowed) */
     private function sanIpAllowed($packageId)
     {
-        $config = (new ProductRepository())->getProductConfiguration((int)$packageId);
+        $config = (new ProductRepository())->forNewOrder((int)$packageId);
         $remote = RemoteProduct::where('remoteId', (string)($config['product_id'] ?? ''))->where('vendor', (string)($config['provider'] ?? ''))->first();
         $raw    = $remote ? $remote->rawData : [];
         $raw    = is_array($raw) ? $raw : (json_decode((string)$raw, true) ?: []);

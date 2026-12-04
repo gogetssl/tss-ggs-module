@@ -222,6 +222,15 @@ class Renew
         // (refused: the caller asks the client for new details instead)
         \TSSGGSModule\App\Libs\Certificates\MainDomain::assertCommonName((int)$serviceId, (string)($requestRenew['common_name']['name'] ?? ''));
 
+        // a discontinued product with a replacement (M-06): the renewal is ordered as the replacement
+        $replacement = \TSSGGSModule\App\Libs\Products\ProductReplacement::remoteId((int)Service::where('id', $targetServiceId)->value('packageid'));
+        $replaced    = null;
+        if($replacement !== null && (string)($requestRenew['product']['id'] ?? '') !== $replacement)
+        {
+            $replaced                     = (string)($requestRenew['product']['id'] ?? '');
+            $requestRenew['product']['id'] = $replacement;
+        }
+
         $requestRenew['renewal']['prior_certificate_id'] = $sslOrder->remoteid;
         $requestRenew['renewal']['remaining_days'] = CertificateService::renewalDays($serviceId, $days > 0 ? $days + 1 : 0);
 
@@ -248,6 +257,10 @@ class Renew
             CertificateService::event($serviceId, 'info', '[Renewal] The vendor did not take it as a renewal of the previous order (' . $e->getMessage() . '): ordered as a new certificate with the same details');
         }
         $newItemId = SSLTrustCenterApi::getItemId($newOrder, $incomplete ? $incomplete['item_id'] : null);
+        if($replaced !== null)
+        {
+            \TSSGGSModule\App\Libs\Products\ProductReplacement::logOrdered((int)$targetServiceId, $replaced, $replacement);
+        }
         if($incomplete)
         {
             \TSSGGSModule\App\Libs\Certificates\IncompleteOrder::markCompleted($targetServiceId);
