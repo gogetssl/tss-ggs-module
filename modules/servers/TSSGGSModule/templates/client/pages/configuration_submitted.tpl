@@ -319,31 +319,31 @@
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'Name')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.name}</td>
+            <td>{$order_details_api.orderData.contacts.organization.name|default:''|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'DUNS Number')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.duns}</td>
+            <td>{$order_details_api.orderData.contacts.organization.duns|default:''|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'Division')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.division}</td>
+            <td>{$order_details_api.orderData.contacts.organization.division|default:''|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'Country')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.country}</td>
+            <td>{$order_details_api.orderData.contacts.organization.country|default:''|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'City')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.city}</td>
+            <td>{$order_details_api.orderData.contacts.organization.city|default:''|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'Street Address')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.address}</td>
+            <td>{assign var=orgDetails value=$order_details_api.orderData.contacts.organization|default:[]}{$orgDetails.address_line_1|default:$orgDetails.address|default:''|escape}{if $orgDetails.address_line_2|default:''}, {$orgDetails.address_line_2|escape}{/if}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'Postal Code')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.postalcode}</td>
+            <td>{$orgDetails.postal_code|default:$orgDetails.postalcode|default:''|escape}</td>
         </tr>
         </tbody>
     </table>
