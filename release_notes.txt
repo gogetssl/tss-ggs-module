@@ -1,3 +1,35 @@
+2.5.0 (2026-12-04)
+Signature hash (TheSSLStore DigiCert OV / EV)
+- The SSL configuration form of TheSSLStore DigiCert OV and EV products
+  lets the client choose the signature hash: SHA-256 (default) or
+  SHA-384. It is not offered for an ECC key. The chosen hash is shown in
+  the client order details and on the admin service tab.
+Organization validation status (OV / EV)
+- The client order details show the real status of the organization
+  validation (Completed, Pending or Organization Rejected) with the time
+  it was checked; the admin service tab has a new "Organization
+  Validation" row (status, organization ID, valid till, checked).
+- The Organization Details block now shows the street address and the
+  postal code (both were empty).
+- The SSL configuration form of OV / EV products has a required
+  "Organization name" field, filled in with the client's company name.
+  It is sent as the organization name; before, the contact's name was
+  sent when the CSR had no organization.
+New cron job: Validation details
+- Re-reads open certificate orders (domain validation and organization
+  validation), every 12 hours by default (6 hours, 1 day or never can be
+  chosen on the Cron page). The order sync only sees orders whose status
+  changed, so these details could stay out of date until now.
+DCV scope (TheSSLStore DigiCert)
+- New setting Settings > SSL Certificates > "Let clients choose the DCV
+  scope" (off by default). When on, the SSL configuration form of
+  single-domain TheSSLStore DigiCert products offers the scope: the base
+  domain (the validation covers every name under it) or the exact name
+  ordered; not chosen = the DigiCert account default. TheSSLStore does
+  not accept a scope on products with SANs, and GoGetSSL / Sectigo
+  products take none, so it is not offered there. The chosen scope is
+  shown in the order details and on the admin service tab.
+
 2.4.1 (2026-12-04)
 Fixes
 - Migration from the TheSSLStore module: a RapidSSL / GeoTrust Plan +
