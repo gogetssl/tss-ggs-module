@@ -7,8 +7,10 @@ use TSSGGSModule\App\Models\RemoteProduct;
 
 /**
  * DCV scope (GW-010): what DigiCert validates for each name of the order - the base domain (the validation then
- * covers every name under it) or exactly the name ordered. TheSSLStore DigiCert products only (sent as dcv_scope on
- * POST / PUT /certificates/tls, TheSSLStore CertificateDCVScope); not sent = DigiCert's account default, as before.
+ * covers every name under it) or exactly the name ordered. Single-domain TheSSLStore DigiCert products only (sent as
+ * dcv_scope on POST / PUT /certificates/tls, TheSSLStore CertificateDCVScope); not sent = DigiCert's account default,
+ * as before. TheSSLStore takes the scope only on DigiCert-family products without SAN support (its IsSanEnable false,
+ * no "san" block in the catalogue) and refuses it on every product with SANs, FLEX included (gateway team, 2026-12-04).
  * Sectigo products and GoGetSSL take no scope: no choice is offered there. The choice is shown only while the
  * administrator has switched it on (Settings > SSL Certificates > Ordering, "dcvScopeChoice", off by default).
  */
@@ -24,7 +26,7 @@ class DcvScope
         return GeneralSettings::enabled('dcvScopeChoice') && self::supports($provider, $productId);
     }
 
-    /** a TheSSLStore DigiCert product (any validation level) */
+    /** a single-domain TheSSLStore DigiCert product (any validation level) */
     public static function supports(string $provider, string $productId): bool
     {
         if(strtoupper($provider) !== 'TSS' || $productId === '')
@@ -36,10 +38,13 @@ class DcvScope
         return $remote !== null && self::offeredFor((array)$remote->rawData);
     }
 
-    /** the catalogue entry of a TheSSLStore product: DigiCert */
+    /**
+     * The catalogue entry of a TheSSLStore product: DigiCert, and no SAN support at all - no "san" block. A block that
+     * only says max 0 (a product the module sells as single domain although the vendor takes SANs) does not count.
+     */
     public static function offeredFor(array $raw): bool
     {
-        return strtoupper((string)($raw['vendor'] ?? '')) === 'DIGICERT';
+        return strtoupper((string)($raw['vendor'] ?? '')) === 'DIGICERT' && empty($raw['san']);
     }
 
     /** the value the order carries: null (account default) unless offered and one of VALUES was chosen */

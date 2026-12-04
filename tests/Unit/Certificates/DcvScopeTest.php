@@ -16,6 +16,17 @@ class DcvScopeTest extends TestCase
         $this->assertFalse(DcvScope::offeredFor([]));
     }
 
+    public function testOnlyProductsWithoutSanSupport(): void
+    {
+        // sandbox 2026-12-04: digi_ssl123 / rapidssl / digi_securesite / digi_plus_ssl (no san block) accept the scope
+        $this->assertTrue(DcvScope::offeredFor(['vendor' => 'DIGICERT', 'san' => null]));
+        // digi_ssl_basic, digi_md_ssl and the FLEX products (SANs) refuse it
+        $this->assertFalse(DcvScope::offeredFor(['vendor' => 'DIGICERT', 'san' => ['max' => 249, 'single_allowed' => true, 'wildcard_allowed' => true]]));
+        $this->assertFalse(DcvScope::offeredFor(['vendor' => 'DIGICERT', 'san' => ['max' => 246, 'min' => 3, 'single_allowed' => true]]));
+        // a SAN block cut to max 0 by the module (vendor still takes SANs) is not single domain at the vendor
+        $this->assertFalse(DcvScope::offeredFor(['vendor' => 'DIGICERT', 'san' => ['max' => 0, 'single_allowed' => false, 'wildcard_allowed' => false]]));
+    }
+
     public function testOnlyAChosenKnownValueIsSent(): void
     {
         $this->assertSame('base_domain', DcvScope::forOrder(true, 'base_domain'));
