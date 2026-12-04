@@ -28,9 +28,11 @@ trait AisActions
         $product      = Product::find((int)$input['params']['pid']);
         $subscription = AisSubscription::getByServiceId($serviceId);
 
-        // not active yet, or switched to ACME with an ACME account not active yet (the keys work only then)
+        // not active yet, switched to ACME with an ACME account not active yet (the keys work only then), or the
+        // sign-in links still missing (TheSSLStore: active at once, links only through the SSO call)
         if($subscription && (int)$subscription->api_order_id > 0 && (strtolower((string)$subscription->status) !== 'active'
-            || ((string)$subscription->eab_kid !== '' && strtolower((string)$subscription->account_status) !== 'active')))
+            || ((string)$subscription->eab_kid !== '' && strtolower((string)$subscription->account_status) !== 'active')
+            || AisHelpers::needsSsoLinks($subscription)))
         {
             try
             {
