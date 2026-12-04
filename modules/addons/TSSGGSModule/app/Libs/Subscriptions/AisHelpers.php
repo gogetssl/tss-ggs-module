@@ -45,6 +45,37 @@ class AisHelpers
     const GATEWAY_METHODS = [self::METHOD_AUTOINSTALL => 'ais', self::METHOD_ACME => 'acme'];
 
 
+    /** a placed AutoInstall SSL subscription, still open, that lacks one of its sign-in links */
+    public static function needsSsoLinks($subscription)
+    {
+        if(!$subscription || (int)$subscription->ais_item_id <= 0 || (string)$subscription->install_method === self::METHOD_ACME)
+        {
+            return false;
+        }
+        if(in_array(strtolower((string)$subscription->status), SubscriptionState::CLOSED, true))
+        {
+            return false;
+        }
+
+        return (string)$subscription->login_sso_link === '' || (string)$subscription->manage_sso_link === '';
+    }
+
+    /** the links of an answer of GET /certificates/ais/{item}/sso-link (http(s) URLs only), keyed by the stored field */
+    public static function ssoLinksFrom(array $answer)
+    {
+        $links = [];
+        foreach(['login_sso_link', 'manage_sso_link'] as $field)
+        {
+            $link = trim((string)($answer[$field] ?? ''));
+            if($link !== '' && preg_match('~^https?://~i', $link))
+            {
+                $links[$field] = $link;
+            }
+        }
+
+        return $links;
+    }
+
     public static function refreshAisDetails($serviceId)
     {
         $subscription = AisSubscription::getByServiceId($serviceId);
@@ -94,6 +125,22 @@ class AisHelpers
             $subscription->server_url      = isset($account['server_url']) ? (string)$account['server_url'] : $subscription->server_url;
             $accountStatus                 = SubscriptionState::accountStatus($firstItem);
             $subscription->account_status  = $accountStatus !== '' ? $accountStatus : $subscription->account_status;
+        }
+        // the sign-in links: TheSSLStore gives them only through the SSO call, GoGetSSL once the installation is set up
+        if(self::needsSsoLinks($subscription))
+        {
+            try
+            {
+                $links = self::ssoLinksFrom((array)$api->getAisSsoLink((int)$subscription->ais_item_id));
+                foreach($links as $field => $link)
+                {
+                    $subscription->{$field} = $link;
+                }
+            }
+            catch(\Exception $e)
+            {
+                // not set up yet (GoGetSSL GGS-3) or not available: the next refresh asks again
+            }
         }
         $subscription->save();
         SubscriptionState::reportUnpaidRenewal($serviceId, $wasUnpaid, $subscription);

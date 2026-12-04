@@ -204,6 +204,16 @@ trait Subscriptions
         return $this->call('/certificates/ais/' . (int)$itemId, [], 'GET');
     }
 
+    /**
+     * The sign-in links of an AIS subscription: {login_sso_link, manage_sso_link}. TheSSLStore gives them only here
+     * (its details carry none); GoGetSSL also puts them in the details, and answers 400 GGS-3 "AutoInstall SSL is not
+     * set up yet" until it has set up the installation.
+     */
+    public function getAisSsoLink($itemId)
+    {
+        return $this->call('/certificates/ais/' . (int)$itemId . '/sso-link', [], 'GET');
+    }
+
     public function cancelAisSubscription($itemId, $reason = '')
     {
         return $this->cancelItem($itemId, !empty($reason) ? $reason : 'Cancelled by client', 'ais');
