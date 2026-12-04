@@ -1,3 +1,21 @@
+2.6.0 (2026-12-04)
+Shipment tracking of hardware tokens
+- When the certificate authority ships a hardware token for a code
+  signing or document signing certificate, the client page and the
+  admin service tab show a "Track the shipment" link to the courier's
+  tracking page, as soon as the provider reports it.
+- The "Code Signing Certificate Issued" and "Document Signing
+  Certificate Issued" e-mails have a new merge field {$cs_tracking_url}
+  / {$ds_tracking_url}; the default text includes the link. E-mail
+  templates already created keep their text: add the field there if
+  you want it.
+Trace ID for support
+- Every request to TheSSLStore / GoGetSSL now carries an X-Trace-Id
+  header (UUID v7). All requests of one action (a page, a click) share
+  one ID; in the cron jobs every order, service or task processed gets
+  its own. The ID is written with each request in the module log, so
+  support can find the same requests on both sides.
+
 2.5.0 (2026-12-04)
 Signature hash (TheSSLStore DigiCert OV / EV)
 - The SSL configuration form of TheSSLStore DigiCert OV and EV products
