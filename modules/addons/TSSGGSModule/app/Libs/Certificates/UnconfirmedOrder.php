@@ -34,8 +34,14 @@ class UnconfirmedOrder
     /** seconds after which an order that was not found is taken as not placed */
     const WAIT = 1800;
 
-    /** the order was placed at most this long before the request was recorded (clock difference, slow answer) */
-    const BEFORE = 300;
+    /** the vendor's changes are read from this long before the request was recorded (seconds) */
+    const BEFORE = 3600;
+
+    /**
+     * an order dated this much before the request is not it (seconds): loose on purpose, the gateway's order dates
+     * were seen 2 hours off (sandbox 2026-12-04); the item ID (floor) is what tells the new orders apart
+     */
+    const DATE_SLACK = 43200;
 
     /** order details read per unconfirmed order and run */
     const MAX_DETAILS = 10;
@@ -99,6 +105,8 @@ class UnconfirmedOrder
             'uri'      => $path,
             'category' => $m[1] ?? ltrim($path, '/'),
             'payload'  => $payload,
+            // the order of this request gets a higher item ID than every order already linked
+            'floor'    => ($known = self::knownIds()) ? max(array_keys($known)) : 0,
             'found'    => [],
         ];
         Request::where('serviceid', $serviceId)->where('name', self::NAME)->delete();
@@ -233,7 +241,7 @@ class UnconfirmedOrder
         foreach($updates as $update)
         {
             $id = (int)($update['id'] ?? 0);
-            if($id <= 0 || isset($known[$id]) || (isset($update['category']) && (string)$update['category'] !== $category))
+            if($id <= (int)($pending['floor'] ?? 0) || isset($known[$id]) || (isset($update['category']) && (string)$update['category'] !== $category))
             {
                 continue;
             }
@@ -251,7 +259,7 @@ class UnconfirmedOrder
         return $matches;
     }
 
-    /** the order details fit the request: same product, placed after it was sent (less BEFORE), same domain if known */
+    /** the order details fit the request: same product, not dated long before it (DATE_SLACK), same domain if known */
     public static function fits(array $pending, array $details): bool
     {
         $payload = (array)($pending['payload'] ?? []);
@@ -263,7 +271,7 @@ class UnconfirmedOrder
             return false;
         }
         $date = strtotime((string)($details['order']['date'] ?? ($item['date'] ?? '')));
-        if($date && $date < (int)$pending['at'] - self::BEFORE)
+        if($date && $date < (int)$pending['at'] - self::DATE_SLACK)
         {
             return false;
         }
@@ -279,7 +287,8 @@ class UnconfirmedOrder
 
     protected static function domainOf(array $data): string
     {
-        $name = $data['common_name'] ?? ($data['domain'] ?? '');
+        // the request: common_name {name}; the order details: domains[] (first = common name), or domain
+        $name = $data['common_name'] ?? ($data['domain'] ?? ($data['domains'][0]['name'] ?? ''));
         if(is_array($name))
         {
             $name = $name['name'] ?? '';
@@ -289,7 +298,7 @@ class UnconfirmedOrder
     }
 
     /** item IDs already linked to a service */
-    protected static function knownIds(): array
+    public static function knownIds(): array
     {
         $ids = Capsule::table('tblsslorders')->where('remoteid', '!=', '')->pluck('remoteid')->all();
         foreach([[AcmeSubscription::class, 'acme_id'], [AisSubscription::class, 'ais_item_id']] as $table)

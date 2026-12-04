@@ -70,9 +70,18 @@ class UnconfirmedOrderTest extends TestCase
         // another domain
         $this->assertFalse(UnconfirmedOrder::fits($pending, ['order' => ['date' => '2026-12-04 10:01:00'], 'items' => [['product_id' => 137, 'common_name' => 'sub.abc.tld']]]));
         // placed long before the request
-        $this->assertFalse(UnconfirmedOrder::fits($pending, ['order' => ['date' => '2026-12-04 09:00:00'], 'items' => [['product_id' => 137]]]));
+        $this->assertFalse(UnconfirmedOrder::fits($pending, ['order' => ['date' => '2026-12-03 09:00:00'], 'items' => [['product_id' => 137]]]));
         // product unknown
         $this->assertFalse(UnconfirmedOrder::fits($this->pending([]), ['items' => [['product_id' => 137]]]));
+    }
+
+    public function testGatewayClockOff(): void
+    {
+        // the sandbox dated an order placed at 14:27 UTC "12:27:26+00:00": still the order
+        $pending = $this->pending(['product' => ['id' => 'digi_ssl123'], 'common_name' => ['name' => 'domain.tld']]);
+        $pending['at'] = strtotime('2026-12-04T14:27:29+00:00');
+
+        $this->assertTrue(UnconfirmedOrder::fits($pending, ['order' => ['date' => '2026-12-04T12:27:26+00:00'], 'items' => [['product_id' => 'digi_ssl123', 'domains' => [['name' => 'domain.tld']]]]]));
     }
 
     public function testFitsWithoutDomain(): void
