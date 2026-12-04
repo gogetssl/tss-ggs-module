@@ -76,8 +76,8 @@ abstract class Command extends \Symfony\Component\Console\Command\Command
             }
             try
             {
-                // each run of a job is one action: its gateway requests share one trace ID (M-02)
-                TraceId::begin();
+                // a job run starts its own trace ID; each iteration of its loops gets a new one (M-02, TraceId::nextItem)
+                TraceId::startJob();
                 $this->beforeProcess($input, $output);
                 $this->process($input, $output, $io);
                 $this->afterProcess($input, $output);

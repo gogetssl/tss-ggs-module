@@ -40,6 +40,7 @@ class SubscriptionRenewals
         {
             foreach($model::query()->get() as $subscription)
             {
+                \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
                 if(in_array(strtolower((string)$subscription->status), self::CLOSED, true) || (int)$subscription->{$itemColumn} <= 0)
                 {
                     continue;

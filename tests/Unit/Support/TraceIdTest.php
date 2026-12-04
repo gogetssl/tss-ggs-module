@@ -27,6 +27,26 @@ class TraceIdTest extends TestCase
         $this->assertLessThan(TraceId::generate($ms + 1), $id);
     }
 
+    public function testOutsideACronJobAnIterationKeepsTheId(): void
+    {
+        $this->setCron(false);
+        $id = TraceId::current();
+        TraceId::nextItem();
+        $this->assertSame($id, TraceId::current());
+    }
+
+    public function testInACronJobEachIterationGetsItsOwnId(): void
+    {
+        $job = TraceId::startJob();
+        TraceId::nextItem();
+        $first = TraceId::current();
+        $this->assertNotSame($job, $first);
+        $this->assertSame($first, TraceId::current()); // all requests of one order share it
+        TraceId::nextItem();
+        $this->assertNotSame($first, TraceId::current());
+        $this->setCron(false);
+    }
+
     public function testOneIdPerActionANewOneWhenAJobBegins(): void
     {
         $first = TraceId::current();
@@ -35,5 +55,12 @@ class TraceIdTest extends TestCase
         $job = TraceId::begin();
         $this->assertNotSame($first, $job);
         $this->assertSame($job, TraceId::current());
+    }
+
+    private function setCron(bool $on): void
+    {
+        $property = new \ReflectionProperty(TraceId::class, 'cron');
+        $property->setAccessible(true);
+        $property->setValue(null, $on);
     }
 }

@@ -297,6 +297,7 @@ class IncompleteOrder
         $wanted = array_flip(array_map('strval', $itemIds));
         foreach(Request::where('name', self::REQUEST)->where('status', self::STATUS_INCOMPLETE)->get(['serviceid', 'request']) as $row)
         {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
             $data = json_decode((string)$row->request, true);
             if(!is_array($data) || !isset($wanted[(string)($data['item_id'] ?? '')]))
             {
@@ -441,6 +442,7 @@ class IncompleteOrder
         $read = 0;
         foreach($serviceIds as $serviceId)
         {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
             $record = self::get((int)$serviceId);
             if($read >= self::CLAIM_BATCH || ($record && ($record['status'] !== self::STATUS_UNREAD || self::readRecently($record))))
             {

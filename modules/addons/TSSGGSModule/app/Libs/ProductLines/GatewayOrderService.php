@@ -375,6 +375,7 @@ abstract class GatewayOrderService
         $failed = [];
         foreach($serviceIds as $serviceId)
         {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
             try
             {
                 $stored = static::stored($serviceId);

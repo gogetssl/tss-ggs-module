@@ -57,6 +57,7 @@ class OrderDetails extends Command
         $io->writeln('Open orders: ' . count($open) . (count($open) > self::LIMIT ? ' (reading ' . self::LIMIT . ')' : ''));
         foreach(array_slice($open, 0, self::LIMIT) as $order)
         {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
             try
             {
                 // the whole order: its domain validation, and the organization of an OV / EV order (OrganizationStatus)

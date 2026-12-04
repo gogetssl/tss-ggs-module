@@ -357,6 +357,7 @@ class AddonCertificates
         $addons   = Capsule::table('tblhostingaddons')->whereIn('id', array_values(array_filter($links)))->pluck('status', 'id')->all();
         foreach($links as $serviceId => $hostingAddonId)
         {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
             $service = $services[$serviceId] ?? null;
             $addon   = $hostingAddonId ? ($addons[$hostingAddonId] ?? null) : null;
             if($service === null)

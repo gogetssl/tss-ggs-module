@@ -109,6 +109,7 @@ class RenewalNotifyCertificate extends Command
 
         foreach($certificatesQuery->get() as $srv)
         {
+            \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
             // subscriptions have their own renewal (SubscriptionRenewals; CodeGuard: CodeGuardRenewals)
             if(\TSSGGSModule\App\Libs\Subscriptions\SubscriptionBilling::isSubscriptionProduct($srv->packageid)
                 || \TSSGGSModule\App\Libs\ProductLines\CodeGuardService::isCodeGuardWhmcsProduct($srv->packageid))
@@ -196,6 +197,7 @@ class RenewalNotifyCertificate extends Command
             $invoice = new \TSSGGSModule\Server\app\services\InvoiceRenew();
             foreach($serviceIDs as $serviceID)
             {
+                \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
                 try
                 {
 
