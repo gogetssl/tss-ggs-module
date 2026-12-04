@@ -7,6 +7,8 @@ use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
 use TSSGGSModule\App\Libs\Logs\Logger;
 use TSSGGSModule\App\Libs\Support\AdminText;
 use TSSGGSModule\App\Libs\Support\ClientText;
+use TSSGGSModule\App\Models\AcmeSubscription;
+use TSSGGSModule\App\Models\AisSubscription;
 use TSSGGSModule\App\Models\Request;
 use WHMCS\Database\Capsule;
 
@@ -290,11 +292,11 @@ class UnconfirmedOrder
     protected static function knownIds(): array
     {
         $ids = Capsule::table('tblsslorders')->where('remoteid', '!=', '')->pluck('remoteid')->all();
-        foreach([['AcmeSubscriptions', 'acme_id'], ['AisSubscriptions', 'ais_item_id']] as $table)
+        foreach([[AcmeSubscription::class, 'acme_id'], [AisSubscription::class, 'ais_item_id']] as $table)
         {
             try
             {
-                $ids = array_merge($ids, Capsule::table($table[0])->pluck($table[1])->all());
+                $ids = array_merge($ids, $table[0]::query()->pluck($table[1])->all());
             }
             catch(\Throwable $e)
             {
