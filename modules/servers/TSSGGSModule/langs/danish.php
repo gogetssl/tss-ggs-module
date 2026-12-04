@@ -73,6 +73,7 @@ $_LANG['csr_error']                                                       = 'CSR
 $_LANG['invalid_wildcard_domain']                                         = 'Ugyldigt wildcard-domænenavn';
 
 $_LANG['serverCA']['home']['validation_page']['StoreAPIOrder']      = 'Butiks-/API-ordre';
+$_LANG['serverCA']['home']['validation_page']['SignatureHash'] = 'Signatur-hash';
 $_LANG['serverCA']['home']['validation_page']['VendorOrderID']      = 'Leverandørens ordre-ID';
 $_LANG['serverCA']['home']['validation_page']['DomainName']         = 'Domænenavn';
 $_LANG['serverCA']['home']['validation_page']['Status']             = 'Status';

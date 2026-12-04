@@ -73,6 +73,7 @@ $_LANG['csr_error'] = 'CSR je neplatné. Zkontrolujte prosím své CSR a zkuste 
 $_LANG['invalid_wildcard_domain'] = 'Neplatný název wildcard domény';
 
 $_LANG['serverCA']['home']['validation_page']['StoreAPIOrder'] = 'Objednávka z obchodu/API';
+$_LANG['serverCA']['home']['validation_page']['SignatureHash'] = 'Hash podpisu';
 $_LANG['serverCA']['home']['validation_page']['VendorOrderID'] = 'ID objednávky u dodavatele';
 $_LANG['serverCA']['home']['validation_page']['DomainName'] = 'Název domény';
 $_LANG['serverCA']['home']['validation_page']['Status'] = 'Stav';

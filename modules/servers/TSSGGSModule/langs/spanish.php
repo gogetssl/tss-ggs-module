@@ -73,6 +73,7 @@ $_LANG['csr_error'] = 'La CSR no es válida. Revise su CSR e inténtelo de nuevo
 $_LANG['invalid_wildcard_domain'] = 'Nombre de dominio comodín no válido';
 
 $_LANG['serverCA']['home']['validation_page']['StoreAPIOrder'] = 'Pedido de tienda/API';
+$_LANG['serverCA']['home']['validation_page']['SignatureHash'] = 'Hash de firma';
 $_LANG['serverCA']['home']['validation_page']['VendorOrderID'] = 'ID de pedido del proveedor';
 $_LANG['serverCA']['home']['validation_page']['DomainName'] = 'Nombre de dominio';
 $_LANG['serverCA']['home']['validation_page']['Status'] = 'Estado';

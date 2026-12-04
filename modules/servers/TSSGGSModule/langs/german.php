@@ -73,6 +73,7 @@ $_LANG['csr_error'] = 'Die CSR ist ungültig. Bitte überprüfen Sie Ihre CSR un
 $_LANG['invalid_wildcard_domain'] = 'Ungültiger Wildcard-Domainname';
 
 $_LANG['serverCA']['home']['validation_page']['StoreAPIOrder'] = 'Shop-/API-Bestellung';
+$_LANG['serverCA']['home']['validation_page']['SignatureHash'] = 'Signatur-Hash';
 $_LANG['serverCA']['home']['validation_page']['VendorOrderID'] = 'Bestell-ID des Anbieters';
 $_LANG['serverCA']['home']['validation_page']['DomainName'] = 'Domainname';
 $_LANG['serverCA']['home']['validation_page']['Status'] = 'Status';

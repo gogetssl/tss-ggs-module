@@ -73,6 +73,7 @@ $_LANG['csr_error']                                                       = 'La 
 $_LANG['invalid_wildcard_domain']                                         = 'Nom de domaine wildcard non valide';
 
 $_LANG['serverCA']['home']['validation_page']['StoreAPIOrder']      = 'Commande Boutique/API';
+$_LANG['serverCA']['home']['validation_page']['SignatureHash'] = 'Hachage de signature';
 $_LANG['serverCA']['home']['validation_page']['VendorOrderID']      = 'ID de commande du fournisseur';
 $_LANG['serverCA']['home']['validation_page']['DomainName']         = 'Nom de domaine';
 $_LANG['serverCA']['home']['validation_page']['Status']             = 'Statut';

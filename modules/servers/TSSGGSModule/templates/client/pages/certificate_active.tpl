@@ -129,6 +129,7 @@
                 <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $valid_till}{$valid_till}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'rowSubscription')}</dt><dd>{if $subscription_period}{$subscription_period}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 {if $certificateUsable}<dt>{$text->t('validation_page', 'NextReissue')}</dt><dd>{if $next_reissue}{$next_reissue}{else}{$text->t('validation_page', 'NA')}{/if}</dd>{/if}
+                {if $signature_hash|default:''}<dt>{$text->t('validation_page', 'SignatureHash')}</dt><dd>{$signature_hash|escape}</dd>{/if}
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$api_order_id|escape}</dd>
                 <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{$vendor_order_id|escape}</dd>
             </dl>

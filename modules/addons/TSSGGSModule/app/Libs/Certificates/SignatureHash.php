@@ -49,6 +49,39 @@ class SignatureHash
         return $chosen;
     }
 
+    /**
+     * The hash shown in the order details: the issued certificate's own signature algorithm (any product); before
+     * issuance only where the client could choose - the requested value, SHA-384 with an ECC key, else SHA-256.
+     * '' = not shown.
+     */
+    public static function label(array $request, string $certificate, bool $offered): string
+    {
+        if(trim($certificate) !== '')
+        {
+            $parsed = @openssl_x509_parse($certificate);
+            $type   = is_array($parsed) ? (string)($parsed['signatureTypeLN'] ?? $parsed['signatureTypeSN'] ?? '') : '';
+
+            return self::fromAlgorithm($type);
+        }
+        if(!$offered)
+        {
+            return '';
+        }
+        $requested = strtolower((string)($request['signature_hash'] ?? ''));
+        if($requested === 'sha384' || self::isEcc((string)($request['csr'] ?? '')))
+        {
+            return 'SHA-384';
+        }
+
+        return 'SHA-256';
+    }
+
+    /** "sha384WithRSAEncryption", "ecdsa-with-SHA384", "RSA-SHA256" ... as SHA-384 / SHA-256; '' when unknown */
+    public static function fromAlgorithm(string $algorithm): string
+    {
+        return preg_match('/sha-?(1|224|256|384|512)/i', $algorithm, $m) ? 'SHA-' . ($m[1] === '1' ? '1' : $m[1]) : '';
+    }
+
     public static function isEcc(string $csr): bool
     {
         $key     = @openssl_csr_get_public_key(trim($csr));

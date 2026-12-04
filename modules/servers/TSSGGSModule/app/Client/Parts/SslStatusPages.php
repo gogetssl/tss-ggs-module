@@ -87,6 +87,9 @@ trait SslStatusPages
         $remoteProductId = isset($order['orderData']['product']['id']) ? $order['orderData']['product']['id'] : $product->configoption2;
         $remoteProduct   = RemoteProduct::where('remoteId', $remoteProductId)->where('vendor', $product->configoption1)->first();
         $productAPI      = $remoteProduct ? $remoteProduct->toArray() : [];
+        // M-15: the signature hash of the order (the requested one until the certificate is issued)
+        $vars['signature_hash'] = \TSSGGSModule\App\Libs\Certificates\SignatureHash::label((array)($order['orderData'] ?? []), '',
+            \TSSGGSModule\App\Libs\Certificates\SignatureHash::offered((string)$product->configoption1, (string)$remoteProductId));
 
         if($order['order']['status'] == 'active')
         {
@@ -376,6 +379,8 @@ trait SslStatusPages
         $cert             = AutoInstallHelpers::extractCertificate($params['certificate'], isset($params['order']['orderData']['common_name']['name']) ? $params['order']['orderData']['common_name']['name'] : '');
         $vars['crt_code'] = $cert['crt'];
         $vars['ca_code']  = $cert['ca'];
+        // M-15: the signature hash of the issued certificate
+        $vars['signature_hash'] = \TSSGGSModule\App\Libs\Certificates\SignatureHash::label([], (string)$cert['crt'], false);
 
         // Purchased vs used SANs ("Purchase additional SANs")
         $vars['configurableOptions'] = ProductConfigOptions::get($params['product']->id, $params['service']->id, $params['service']->billingcycle);
