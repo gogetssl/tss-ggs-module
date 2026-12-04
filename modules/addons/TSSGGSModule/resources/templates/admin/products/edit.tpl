@@ -11,6 +11,26 @@
         <label class="mod-field-label"><span>{t key="{$f}.remoteProductName"}</span></label>
         <input type="text" class="mod-input" value="{$product.remoteProductName}" readonly disabled>
     </div>
+    {if $product.discontinued|default:false}
+        {* M-06: the vendor product renewals and new orders are placed as while this one is discontinued *}
+        <div class="mod-field" x-data="{ pick: '{$product.replacement|escape:'javascript'}' }">
+            <label class="mod-field-label"><span>{t key="replacement"}</span></label>
+            <select name="replacement" class="mod-input" x-model="pick">
+                <option value="">{t key="replacement_none"}</option>
+                {foreach $product.replacementChoices as $remoteId => $choice}
+                    <option value="{$remoteId}"{if $product.replacement === (string)$remoteId} selected{/if}>{$choice.name} ({$choice.validation}{if $choice.cost12 !== null}, {t key="replacement_cost" cost=$choice.cost12|string_format:'%.2f'}{/if})</option>
+                {/foreach}
+            </select>
+            <span class="mod-field-note mod-field-note--icon">{t key="replacement_description"}</span>
+            {foreach $product.replacementChoices as $remoteId => $choice}
+                {if $choice.warnings}
+                    <div class="mod-alert mod-alert--soft mod-alert--warning" style="margin-top: 8px" x-show="pick === '{$remoteId|escape:'javascript'}'" x-cloak>
+                        <div class="mod-alert-body">{t key="replacement_warning"}<ul>{foreach $choice.warnings as $warning}<li>{$warning}</li>{/foreach}</ul></div>
+                    </div>
+                {/if}
+            {/foreach}
+        </div>
+    {/if}
     <div class="mod-field">
         <label class="mod-field-label"><span>{t key="{$f}.productName"}</span></label>
         <input type="text" name="productName" class="mod-input" value="{$product.productName}" required>

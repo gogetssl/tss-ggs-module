@@ -59,7 +59,7 @@ class SSLStepThree
                 $billingCycle = $productMonths;
             }
 
-            $configProduct = (new ProductRepository())->getProductConfiguration($params['packageid']);
+            $configProduct = (new ProductRepository())->forNewOrder($params['packageid']);
             $addonConfig = (new AddonModuleRepository())->getModuleConfiguration();
 
             $rate = $addonConfig['financeSettings']['rate'] ?: 1;
@@ -172,6 +172,10 @@ class SSLStepThree
                 \TSSGGSModule\App\Libs\Billing\RenewalPolicy::renewalPlaced((int)$params['serviceid']);
             }
             $itemId   = SSLTrustCenterApi::getItemId($newOrder, $incomplete ? $incomplete['item_id'] : null);
+            if(!empty($configProduct['replaced_product_id']))
+            {
+                \TSSGGSModule\App\Libs\Products\ProductReplacement::logOrdered((int)$params['serviceid'], (string)$configProduct['replaced_product_id'], (string)$configProduct['product_id']);
+            }
             if($incomplete)
             {
                 \TSSGGSModule\App\Libs\Certificates\IncompleteOrder::markCompleted($params['serviceid']);

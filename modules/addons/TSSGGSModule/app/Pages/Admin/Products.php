@@ -70,14 +70,14 @@ class Products extends Page
             return $this->fragment('admin/products/notice', ['text' => $this->t('not_imported')]);
         }
 
-        return $this->fragment('admin/products/edit', ['product' => $product, 'error' => '', 'maxRecurring' => ProductEditor::RECURRING_MAX_MONTHS]);
+        return $this->fragment('admin/products/edit', ['product' => $this->withReplacementTexts($product), 'error' => '', 'maxRecurring' => ProductEditor::RECURRING_MAX_MONTHS]);
     }
 
     public function postSave()
     {
         $id   = $this->request->int('id');
         $form = [];
-        foreach(['productName', 'description', 'autoSetup', 'payType', 'months', 'margin', 'processingGuide', 'issuedMessage', 'includedSan', 'includedWildcard'] as $field)
+        foreach(['productName', 'description', 'autoSetup', 'payType', 'months', 'margin', 'processingGuide', 'issuedMessage', 'includedSan', 'includedWildcard', 'replacement'] as $field)
         {
             if($this->request->input($field) !== null)
             {
@@ -97,7 +97,8 @@ class Products extends Page
         {
             $error   = $e->getMessage() === 'monthsRecurringTooLong'
                 ? $this->t('index.data_tables.products.providers.configuration_provider.monthsRecurringTooLong', ['max' => ProductEditor::RECURRING_MAX_MONTHS])
-                : ($e->getMessage() === 'notImported' ? $this->t('not_imported') : $e->getMessage());
+                : ($e->getMessage() === 'notImported' ? $this->t('not_imported')
+                    : ($e->getMessage() === 'replacementNotAllowed' ? $this->t('replacement_not_allowed') : $e->getMessage()));
             $product = ProductEditor::load($id);
             if(!$product)
             {
@@ -105,11 +106,27 @@ class Products extends Page
             }
 
             // the dialog again, with what was typed
-            return $this->fragment('admin/products/edit', ['product' => $form + $product, 'error' => $error, 'maxRecurring' => ProductEditor::RECURRING_MAX_MONTHS])->intoDialog();
+            return $this->fragment('admin/products/edit', ['product' => $this->withReplacementTexts($form + $product), 'error' => $error, 'maxRecurring' => ProductEditor::RECURRING_MAX_MONTHS])->intoDialog();
         }
         $this->flash($this->t(self::FORMS . 'configuration_form.update_success'));
 
         return $this->changed()->closesDialog();
+    }
+
+    /** the differences of each possible replacement as texts (App\Libs\Products\ProductReplacement::mismatches) */
+    protected function withReplacementTexts(array $product): array
+    {
+        foreach($product['replacementChoices'] ?? [] as $remoteId => $choice)
+        {
+            $texts = [];
+            foreach($choice['mismatches'] as $code => $replace)
+            {
+                $texts[] = $this->t('replacement_' . $code, $replace);
+            }
+            $product['replacementChoices'][$remoteId]['warnings'] = $texts;
+        }
+
+        return $product;
     }
 
     /* ---- import ---- */
