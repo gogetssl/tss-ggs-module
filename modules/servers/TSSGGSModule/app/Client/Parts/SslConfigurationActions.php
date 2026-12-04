@@ -645,6 +645,7 @@ trait SslConfigurationActions
                 'state'       => $client->state,
                 'postcode'    => $client->postcode,
                 'country'     => $client->country,
+                'organization_name' => (string)$client->companyname,
             ];
         }
         else
@@ -660,7 +661,13 @@ trait SslConfigurationActions
                 'state'       => isset($input['admin_region']) ? trim($input['admin_region']) : '',
                 'postcode'    => isset($input['admin_postalcode']) ? trim($input['admin_postalcode']) : '',
                 'country'     => isset($input['admin_country']) ? strtoupper(trim($input['admin_country'])) : '',
+                // OV / EV: the organization the certificate is issued to (SSLStepThree::prepareContactOrganization)
+                'organization_name' => isset($input['admin_organization']) ? trim($input['admin_organization']) : '',
             ];
+            if($settings['validation'] !== 'DV' && $contact['organization_name'] === '')
+            {
+                throw new \Exception(Text::get('sslConfigOrgNameRequired'));
+            }
             foreach(['firstname', 'lastname', 'email', 'phonenumber'] as $requiredField)
             {
                 if(empty($contact[$requiredField]))

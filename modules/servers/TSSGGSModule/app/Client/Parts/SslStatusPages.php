@@ -60,6 +60,20 @@ trait SslStatusPages
         return ['tpl' => 'awaiting_configuration', 'vars' => $vars];
     }
 
+    /**
+     * The "Organization Status" row: ['tone' => completed / failed / pending, 'updated' => date or '-']
+     */
+    protected static function organizationRow(int $serviceId, string $type): array
+    {
+        $organization = \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::forService($serviceId);
+        $validation   = \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::validation($organization, $type);
+        $tone         = $validation ? \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::tone($validation['status']) : 'pending';
+        $date         = $validation && $tone === 'completed' && !empty($validation['begin']) ? strtotime((string)$validation['begin'])
+            : (int)($organization['checked_at'] ?? 0);
+
+        return ['tone' => $tone, 'updated' => $date ? date('F j, Y H:i', $date) : '-'];
+    }
+
     public function configurationSubmitted($input, $ssl)
     {
         global $CONFIG;
@@ -122,6 +136,9 @@ trait SslStatusPages
         $vars['next_reissue']                        = '';
         $vars['ssl_issuer']                          = '';
         $vars['validation_product']                  = isset($productAPI['validation']) ? $productAPI['validation'] : '';
+        // OV / EV: the organization's validation, as the vendor reports it (OrganizationStatus)
+        $vars['org_status'] = in_array($vars['validation_product'], ['OV', 'EV'], true)
+            ? self::organizationRow((int)$input['id'], (string)$vars['validation_product']) : null;
         $vars['order_details']['registration_date']  = date('F j, Y', strtotime($service->regdate));
         $vars['order_details']['expiration_date']    = $service->nextduedate != '0000-00-00' ? date('F j, Y', strtotime($service->nextduedate)) : "";
         $vars['order_details']['reccuring_amount']   = formatCurrency($service->amount, $client->currency);

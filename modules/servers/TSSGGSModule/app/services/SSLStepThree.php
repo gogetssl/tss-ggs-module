@@ -279,11 +279,29 @@ class SSLStepThree
         ];
     }
 
+    /**
+     * The organization an OV / EV certificate is issued to: the name given on the configuration form, the
+     * organization of the WHMCS configuration step (orgname), the client's company; the contact's name only when
+     * none is known
+     */
+    public static function organizationName(array $params): string
+    {
+        foreach([$params['organization_name'] ?? '', $params['orgname'] ?? '', $params['clientsdetails']['companyname'] ?? '', $params['companyname'] ?? ''] as $name)
+        {
+            if(trim((string)$name) !== '')
+            {
+                return trim((string)$name);
+            }
+        }
+
+        return trim(($params['firstname'] ?? '') . ' ' . ($params['lastname'] ?? ''));
+    }
+
     public function prepareContactOrganization($params)
     {
         $phone = str_replace([' ', '-', '(', ')','.'], '', $params['phonenumber']);
         return [
-            'name' => $params['firstname'].' '.$params['lastname'],
+            'name' => self::organizationName($params),
             'address_line_1' => $params['address1'],
             'address_line_2' => '',
             'city' => $params['city'],

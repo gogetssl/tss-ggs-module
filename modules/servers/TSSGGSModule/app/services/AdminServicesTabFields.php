@@ -171,6 +171,38 @@ class AdminServicesTabFields
         }
     }
 
+    /** organization ID, validation status (OV / EV) and when it was read */
+    private function organizationValidation(int $serviceId, $params): string
+    {
+        $organization = \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::forService($serviceId);
+        if(!$organization)
+        {
+            return '-';
+        }
+        $type = '';
+        try
+        {
+            $remote = \TSSGGSModule\App\Models\RemoteProduct::where('vendor', (string)($params['configoption1'] ?? ''))->where('remoteId', (string)($params['configoption2'] ?? ''))->first();
+            $type   = $remote ? strtoupper((string)$remote->validation) : '';
+        }
+        catch(\Throwable $e)
+        {
+        }
+        $validation = null;
+        foreach($type !== '' ? [$type] : ['EV', 'OV'] as $candidate)
+        {
+            $validation = $validation ?: \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::validation($organization, $candidate);
+        }
+        $status = $validation ? $validation['status'] : 'pending';
+        $tone   = \TSSGGSModule\App\Libs\Certificates\OrganizationStatus::tone($status);
+        $label  = ['completed' => 'label-success', 'failed' => 'label-danger', 'pending' => 'label-warning'][$tone];
+
+        return '<span class="label ' . $label . '">' . htmlspecialchars(ucfirst($status)) . '</span>'
+            . ' &nbsp;#' . (int)$organization['id']
+            . (!empty($validation['end']) ? ' &nbsp;' . self::t('organization_valid_till', 'valid till :date:', ['date' => substr((string)$validation['end'], 0, 10)]) : '')
+            . (!empty($organization['checked_at']) ? ' &nbsp;<small class="text-muted">' . self::t('organization_checked', 'checked :date:', ['date' => date('Y-m-d H:i', (int)$organization['checked_at'])]) . '</small>' : '');
+    }
+
     /** App\Libs\Certificates\SignatureHash::label() for the service's current order; '' = not shown */
     private function signatureHash($params, $serviceId, $status)
     {
@@ -601,6 +633,12 @@ class AdminServicesTabFields
         if($hash !== '')
         {
             $fields[AdminText::get('signature_hash', 'Signature Hash')] = htmlspecialchars($hash);
+        }
+
+        // OV / EV: the organization's validation, as the vendor reports it (re-read when the stored copy is stale)
+        if(!empty($item['organization']['id']))
+        {
+            $fields[AdminText::get('organization_validation', 'Organization Validation')] = $this->organizationValidation((int)$serviceId, $params);
         }
 
         $fields[AdminText::get('domain_validation', 'Domain Validation')] = $this->validationTable($params, $item, $status);

@@ -196,6 +196,15 @@ trait TlsOrders
         return (array)$this->call('/services/updates' . $query);
     }
 
+    /**
+     * The organization of an OV / EV order (items[].organization.id): its status and its validations
+     * ([{category, type (OV / EV), status, begin, end}])
+     */
+    public function getOrganization($organizationId)
+    {
+        return (array)$this->call('/organizations/' . (int)$organizationId);
+    }
+
     public function getOrder($order_id, $serviceId = false)
     {
 

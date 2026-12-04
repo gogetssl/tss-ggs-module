@@ -20,11 +20,12 @@ class CronScreen
         'ProductPricingUpdate'     => ['cron1', ['1d', '1w', '1mo', 'never']],
         'SSLCertificates'          => ['cron2', ['5m', '10m', '30m', '1h', '3h', '12h', '1d', 'never']],
         'RenewalNotifyCertificate' => ['cron3', ['1d', 'never']],
+        'OrderDetails'             => ['cron4', ['6h', '12h', '1d', 'never']],
         'SSLAutoInstall'           => [null, []],
     ];
 
     const LABELS = [
-        '5m' => 'every 5 minutes', '10m' => 'every 10 minutes', '30m' => 'every 30 minutes', '1h' => 'every hour', '3h' => 'every 3 hours',
+        '5m' => 'every 5 minutes', '10m' => 'every 10 minutes', '30m' => 'every 30 minutes', '1h' => 'every hour', '3h' => 'every 3 hours', '6h' => 'every 6 hours',
         '12h' => 'every 12 hours', '1d' => 'every day', '1w' => 'every week', '1mo' => 'every month', 'never' => 'never',
     ];
 

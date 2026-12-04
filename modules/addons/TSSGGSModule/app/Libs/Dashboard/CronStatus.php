@@ -14,6 +14,7 @@ class CronStatus
         'ProductPricingUpdate',
         'SSLCertificates',
         'RenewalNotifyCertificate',
+        'OrderDetails',
         'SSLAutoInstall',
     ];
 

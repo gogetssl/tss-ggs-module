@@ -360,6 +360,15 @@
     <div class="ssl-contact-section">
         <h3 style="margin-bottom:15px;"><span class="tssggs-step__n">3</span> {$text->t('sslConfigAdminContact')}</h3>
         <div class="row">
+            {if $certTypeConfig == 'OV'}
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label>{$text->t('sslConfigOrgName')} <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="admin_organization" value="{if $client}{$client->companyname|escape}{/if}">
+                    <p class="help-block">{$text->t('sslConfigOrgNameHelp')}</p>
+                </div>
+            </div>
+            {/if}
             <div class="col-md-6">
                 <div class="form-group">
                     <label>{$text->t('sslConfigFirstname')} <span class="text-danger">*</span></label>
@@ -812,6 +821,7 @@
             'admin_email':        $('#admin_email').val(),
             'admin_phone':        $('#admin_phone').val(),
             'admin_title':        $('#admin_title').val(),
+            'admin_organization': $('#admin_organization').length ? $('#admin_organization').val() : '',
             'admin_addressline1': $('#admin_addressline1').val(),
             'admin_city':         $('#admin_city').val(),
             'admin_region':       $('#admin_region').val(),

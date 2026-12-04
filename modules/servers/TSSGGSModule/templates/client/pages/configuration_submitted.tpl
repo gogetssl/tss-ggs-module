@@ -161,8 +161,14 @@
         {if $validation_product == 'OV' || $validation_product == 'EV'}
             <tr>
                 <td>{$text->t('validation_page', 'Organization Status')}</td>
-                <td class="gold-bold"><i class="fa fa-cog" aria-hidden="true"></i> {$text->t('validation_page', 'Pending')}</td>
-                <td>-</td>
+                {if $org_status.tone|default:'' == 'completed'}
+                    <td class="green-bold"><i class="fa fa-check" aria-hidden="true"></i> {$text->t('validation_page', 'Completed')}</td>
+                {elseif $org_status.tone|default:'' == 'failed'}
+                    <td class="red-bold" style="color:#c9302c;font-weight:bold"><i class="fa fa-times" aria-hidden="true"></i> {$text->t('validation_page', 'Organization Rejected')}</td>
+                {else}
+                    <td class="gold-bold"><i class="fa fa-cog" aria-hidden="true"></i> {$text->t('validation_page', 'Pending')}</td>
+                {/if}
+                <td>{$org_status.updated|default:'-'}</td>
             </tr>
         {/if}
         <tr>
