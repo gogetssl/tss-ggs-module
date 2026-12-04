@@ -25,6 +25,16 @@ class DcvScopeTest extends TestCase
         $this->assertNull(DcvScope::forOrder(false, 'fqdn'));
     }
 
+    public function testShownWithTheOrder(): void
+    {
+        // the requested scope stays visible after the choice is switched off
+        $this->assertSame('fqdn', DcvScope::shown(['dcv_scope' => 'fqdn'], true, false));
+        $this->assertSame('default', DcvScope::shown([], true, true));
+        $this->assertSame('', DcvScope::shown([], true, false));
+        // GoGetSSL / Sectigo products: never shown
+        $this->assertSame('', DcvScope::shown(['dcv_scope' => 'fqdn'], false, true));
+    }
+
     public function testRequestedScopeOfTheStoredRequest(): void
     {
         $this->assertSame('fqdn', DcvScope::requested(['dcv_scope' => 'fqdn']));

@@ -211,11 +211,13 @@ class AdminServicesTabFields
             $row     = Request::currentOrder((int)$params['serviceid']);
             $request = $row && !empty($row->request) ? (json_decode(\decrypt((string)$row->request), true) ?: []) : [];
             $config  = (new \TSSGGSModule\App\Repositories\Whmcs\ProductRepository())->getProductConfiguration($params['packageid']);
-            if(!\TSSGGSModule\App\Libs\Certificates\DcvScope::offered((string)$config['provider'], (string)($request['product']['id'] ?? $config['product_id'])))
+            $scope   = \TSSGGSModule\App\Libs\Certificates\DcvScope::shown($request,
+                \TSSGGSModule\App\Libs\Certificates\DcvScope::supports((string)$config['provider'], (string)($request['product']['id'] ?? $config['product_id'])),
+                \TSSGGSModule\App\Libs\Support\GeneralSettings::enabled('dcvScopeChoice'));
+            if($scope === '')
             {
                 return '';
             }
-            $scope = \TSSGGSModule\App\Libs\Certificates\DcvScope::requested($request);
 
             return $scope === 'base_domain' ? self::t('dcv_scope_base_domain', 'Base domain')
                 : ($scope === 'fqdn' ? self::t('dcv_scope_fqdn', 'Exact name') : self::t('dcv_scope_default', 'Account default'));

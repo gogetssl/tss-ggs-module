@@ -2,13 +2,15 @@
 
 namespace TSSGGSModule\App\Libs\Certificates;
 
+use TSSGGSModule\App\Libs\Support\GeneralSettings;
 use TSSGGSModule\App\Models\RemoteProduct;
 
 /**
  * DCV scope (GW-010): what DigiCert validates for each name of the order - the base domain (the validation then
  * covers every name under it) or exactly the name ordered. TheSSLStore DigiCert products only (sent as dcv_scope on
  * POST / PUT /certificates/tls, TheSSLStore CertificateDCVScope); not sent = DigiCert's account default, as before.
- * Sectigo products and GoGetSSL take no scope: no choice is offered there.
+ * Sectigo products and GoGetSSL take no scope: no choice is offered there. The choice is shown only while the
+ * administrator has switched it on (Settings > SSL Certificates > Ordering, "dcvScopeChoice", off by default).
  */
 class DcvScope
 {
@@ -16,8 +18,14 @@ class DcvScope
     const FQDN        = 'fqdn';
     const VALUES      = [self::BASE_DOMAIN, self::FQDN];
 
-    /** the client chooses the scope: a TheSSLStore DigiCert product (any validation level) */
+    /** the client chooses the scope: the setting is on and the product supports() it */
     public static function offered(string $provider, string $productId): bool
+    {
+        return GeneralSettings::enabled('dcvScopeChoice') && self::supports($provider, $productId);
+    }
+
+    /** a TheSSLStore DigiCert product (any validation level) */
+    public static function supports(string $provider, string $productId): bool
     {
         if(strtoupper($provider) !== 'TSS' || $productId === '')
         {
@@ -40,6 +48,21 @@ class DcvScope
         $chosen = strtolower(trim((string)$chosen));
 
         return $offered && in_array($chosen, self::VALUES, true) ? $chosen : null;
+    }
+
+    /**
+     * The scope shown with an order: the requested one; 'default' when none was chosen while the choice is offered;
+     * '' (not shown) for other products, or when the choice is off and none was requested
+     */
+    public static function shown(array $request, bool $supported, bool $enabled): string
+    {
+        if(!$supported)
+        {
+            return '';
+        }
+        $requested = self::requested($request);
+
+        return $requested !== '' ? $requested : ($enabled ? 'default' : '');
     }
 
     /** the requested scope of an order (the stored request): '' = none chosen (account default) */

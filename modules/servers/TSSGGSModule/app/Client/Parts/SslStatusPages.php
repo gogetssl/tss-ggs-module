@@ -107,11 +107,11 @@ trait SslStatusPages
 
         // GW-010: the requested DCV scope where the client could choose it ('' = not shown)
         $vars['dcv_scope'] = '';
-        if(\TSSGGSModule\App\Libs\Certificates\DcvScope::offered((string)$product->configoption1, (string)$remoteProductId))
+        if(\TSSGGSModule\App\Libs\Certificates\DcvScope::supports((string)$product->configoption1, (string)$remoteProductId))
         {
             $current           = Request::currentOrder((int)$input['id']);
             $requested         = $current && !empty($current->request) ? (json_decode(\decrypt((string)$current->request), true) ?: []) : [];
-            $vars['dcv_scope'] = \TSSGGSModule\App\Libs\Certificates\DcvScope::requested($requested) ?: 'default';
+            $vars['dcv_scope'] = \TSSGGSModule\App\Libs\Certificates\DcvScope::shown($requested, true, \TSSGGSModule\App\Libs\Support\GeneralSettings::enabled('dcvScopeChoice'));
         }
 
         if($order['order']['status'] == 'active')
