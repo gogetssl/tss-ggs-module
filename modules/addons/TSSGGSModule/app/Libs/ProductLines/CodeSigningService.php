@@ -832,6 +832,11 @@ class CodeSigningService extends GatewayOrderService
         {
             $stored['tokenInitCode'] = (string)$item['provisioning']['token_init_code'];
         }
+        // where the shipped token is (courier tracking page)
+        if(($tracking = static::trackingUrl($item)) !== '')
+        {
+            $stored['trackingUrl'] = $tracking;
+        }
 
         return $stored;
     }
@@ -853,6 +858,7 @@ class CodeSigningService extends GatewayOrderService
                 'cs_organization' => (string)($stored['organization'] ?? ''),
                 'cs_valid_till'   => !empty($stored['validTill']) ? date('F j, Y', strtotime($stored['validTill'])) : '',
                 'cs_method'       => (string)($stored['method'] ?? ''),
+                'cs_tracking_url' => (string)($stored['trackingUrl'] ?? ''),
             ]);
         }
         catch(\Throwable $e)

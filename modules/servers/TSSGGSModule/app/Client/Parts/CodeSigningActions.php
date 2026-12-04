@@ -70,6 +70,7 @@ trait CodeSigningActions
         $vars['csValidTill']     = $this->smimeDate($stored['validTill'] ?? '');
         $vars['csOrderedAt']     = $this->smimeDate($stored['orderedAt'] ?? '');
         $vars['csTokenInitCode'] = (string)($stored['tokenInitCode'] ?? '');
+        $vars['csTrackingUrl']   = (string)($stored['trackingUrl'] ?? '');
         // migrated from the legacy TheSSLStore module: enrolment page (invite order) and DigiCert token set-up page
         $vars['csEnrollmentLink'] = $status === 'invited' ? (string)($stored['enrollmentLink'] ?? '') : '';
         $vars['csTokenSetupLink'] = $status === 'active' ? (string)($stored['tokenSetupLink'] ?? '') : '';

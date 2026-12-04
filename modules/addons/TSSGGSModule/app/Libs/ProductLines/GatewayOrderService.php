@@ -359,6 +359,18 @@ abstract class GatewayOrderService
     /**
      * Refreshes the open orders (certificates cron). Returns [serviceId => error] of the orders that failed.
      */
+    /**
+     * Shipment tracking link of a token the vendor ships (provisioning.shipping.tracking_url, gateway 2026-12-04;
+     * before that "shipping" was only the method name): '' when there is none or it is not an http(s) link
+     */
+    public static function trackingUrl(array $item): string
+    {
+        $shipping = $item['provisioning']['shipping'] ?? null;
+        $url      = trim((string)(is_array($shipping) ? ($shipping['tracking_url'] ?? '') : ($item['tracking_url'] ?? '')));
+
+        return preg_match('~^https?://[^\s"<>]+$~i', $url) ? $url : '';
+    }
+
     public static function refreshOpen($limit = 100)
     {
         $serviceIds = Capsule::table('tblhosting')

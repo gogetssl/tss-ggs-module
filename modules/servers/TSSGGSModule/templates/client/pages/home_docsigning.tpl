@@ -70,6 +70,7 @@
             <dl class="tssggs-dl">
                 <dt>{$text->t('dsOrganization')}</dt><dd>{if $dsOrganization}{$dsOrganization|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('dsDelivery')}</dt><dd>{if $dsDelivery}{$dsDelivery|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                {if $dsTrackingUrl}<dt>{$text->t('csTracking')}</dt><dd><a href="{$dsTrackingUrl|escape}" target="_blank" rel="noopener">{$text->t('csTrackingOpen')}</a></dd>{/if}
                 <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $dsValidFrom}{$dsValidFrom}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $dsValidTill}{$dsValidTill}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $dsOrderedAt}{$dsOrderedAt}{else}{$text->t('validation_page', 'NA')}{/if}</dd>

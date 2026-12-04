@@ -340,6 +340,10 @@ class AdminServicesTabFields
             . (isset($ds::TOKEN_MODELS[$model]) ? ' (' . htmlspecialchars($ds::TOKEN_MODELS[$model]) . ')' : '');
         $fields[AdminText::get('validity', 'Validity')] = (!empty($stored['validFrom']) ? htmlspecialchars(substr($stored['validFrom'], 0, 10)) : '-') . ' &rarr; '
             . (!empty($stored['validTill']) ? htmlspecialchars(substr($stored['validTill'], 0, 10)) : '-');
+        if(!empty($stored['trackingUrl']))
+        {
+            $fields[AdminText::get('token_tracking', 'Token Shipment')] = '<a href="' . htmlspecialchars($stored['trackingUrl']) . '" target="_blank" rel="noopener">' . self::t('token_tracking_open', 'Track the shipment') . '</a>';
+        }
         if(!empty($stored['tokenSetupLink']))
         {
             $fields[AdminText::get('token_setup', 'Token set-up')] = '<a href="' . htmlspecialchars($stored['tokenSetupLink']) . '" target="_blank" rel="noopener">' . self::t('token_setup_page', 'Token set-up page') . '</a>';
@@ -584,6 +588,10 @@ class AdminServicesTabFields
         if(!empty($stored['tokenInitCode']))
         {
             $fields[AdminText::get('token_init_code', 'Token Initialization Code')] = '<code>' . htmlspecialchars($stored['tokenInitCode']) . '</code> <small class="text-muted">' . self::t('token_init_code_hint', 'also shown to the client') . '</small>';
+        }
+        if(!empty($stored['trackingUrl']))
+        {
+            $fields[AdminText::get('token_tracking', 'Token Shipment')] = '<a href="' . htmlspecialchars($stored['trackingUrl']) . '" target="_blank" rel="noopener">' . self::t('token_tracking_open', 'Track the shipment') . '</a>';
         }
         $fields[AdminText::get('validity', 'Validity')] = (!empty($stored['validFrom']) ? htmlspecialchars(substr($stored['validFrom'], 0, 10)) : '-') . ' &rarr; '
             . (!empty($stored['validTill']) ? htmlspecialchars(substr($stored['validTill'], 0, 10)) : '-');

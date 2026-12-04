@@ -314,6 +314,10 @@ class DocumentSigningService extends GatewayOrderService
                 $stored[$to] = (string)$item[$from];
             }
         }
+        if(($tracking = static::trackingUrl($item)) !== '')
+        {
+            $stored['trackingUrl'] = $tracking;
+        }
         if(!empty($item['organization']['name']))
         {
             $stored['organization'] = (string)$item['organization']['name'];
@@ -336,6 +340,7 @@ class DocumentSigningService extends GatewayOrderService
             'ds_organization' => (string)($stored['organization'] ?? ''),
             'ds_valid_till'   => (string)($stored['validTill'] ?? ''),
             'ds_method'       => (string)($stored['method'] ?? ''),
+            'ds_tracking_url' => (string)($stored['trackingUrl'] ?? ''),
         ]);
     }
 }
