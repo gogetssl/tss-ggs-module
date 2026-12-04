@@ -1,6 +1,7 @@
 <?php
 
 $_LANG['token'] = 'Token';
+$_LANG['generalError'] = 'Something has gone wrong. Please contact support.';
 
 $_LANG['product_title_awaiting_configuration']                            = 'Your %s certificate is ready for set up';
 $_LANG['serverCA']['home']['awaiting_configuration']['order_number']      = 'Order Number';
