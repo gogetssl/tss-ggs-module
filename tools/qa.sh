@@ -5,8 +5,10 @@
 #   tools/qa.sh stan     PHPStan static analysis (phpstan.neon.dist, known issues in phpstan-baseline.neon)
 #   tools/qa.sh cs       code style check, nothing is changed (.php-cs-fixer.dist.php)
 #   tools/qa.sh fix      apply the code style rules to the working tree
+#   tools/qa.sh lint     PHP syntax check (php -l) of the language files - PHPStan does not read them, and one
+#                        unescaped apostrophe breaks every page that loads that language
 #   tools/qa.sh smoke    smoke tests inside a WHMCS install where this code is deployed (tests/Smoke)
-#   tools/qa.sh all      unit + stan + cs
+#   tools/qa.sh all      lint + unit + stan + cs
 #
 # Settings (environment):
 #   QA_HOST     user@host to run on (required)
@@ -34,6 +36,10 @@ upload() {
 
 run() { $SSH "$QA_HOST" "cd $DIR/src && $1"; }
 
+lint()  {
+    # every language file of both modules (client, admin); lists each broken file with PHP's message, fails if any
+    run 'n=0; bad=0; for f in $(find modules -path "*/langs/*" -name "*.php" | sort); do n=$((n+1)); out=$(php -n -l "$f" 2>&1) || { echo "$out" | grep -v "^Errors parsing"; bad=$((bad+1)); }; done; echo "language files: $n checked, $bad with errors"; [ "$bad" -eq 0 ]'
+}
 unit()  { run "php $TOOLS/phpunit.phar -c phpunit.xml.dist"; }
 stan()  {
     : "${QA_WHMCS:?set QA_WHMCS to the WHMCS root (PHPStan reads its Illuminate / Symfony libraries)}"
@@ -60,8 +66,8 @@ smoke() {
 }
 
 case "$what" in
-    unit|stan|cs|fix) upload; $what ;;
+    lint|unit|stan|cs|fix) upload; $what ;;
     smoke) smoke ;;
-    all) upload; status=0; unit || status=1; stan || status=1; cs || status=1; exit $status ;;
-    *) echo "usage: tools/qa.sh unit|stan|cs|fix|smoke|all"; exit 2 ;;
+    all) upload; status=0; lint || status=1; unit || status=1; stan || status=1; cs || status=1; exit $status ;;
+    *) echo "usage: tools/qa.sh lint|unit|stan|cs|fix|smoke|all"; exit 2 ;;
 esac
