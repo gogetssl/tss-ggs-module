@@ -39,10 +39,17 @@ class ProductCatalog
 
     /**
      * Gateway products held back until a vendor / gateway defect is fixed (vendor => remote ids): not offered for
-     * import, not imported automatically. TheSSLStore X9 PKI (x9_pki): the catalogue lists up to 250 SANs, but an order
-     * with SANs is refused with TSS-9005 "Product is not supporting SAN" (sandbox 2026-11-19, tracker X9-1).
+     * import, not imported automatically.
      */
-    const HELD_BACK = ['TSS' => ['x9_pki']];
+    const HELD_BACK = [];
+
+    /**
+     * Products sold as single domain although the catalogue lists SANs (vendor => remote ids): the vendor can not
+     * deliver the SANs yet. TheSSLStore X9 PKI (x9_pki): an order with any SAN is refused with TSS-9005 "Product is
+     * not supporting SAN" (sandbox 2026-11-19, tracker X9-1); TheSSLStore is adding SAN support. GoGetSSL's X9 PKI
+     * (192) takes SANs and stays multi-domain. Remove the entry once TheSSLStore accepts SANs.
+     */
+    const SINGLE_DOMAIN = ['TSS' => ['x9_pki']];
 
     /**
      * The module can sell the gateway product: SSL/TLS, ACME, AutoInstall SSL, S/MIME, GoGetSSL hardware code signing
@@ -99,6 +106,25 @@ class ProductCatalog
         }
 
         return true;
+    }
+
+    /**
+     * The catalogue entry as the module uses it: a SINGLE_DOMAIN product gets no SANs (no SAN options at import, no
+     * additional domains on the order form, none sent with the order)
+     */
+    public static function adjustRemote(string $vendor, string $remoteId, array $raw): array
+    {
+        if(!in_array(strtolower($remoteId), self::SINGLE_DOMAIN[strtoupper($vendor)] ?? [], true))
+        {
+            return $raw;
+        }
+        $raw['san'] = ['max' => 0, 'min' => 0, 'included' => ['single' => 0, 'wildcard' => 0], 'ip_allowed' => false, 'single_allowed' => false, 'wildcard_allowed' => false];
+        foreach((array)($raw['prices'] ?? []) as $i => $price)
+        {
+            unset($raw['prices'][$i]['san']);
+        }
+
+        return $raw;
     }
 
     /**
