@@ -2,6 +2,7 @@
 
 namespace TSSGGSModule\App\Migration\Readers;
 
+use TSSGGSModule\App\Libs\Subscriptions\AisHelpers;
 use TSSGGSModule\App\Migration\ProductMapper;
 use TSSGGSModule\App\Migration\Support\Configdata;
 use TSSGGSModule\App\Migration\Support\Schema;
@@ -1092,10 +1093,32 @@ class TssReader extends AbstractReader
         return $rec;
     }
 
+    /**
+     * 'acme' or 'ais' for a legacy subscription. The product decides: a Plan + Automate subscription stays an AIS item
+     * at the vendor when the client switched it to the ACME method (the gateway lists it under ais with
+     * installation_method acme); only the CaaS products are ACME subscriptions. The install method decides only for
+     * a product code this reader does not know.
+     */
+    public static function subscriptionKind(string $code, string $installMethod): string
+    {
+        $code = strtolower(trim($code));
+        if(in_array($code, self::ACME_CODES, true))
+        {
+            return 'acme';
+        }
+        if(in_array($code, self::SUBSCRIPTION_CODES, true))
+        {
+            return 'ais';
+        }
+
+        return strtolower(trim($installMethod)) === 'acme' ? 'acme' : 'ais';
+    }
+
     protected function readSubscription(array $rec, array $order, string $code): array
     {
         $sub = Schema::tableExists('tss_subscription') ? Capsule::table('tss_subscription')->where('service_id', $rec['service_id'])->orderBy('id', 'desc')->first() : null;
-        $isAcme = in_array($code, self::ACME_CODES, true) || ($sub && strtolower((string)$sub->install_method) === 'acme');
+        $onAcme = $sub && strtolower((string)$sub->install_method) === 'acme';
+        $isAcme = self::subscriptionKind($code, $sub ? (string)$sub->install_method : '') === 'acme';
         $rec['kind'] = $isAcme ? 'acme' : 'ais';
 
         if(!$sub)
@@ -1120,9 +1143,10 @@ class TssReader extends AbstractReader
         $periodEnd   = !empty($sub['subscription_end_date']) && $sub['subscription_end_date'] !== '0000-00-00 00:00:00' ? substr($sub['subscription_end_date'], 0, 10) : null;
         $renewal     = !empty($sub['next_bill_date']) && $sub['next_bill_date'] !== '0000-00-00 00:00:00' ? substr($sub['next_bill_date'], 0, 10) : $periodEnd;
 
+        $eab = ($onAcme || $isAcme) && Schema::tableExists('tss_acme_eab') ? (array)(Capsule::table('tss_acme_eab')->where('subscription_id', (string)$sub['subscription_id'])->first() ?: []) : [];
+
         if($isAcme)
         {
-            $eab     = Schema::tableExists('tss_acme_eab') ? (array)(Capsule::table('tss_acme_eab')->where('subscription_id', (string)$sub['subscription_id'])->first() ?: []) : [];
             $domains = [];
             foreach((array)(json_decode((string)$sub['acme_domains'], true) ?: []) as $d)
             {
@@ -1150,6 +1174,12 @@ class TssReader extends AbstractReader
                 'period_start' => $periodStart, 'period_end' => $periodEnd, 'renewal_date' => $renewal,
                 'auto_renew' => (int)$sub['auto_renew'], 'cancelled_at' => null,
                 'limits' => ['single' => (int)$sub['limit_standard'], 'wildcard' => (int)$sub['limit_wildcard']],
+                // switched to the ACME method: the ACME account the client's ACME client is registered with
+                'install_method'  => $onAcme ? AisHelpers::METHOD_ACME : AisHelpers::METHOD_AUTOINSTALL,
+                'acme_account_id' => $onAcme ? (string)($eab['vendor_account_id'] ?? '') : null,
+                'eab_kid'         => $onAcme ? (string)($eab['eab_kid'] ?? '') : null,
+                'eab_hmac_key'    => $onAcme ? (string)($eab['eab_hmac_key'] ?? '') : null,
+                'server_url'      => $onAcme ? (string)($eab['acme_directory_url'] ?? '') : null,
             ]];
             $rec['configdata'] = ['ssl_status' => $uStatus];
             $rec['warnings'][] = 'AIS SSO links are refreshed from %%VENDOR%% on first open';
@@ -1193,8 +1223,9 @@ class TssReader extends AbstractReader
             'products'                => ['total' => (int)$products->c, 'hidden' => (int)$products->h, 'retired' => (int)$products->r],
             'services'                => $this->countBy('tblhosting', 'domainstatus', function($q) use ($serverType) { $q->join('tblproducts', 'tblproducts.id', '=', 'tblhosting.packageid')->where('tblproducts.servertype', $serverType); }),
             'orders'                  => $this->countBy('tblsslorders', 'status', function($q) { $q->whereIn('module', $this->orderModules()); }),
-            'acme'                    => Schema::tableExists('tss_subscription') ? Schema::count('tss_subscription', ['install_method' => 'acme']) : 0,
-            'ais'                     => Schema::tableExists('tss_subscription') ? (int)Capsule::table('tss_subscription')->where('install_method', '<>', 'acme')->count() : 0,
+            // by product, as readSubscription() decides: Plan + Automate on the ACME method is still an AIS subscription
+            'acme'                    => Schema::tableExists('tss_subscription') ? Schema::count('tss_subscription', ['product_code' => self::ACME_CODES]) : 0,
+            'ais'                     => Schema::tableExists('tss_subscription') ? (int)Capsule::table('tss_subscription')->where(function($q) { $q->whereNotIn('product_code', self::ACME_CODES)->orWhereNull('product_code'); })->count() : 0,
             'autoinstall'             => Schema::count('mod_autoinstallssl_orders'),
             'queue_open'              => Schema::tableExists('mod_autoinstallssl_orders') ? Schema::count('mod_autoinstallssl_orders', ['status' => ['PENDING_VALIDATION', 'PENDING_ISSUANCE_INSTALL', 'RENEWAL_PENDING']]) : 0,
             'unconfigured'            => Schema::count('tblsslorders', ['module' => $this->orderModules(), 'status' => self::STATUS_AWAITING]),
