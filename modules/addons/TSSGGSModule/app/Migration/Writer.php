@@ -546,7 +546,7 @@ class Writer
                     'status' => $s['status'] ?: 'pending', 'login_sso_link' => $s['login_sso_link'], 'manage_sso_link' => $s['manage_sso_link'],
                     'autoinstall_status' => $s['autoinstall_status'], 'period_start' => $s['period_start'], 'period_end' => $s['period_end'],
                     'renewal_date' => $s['renewal_date'], 'auto_renew' => $s['auto_renew'], 'cancelled_at' => $s['cancelled_at'], 'created_at' => $now, 'updated_at' => $now,
-                ]);
+                ] + array_intersect_key($s, array_flip(['install_method', 'acme_account_id', 'eab_kid', 'eab_hmac_key', 'server_url'])));
             }
 
             return $written;
