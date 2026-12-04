@@ -70,6 +70,7 @@
             <dl class="tssggs-dl">
                 <dt>{$text->t('csOrganization')}</dt><dd>{if $csOrganization}{$csOrganization|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('csDelivery')}</dt><dd>{if $csDelivery}{$csDelivery|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                {if $csTrackingUrl}<dt>{$text->t('csTracking')}</dt><dd><a href="{$csTrackingUrl|escape}" target="_blank" rel="noopener">{$text->t('csTrackingOpen')}</a></dd>{/if}
                 {if $csTokenInitCode}<dt>{$text->t('csTokenInitCode')}</dt><dd><span class="tssggs-mono">{$csTokenInitCode|escape}</span><br><small>{$text->t('csTokenInitCodeHint')}</small></dd>{/if}
                 <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $csValidFrom}{$csValidFrom}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $csValidTill}{$csValidTill}{else}{$text->t('validation_page', 'NA')}{/if}</dd>

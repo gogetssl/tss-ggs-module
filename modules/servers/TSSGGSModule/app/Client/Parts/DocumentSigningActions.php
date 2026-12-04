@@ -61,6 +61,7 @@ trait DocumentSigningActions
         $vars['dsOrganization']  = (string)($stored['organization'] ?? Capsule::table('tblhosting')->where('id', $serviceId)->value('domain'));
         $vars['dsItemId']        = (int)($stored['itemId'] ?? 0);
         $vars['dsVendorOrderId'] = (string)($stored['vendorOrderId'] ?? '');
+        $vars['dsTrackingUrl']   = (string)($stored['trackingUrl'] ?? '');
         $vars['dsValidFrom']     = $this->smimeDate($stored['validFrom'] ?? '');
         $vars['dsValidTill']     = $this->smimeDate($stored['validTill'] ?? '');
         $vars['dsOrderedAt']     = $this->smimeDate($stored['orderedAt'] ?? '');
