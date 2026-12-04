@@ -45,6 +45,8 @@ class RemoteProduct extends Model
             foreach($remoteProducts as $remoteProductData)
             {
                 $remoteId      = $remoteProductData['id'];
+                // SANs the vendor lists but can not deliver yet are left out (ProductCatalog::SINGLE_DOMAIN)
+                $remoteProductData = ProductCatalog::adjustRemote((string)$vendor, (string)$remoteId, (array)$remoteProductData);
                 $returnedIds[] = (string)$remoteId;
                 $model    = self::where('remoteId', $remoteId)->where('vendor', $vendor)->first();
 
