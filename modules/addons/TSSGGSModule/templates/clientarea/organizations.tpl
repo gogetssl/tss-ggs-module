@@ -33,7 +33,7 @@
                                     {/foreach}
                                 {elseif $org.submitted}
                                     {assign var=statusKey value="status_"|cat:$org.status}
-                                    {if isset($t[$statusKey])}{$t[$statusKey]}{else}{$org.status|escape}{/if}
+                                    {if isset($t[$statusKey])}{$t[$statusKey]}{elseif $org.status}{$org.status|escape}{else}<span class="text-muted">-</span>{/if}
                                 {else}
                                     <span class="text-muted">{$t.notSubmitted}</span>
                                 {/if}
