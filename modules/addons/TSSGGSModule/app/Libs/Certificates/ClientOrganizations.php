@@ -120,6 +120,73 @@ class ClientOrganizations
         return $organization;
     }
 
+    /**
+     * Admin: adds an organisation that exists at DigiCert (TheSSLStore, current mode) to a client's list - e.g. one
+     * created for the client before, whose name a new organisation can no longer take (TSS-9009). Its details and
+     * validations are read from the gateway; it must exist there.
+     *
+     * @throws \InvalidArgumentException with the text for the admin
+     */
+    public static function link(int $clientId, int $remoteId): Organization
+    {
+        $credentials = SSLTrustCenterApi::credentialsOf('tss');
+        if($credentials === null)
+        {
+            throw new \InvalidArgumentException(\TSSGGSModule\App\Kernel\Lang::text('admin.organizations.noTss'));
+        }
+        if($clientId <= 0 || !Capsule::table('tblclients')->where('id', $clientId)->exists())
+        {
+            throw new \InvalidArgumentException(\TSSGGSModule\App\Kernel\Lang::text('admin.organizations.noClient'));
+        }
+        if($remoteId <= 0)
+        {
+            throw new \InvalidArgumentException(\TSSGGSModule\App\Kernel\Lang::text('admin.organizations.idRequired'));
+        }
+        $sandbox = (bool)$credentials[2];
+        if(Organization::where('client_id', $clientId)->where('remote_id', $remoteId)->where('remote_sandbox', $sandbox)->exists())
+        {
+            throw new \InvalidArgumentException(\TSSGGSModule\App\Kernel\Lang::text('admin.organizations.alreadyLinked', ['id' => $remoteId]));
+        }
+
+        try
+        {
+            $answer = SSLTrustCenterApi::forVendor('tss', 'tls')->getOrganization($remoteId);
+        }
+        catch(\Throwable $e)
+        {
+            throw new \InvalidArgumentException(\TSSGGSModule\App\Kernel\Lang::text('admin.organizations.notAtDigicert', ['id' => $remoteId, 'error' => $e->getMessage()]));
+        }
+
+        $organization = new Organization();
+        $organization->fill(self::clean(array_merge(['country' => ''], self::fromDetails($answer))));
+        if(trim((string)$organization->name) === '')
+        {
+            $organization->name = '#' . $remoteId;
+        }
+        $organization->client_id      = $clientId;
+        $organization->remote_id      = $remoteId;
+        $organization->remote_sandbox = $sandbox;
+        $organization->status         = (string)($answer['status'] ?? '');
+        $organization->validations    = array_values(array_filter((array)($answer['validations'] ?? []), 'is_array'));
+        $organization->checked_at     = time();
+        $organization->source         = 'admin';
+        $organization->save();
+
+        return $organization;
+    }
+
+    /** the other clients that have the same DigiCert organisation in their list */
+    public static function alsoLinkedTo(Organization $organization): array
+    {
+        if((int)$organization->remote_id <= 0)
+        {
+            return [];
+        }
+
+        return array_map('intval', Organization::where('remote_id', (int)$organization->remote_id)->where('remote_sandbox', (bool)$organization->remote_sandbox)
+            ->where('client_id', '<>', (int)$organization->client_id)->pluck('client_id')->all());
+    }
+
     /** removes an organisation from the client's list (DigiCert keeps it) */
     public static function delete(int $clientId, int $id): bool
     {
