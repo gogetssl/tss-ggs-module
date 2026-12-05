@@ -66,6 +66,8 @@ class SSLCertificates extends Command
         $errors = false;
         // certificate (item) ID => status reported by the vendor
         $reported = [];
+        // ACME / Plan + Automate subscriptions reported as changed (SUB-5)
+        $subscriptionFeed = new \TSSGGSModule\App\Libs\Subscriptions\SubscriptionFeed();
 
         $lastSync = (new AddonModuleRepository())->getLastCertificatesSync();
         // /services/updates?since=<unix time>: changes since the last successful run, 5 minutes overlap for changes
@@ -96,6 +98,11 @@ class SSLCertificates extends Command
                 foreach ($updates as $update)
                 {
                     \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
+                    // subscriptions: read again after the TLS orders (SubscriptionFeed)
+                    if(is_array($update) && $subscriptionFeed->add((string)$vendor, $update))
+                    {
+                        continue;
+                    }
                     // TLS only: S/MIME, code / document signing and the other orders have their own refresh below
                     if(empty($update['id']) || (isset($update['category']) && $update['category'] !== 'tls'))
                     {
@@ -239,8 +246,17 @@ class SSLCertificates extends Command
             $errorToDB = \TSSGGSModule\App\Libs\Support\CronErrors::summary($failed, count($toCheck));
         }
 
-        // ACME subscriptions waiting for their certificate (were refreshed by the retired SSLCertificatesProcessing)
-        foreach(\TSSGGSModule\App\Models\AcmeSubscription::where('status', 'pending')->get() as $subscription)
+        // subscriptions the vendors reported as changed: details, sign-in links, EAB keys read again (SUB-5)
+        list($subscriptionsRead, $subscriptionErrors) = $subscriptionFeed->refresh();
+        foreach($subscriptionErrors as $serviceId => $message)
+        {
+            $io->write('Subscription of service #' . $serviceId . ': ' . $message);
+            $errorToDB = $errorToDB ?: $message;
+        }
+
+        // ACME subscriptions waiting for their certificate and not reported above (were refreshed by the retired
+        // SSLCertificatesProcessing; kept while the TheSSLStore feed does not report every change)
+        foreach(\TSSGGSModule\App\Models\AcmeSubscription::where('status', 'pending')->whereNotIn('service_id', $subscriptionsRead ?: [0])->get() as $subscription)
         {
             \TSSGGSModule\App\Libs\Support\TraceId::nextItem();
             try
