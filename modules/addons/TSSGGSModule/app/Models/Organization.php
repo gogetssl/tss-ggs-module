@@ -23,6 +23,7 @@ namespace TSSGGSModule\App\Models;
  * @property array|null $contact
  * @property int        $remote_id
  * @property bool       $remote_sandbox
+ * @property bool       $hidden
  * @property string     $status
  * @property array|null $validations
  * @property int        $checked_at
@@ -39,5 +40,6 @@ class Organization extends Model
         'contact'        => 'array',
         'validations'    => 'array',
         'remote_sandbox' => 'boolean',
+        'hidden'         => 'boolean',
     ];
 }

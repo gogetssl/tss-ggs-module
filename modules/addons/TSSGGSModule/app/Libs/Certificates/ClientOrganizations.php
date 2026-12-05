@@ -53,7 +53,7 @@ class ClientOrganizations
             // the list works without them
         }
 
-        return Organization::where('client_id', $clientId)->orderBy('name')->get()->all();
+        return Organization::where('client_id', $clientId)->where('hidden', false)->orderBy('name')->get()->all();
     }
 
     /** one organisation of this client, null when it does not exist or belongs to someone else */
@@ -64,7 +64,7 @@ class ClientOrganizations
             return null;
         }
 
-        return Organization::where('client_id', $clientId)->where('id', $id)->first();
+        return Organization::where('client_id', $clientId)->where('hidden', false)->where('id', $id)->first();
     }
 
     /**
@@ -95,7 +95,7 @@ class ClientOrganizations
         {
             throw new \InvalidArgumentException(ClientText::get('orgLocked', 'This organization was submitted to the certificate authority and cannot be changed. Add a new one instead.'));
         }
-        $same = Organization::where('client_id', $clientId)->whereRaw('LOWER(name) = ?', [mb_strtolower($fields['name'])]);
+        $same = Organization::where('client_id', $clientId)->where('hidden', false)->whereRaw('LOWER(name) = ?', [mb_strtolower($fields['name'])]);
         if($organization->exists)
         {
             $same->where('id', '<>', (int)$organization->id);
@@ -143,7 +143,8 @@ class ClientOrganizations
             throw new \InvalidArgumentException(\TSSGGSModule\App\Kernel\Lang::text('admin.organizations.idRequired'));
         }
         $sandbox = (bool)$credentials[2];
-        if(Organization::where('client_id', $clientId)->where('remote_id', $remoteId)->where('remote_sandbox', $sandbox)->exists())
+        $known   = Organization::where('client_id', $clientId)->where('remote_id', $remoteId)->where('remote_sandbox', $sandbox)->first();
+        if($known && !$known->hidden)
         {
             throw new \InvalidArgumentException(\TSSGGSModule\App\Kernel\Lang::text('admin.organizations.alreadyLinked', ['id' => $remoteId]));
         }
@@ -157,7 +158,9 @@ class ClientOrganizations
             throw new \InvalidArgumentException(\TSSGGSModule\App\Kernel\Lang::text('admin.organizations.notAtDigicert', ['id' => $remoteId, 'error' => $e->getMessage()]));
         }
 
-        $organization = new Organization();
+        // removed from the list before: the same row is shown again
+        $organization = $known ?: new Organization();
+        $organization->hidden = false;
         $organization->fill(self::clean(array_merge(['country' => ''], self::fromDetails($answer))));
         if(trim((string)$organization->name) === '')
         {
@@ -183,16 +186,29 @@ class ClientOrganizations
             return [];
         }
 
-        return array_map('intval', Organization::where('remote_id', (int)$organization->remote_id)->where('remote_sandbox', (bool)$organization->remote_sandbox)
+        return array_map('intval', Organization::where('remote_id', (int)$organization->remote_id)->where('remote_sandbox', (bool)$organization->remote_sandbox)->where('hidden', false)
             ->where('client_id', '<>', (int)$organization->client_id)->pluck('client_id')->all());
     }
 
-    /** removes an organisation from the client's list (DigiCert keeps it) */
+    /**
+     * Removes an organisation from the client's list (DigiCert keeps it). One that exists at DigiCert is kept hidden:
+     * the legacy takeover must not bring it back, and an admin can link it again.
+     */
     public static function delete(int $clientId, int $id): bool
     {
         $organization = self::find($clientId, $id);
+        if($organization === null)
+        {
+            return false;
+        }
+        if((int)$organization->remote_id > 0)
+        {
+            $organization->hidden = true;
 
-        return $organization !== null && (bool)$organization->delete();
+            return $organization->save();
+        }
+
+        return (bool)$organization->delete();
     }
 
     /** true for a product whose order takes the organisation's ID: TheSSLStore DigiCert, OV or EV */
@@ -322,7 +338,8 @@ class ClientOrganizations
     /** takes over the legacy TheSSLStore module's organisations of the client (once each) */
     public static function importLegacy(int $clientId): int
     {
-        if(!Capsule::schema()->hasTable(self::LEGACY_TABLE))
+        // the legacy organisations are DigiCert organisations of TheSSLStore: of no use without its credentials
+        if(SSLTrustCenterApi::credentialsOf('tss') === null || !Capsule::schema()->hasTable(self::LEGACY_TABLE))
         {
             return 0;
         }

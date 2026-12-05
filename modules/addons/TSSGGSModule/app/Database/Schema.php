@@ -245,6 +245,9 @@ class Schema
             $table->text('contact')->nullable();
             $table->integer('remote_id')->default(0);
             $table->boolean('remote_sandbox')->default(false);
+            // removed from the client's list while it exists at DigiCert: kept hidden, so the legacy takeover does not
+            // bring it back and linking it again shows it again
+            $table->boolean('hidden')->default(false);
             $table->string('status', 32)->default('');
             $table->text('validations')->nullable();
             $table->integer('checked_at')->default(0);
