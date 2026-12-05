@@ -1756,3 +1756,11 @@ $_LANG['admin.kernel.saved'] = 'Einstellungen gespeichert.';
 $_LANG['admin.settings.index.providers.ssl_settings_provider.fixedDetailsRequired'] = 'Feste technische Kontaktdaten sind eingeschaltet: Füllen Sie alle Felder des technischen Kontakts aus, einschließlich des Landes.';
 $_LANG['admin.menu.logs'] = 'Logs';
 $_LANG['admin.breadcrumbs.Logs'] = 'Logs';
+
+// OV / EV organisations of the client (M-08)
+$_LANG['admin.organizations.title'] = 'OV / EV-Organisationen';
+$_LANG['admin.organizations.name'] = 'Organisation';
+$_LANG['admin.organizations.location'] = 'Ort, Land';
+$_LANG['admin.organizations.digicertId'] = 'DigiCert-ID';
+$_LANG['admin.organizations.validations'] = 'Prüfungen';
+$_LANG['admin.organizations.notSubmitted'] = 'noch nicht übermittelt';

@@ -377,12 +377,78 @@
         <h3 style="margin-bottom:15px;"><span class="tssggs-step__n">3</span> {$text->t('sslConfigAdminContact')}</h3>
         <div class="row">
             {if $certTypeConfig == 'OV'}
-            <div class="col-md-12">
+            {* OV / EV: one of the client's own organisations, or a new one that is added to their list (M-08) *}
+            <div class="col-md-12 tssggs-org">
                 <div class="form-group">
-                    <label>{$text->t('sslConfigOrgName')} <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="admin_organization" value="{if $client}{$client->companyname|escape}{/if}">
-                    <p class="help-block">{$text->t('sslConfigOrgNameHelp')}</p>
+                    <label for="org_choice">{$text->t('sslConfigOrgChoose')} <span class="text-danger">*</span></label>
+                    <select class="form-control" id="org_choice">
+                        {foreach $organizations as $org}
+                            <option value="{$org.id|escape}">{$org.label|escape}</option>
+                        {/foreach}
+                        <option value="new"{if !$organizations} selected{/if}>{$text->t('sslConfigOrgNew')}</option>
+                    </select>
+                    <p class="help-block">{$text->t('sslConfigOrgChooseHelp')} <a href="{$organizationsUrl|escape}" target="_blank" rel="noopener">{$text->t('sslConfigOrgManage')}</a></p>
                 </div>
+                <div id="org_new_fields"{if $organizations} style="display:none;"{/if}>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="org_name">{$text->t('sslConfigOrgName')} <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="org_name" maxlength="255" value="{if $client}{$client->companyname|escape}{/if}">
+                                <p class="help-block">{$text->t('sslConfigOrgNameHelp')}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="org_assumed_name">{$text->t('orgAssumedName')}</label>
+                                <input type="text" class="form-control" id="org_assumed_name" maxlength="255" value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="org_division">{$text->t('orgDivision')}</label>
+                                <input type="text" class="form-control" id="org_division" maxlength="64" value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="org_duns">{$text->t('orgDuns')}</label>
+                                <input type="text" class="form-control" id="org_duns" maxlength="11" value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="org_phone">{$text->t('orgPhone')} <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="org_phone" maxlength="32" value="{if $client}{$client->phonenumber|escape}{/if}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="org_address_line_1">{$text->t('sslConfigAddress')} <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="org_address_line_1" maxlength="255" value="{if $client}{$client->address1|escape}{/if}">
+                            </div>
+                            <div class="form-group">
+                                <label for="org_address_line_2">{$text->t('orgAddress2')}</label>
+                                <input type="text" class="form-control" id="org_address_line_2" maxlength="255" value="{if $client}{$client->address2|escape}{/if}">
+                            </div>
+                            <div class="form-group">
+                                <label for="org_city">{$text->t('sslConfigCity')} <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="org_city" maxlength="128" value="{if $client}{$client->city|escape}{/if}">
+                            </div>
+                            <div class="form-group">
+                                <label for="org_region">{$text->t('sslConfigRegion')}</label>
+                                <input type="text" class="form-control" id="org_region" maxlength="128" value="{if $client}{$client->state|escape}{/if}">
+                            </div>
+                            <div class="form-group">
+                                <label for="org_postal_code">{$text->t('sslConfigPostalcode')}</label>
+                                <input type="text" class="form-control" id="org_postal_code" maxlength="32" value="{if $client}{$client->postcode|escape}{/if}">
+                            </div>
+                            <div class="form-group">
+                                <label for="org_country">{$text->t('sslConfigCountry')} <span class="text-danger">*</span></label>
+                                <select class="form-control" id="org_country">
+                                    {foreach $countries as $code => $name}
+                                        <option value="{$code|escape}" {if $code == $clientCountry}selected{/if}>{$name|escape}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h4 class="tssggs-org__contact">{$text->t('sslConfigOrgContact')}</h4>
             </div>
             {/if}
             <div class="col-md-6">
@@ -403,10 +469,11 @@
                     <input type="text" class="form-control" id="admin_phone" value="{if $client}{$client->phonenumber|escape}{/if}">
                 </div>
                 <div class="form-group">
-                    <label>{$text->t('sslConfigTitle')}</label>
+                    <label>{$text->t('sslConfigTitle')}{if $certTypeConfig == 'OV'} <span class="text-danger">*</span>{/if}</label>
                     <input type="text" class="form-control" id="admin_title" value="">
                 </div>
             </div>
+            {if $certTypeConfig != 'OV'}
             <div class="col-md-6">
                 <div class="form-group">
                     <label>{$text->t('sslConfigAddress')}</label>
@@ -433,6 +500,7 @@
                     </select>
                 </div>
             </div>
+            {/if}
         </div>
     </div>
     {/if}
@@ -797,6 +865,10 @@
         $('html, body').animate({ scrollTop: 0 }, 300);
     }
 
+    $('#org_choice').on('change', function () {
+        $('#org_new_fields').toggle($(this).val() === 'new');
+    });
+
     $('#btn-submit-ssl-config').on('click', function () {
         var btn         = $(this);
         var installType = $('#install_type').val();
@@ -838,7 +910,7 @@
             'admin_email':        $('#admin_email').val(),
             'admin_phone':        $('#admin_phone').val(),
             'admin_title':        $('#admin_title').val(),
-            'admin_organization': $('#admin_organization').length ? $('#admin_organization').val() : '',
+            'org_choice':         $('#org_choice').length ? $('#org_choice').val() : '',
             'admin_addressline1': $('#admin_addressline1').val(),
             'admin_city':         $('#admin_city').val(),
             'admin_region':       $('#admin_region').val(),
@@ -846,6 +918,12 @@
             'admin_country':      $('#admin_country').val(),
             'agreement':          $('#tssggs_agreement').is(':checked') ? 1 : 0
         };
+        // a new organisation (OV / EV): its fields go with the order and into the client's list
+        if ($('#org_choice').length && $('#org_choice').val() === 'new') {
+            $.each(['name', 'assumed_name', 'division', 'duns', 'address_line_1', 'address_line_2', 'city', 'region', 'postal_code', 'country', 'phone'], function (i, field) {
+                postData['org_' + field] = $('#org_' + field).val() || '';
+            });
+        }
 
         if (installType === 'autoinstall') {
             var mainDomain = $('#main_domain').val();

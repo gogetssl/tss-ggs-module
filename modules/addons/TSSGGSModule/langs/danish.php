@@ -1758,3 +1758,11 @@ $_LANG['admin.kernel.saved'] = 'Indstillingerne er gemt.';
 $_LANG['admin.settings.index.providers.ssl_settings_provider.fixedDetailsRequired'] = 'Faste tekniske oplysninger er slået til: udfyld alle felter for den tekniske kontakt, også landet.';
 $_LANG['admin.menu.logs'] = 'Logfiler';
 $_LANG['admin.breadcrumbs.Logs'] = 'Logfiler';
+
+// OV / EV organisations of the client (M-08)
+$_LANG['admin.organizations.title'] = 'OV / EV-organisationer';
+$_LANG['admin.organizations.name'] = 'Organisation';
+$_LANG['admin.organizations.location'] = 'By, land';
+$_LANG['admin.organizations.digicertId'] = 'DigiCert-ID';
+$_LANG['admin.organizations.validations'] = 'Valideringer';
+$_LANG['admin.organizations.notSubmitted'] = 'ikke indsendt endnu';

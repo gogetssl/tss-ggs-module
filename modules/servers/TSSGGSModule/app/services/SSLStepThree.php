@@ -313,6 +313,11 @@ class SSLStepThree
 
     public function prepareContactOrganization($params)
     {
+        // an organisation of the client's list (M-08, ClientOrganizations::forOrder): its DigiCert ID or its details
+        if(!empty($params['organization_payload']) && is_array($params['organization_payload']))
+        {
+            return $params['organization_payload'];
+        }
         $phone = str_replace([' ', '-', '(', ')','.'], '', $params['phonenumber']);
         return [
             'name' => self::organizationName($params),

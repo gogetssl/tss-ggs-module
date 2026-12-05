@@ -58,6 +58,12 @@ class ClientSecondarySidebar
                     'order' => $order++,
                 ]);
             }
+            // the client's OV / EV organisations (M-08)
+            $menu->addChild('tssggsSsl_organizations', [
+                'label' => html_entity_decode(\TSSGGSModule\App\ClientArea\SslPages::organizationTexts()['myOrganizations'], ENT_QUOTES, 'UTF-8'),
+                'uri'   => 'index.php?m=TSSGGSModule&page=organizations',
+                'order' => $order++,
+            ]);
             if(\TSSGGSModule\App\Libs\Support\GeneralSettings::enabled('sslTools'))
             {
                 $menu->addChild('tssggsSsl_tools', [
