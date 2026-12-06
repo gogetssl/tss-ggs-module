@@ -1758,3 +1758,26 @@ $_LANG['admin.kernel.saved'] = 'Indstillingerne er gemt.';
 $_LANG['admin.settings.index.providers.ssl_settings_provider.fixedDetailsRequired'] = 'Faste tekniske oplysninger er slået til: udfyld alle felter for den tekniske kontakt, også landet.';
 $_LANG['admin.menu.logs'] = 'Logfiler';
 $_LANG['admin.breadcrumbs.Logs'] = 'Logfiler';
+
+// OV / EV organisations of the client (M-08)
+$_LANG['admin.organizations.title'] = 'OV / EV-organisationer';
+$_LANG['admin.organizations.name'] = 'Organisation';
+$_LANG['admin.organizations.location'] = 'By, land';
+$_LANG['admin.organizations.digicertId'] = 'DigiCert-ID';
+$_LANG['admin.organizations.validations'] = 'Valideringer';
+$_LANG['admin.organizations.notSubmitted'] = 'ikke indsendt endnu';
+// OV / EV organisations: link a DigiCert organization (M-08)
+$_LANG['admin.organizations.noTss'] = 'TheSSLStore er ikke forbundet: DigiCert-organisationer kan kun tilknyttes med TheSSLStore-adgangsoplysninger.';
+$_LANG['admin.organizations.noClient'] = 'Kunden blev ikke fundet.';
+$_LANG['admin.organizations.idRequired'] = 'Angiv DigiCert-organisationens ID.';
+$_LANG['admin.organizations.alreadyLinked'] = 'Kunden har allerede DigiCert-organisation #:id.';
+$_LANG['admin.organizations.notAtDigicert'] = 'DigiCert-organisation #:id kunne ikke læses: :error';
+$_LANG['admin.organizations.linked'] = '":name" er føjet til kundens organisationer.';
+$_LANG['admin.organizations.alsoLinked'] = 'Den samme organisation er også på listen hos kunde :clients.';
+$_LANG['admin.organizations.removed'] = 'Organisationen er fjernet fra kundens liste. Den forbliver hos DigiCert.';
+$_LANG['admin.organizations.notFound'] = 'Organisationen blev ikke fundet.';
+$_LANG['admin.organizations.remove'] = 'Fjern';
+$_LANG['admin.organizations.removeConfirm'] = 'Fjern denne organisation fra kundens liste? Den forbliver hos DigiCert.';
+$_LANG['admin.organizations.linkLabel'] = 'Tilknyt en DigiCert-organisation (TheSSLStore :mode), ID:';
+$_LANG['admin.organizations.link'] = 'Tilknyt';
+$_LANG['admin.organizations.linkHelp'] = 'Føjer en organisation, der allerede findes hos DigiCert, til denne kundes liste, f.eks. når en ny organisation med samme navn afvises. Kunden vælger den derefter ved OV- og EV-ordrer.';

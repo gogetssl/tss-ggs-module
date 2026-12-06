@@ -19,6 +19,7 @@ use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
 use TSSGGSModule\App\Models\RemoteProduct;
 use TSSGGSModule\App\Repositories\Whmcs\AddonModuleRepository;
 use TSSGGSModule\App\Repositories\Whmcs\ProductRepository;
+use TSSGGSModule\App\Libs\Certificates\ClientOrganizations;
 use WHMCS\Database\Capsule;
 
 /**
@@ -248,6 +249,14 @@ trait SslConfigurationActions
         }
         $vars['csrfToken']          = \generate_token('plain');
         $vars['agreement']          = CertificateService::agreement($params['packageid']);
+        // OV / EV: the client's own organisations to pick from, or a new one (M-08)
+        $vars['organizations']      = $settings['validation'] === 'DV' ? [] : array_map(function($organization) {
+            return [
+                'id'      => (int)$organization->id,
+                'label'   => trim($organization->name . ($organization->city !== '' || $organization->country !== '' ? ' (' . trim($organization->city . ', ' . $organization->country, ', ') . ')' : '')),
+            ];
+        }, ClientOrganizations::forClient($userId));
+        $vars['organizationsUrl']   = 'index.php?m=TSSGGSModule&page=organizations';
 
         // the order and billing card, and the line under the product name
         $service  = \WHMCS\Database\Capsule::table('tblhosting')->where('id', (int)$serviceId)->first();
@@ -664,13 +673,7 @@ trait SslConfigurationActions
                 'state'       => isset($input['admin_region']) ? trim($input['admin_region']) : '',
                 'postcode'    => isset($input['admin_postalcode']) ? trim($input['admin_postalcode']) : '',
                 'country'     => isset($input['admin_country']) ? strtoupper(trim($input['admin_country'])) : '',
-                // OV / EV: the organization the certificate is issued to (SSLStepThree::prepareContactOrganization)
-                'organization_name' => isset($input['admin_organization']) ? trim($input['admin_organization']) : '',
             ];
-            if($settings['validation'] !== 'DV' && $contact['organization_name'] === '')
-            {
-                throw new \Exception(Text::get('sslConfigOrgNameRequired'));
-            }
             foreach(['firstname', 'lastname', 'email', 'phonenumber'] as $requiredField)
             {
                 if(empty($contact[$requiredField]))
@@ -680,8 +683,17 @@ trait SslConfigurationActions
             }
         }
 
+        // ---- Organisation of an OV / EV order: one of the client's list, or a new one added to it (M-08) ----
+        $organizationPayload = null;
+        if($settings['validation'] !== 'DV')
+        {
+            $organizationPayload = $this->organizationForOrder($input, $userId, $params['packageid'], $settings['validation'], $contact);
+            $contact['organization_name'] = (string)($organizationPayload['name'] ?? '');
+        }
+
         // ---- Place the order (same path as WHMCS configuressl.php step three) ----
         $stepParams = array_merge($params, $contact, [
+            'organization_payload' => $organizationPayload,
             'csr'         => $csrCode,
             'method'      => $method,
             'approver'    => $approver,
@@ -767,5 +779,56 @@ trait SslConfigurationActions
         }
 
         return $response;
+    }
+
+    /**
+     * contacts.organization of the order (M-08): the organisation the client picked from their own list (any other ID
+     * is refused), or the new one entered on the form - saved to the list first, so it is there for the next order
+     * even when this one fails. TheSSLStore DigiCert products get the DigiCert organisation's ID.
+     */
+    private function organizationForOrder(array $input, int $userId, $packageId, string $validation, array $contact): array
+    {
+        $choice        = isset($input['org_choice']) ? (string)$input['org_choice'] : 'new';
+        try
+        {
+            if($choice !== 'new')
+            {
+                $organization = ClientOrganizations::find($userId, (int)$choice);
+                if(!$organization)
+                {
+                    throw new \InvalidArgumentException(\TSSGGSModule\App\Libs\Support\ClientText::get('orgNotFound', 'The organization was not found.'));
+                }
+            }
+            else
+            {
+                $fields = [];
+                foreach(ClientOrganizations::FIELDS as $field)
+                {
+                    $fields[$field] = isset($input['org_' . $field]) ? (string)$input['org_' . $field] : '';
+                }
+                $organization = ClientOrganizations::save($userId, $fields, $this->organizationContact($contact));
+            }
+
+            $configProduct = (new ProductRepository())->forNewOrder($packageId);
+            $payload       = ClientOrganizations::forOrder($organization, (string)$configProduct['provider'], (string)$configProduct['product_id'], $validation, $this->organizationContact($contact));
+        }
+        catch(\InvalidArgumentException $e)
+        {
+            throw new \Exception($e->getMessage());
+        }
+
+        return $payload + ['name' => (string)$organization->name];
+    }
+
+    /** the order's administrator as the organisation's contact at DigiCert */
+    private function organizationContact(array $contact): array
+    {
+        return [
+            'first_name' => (string)($contact['firstname'] ?? ''),
+            'last_name'  => (string)($contact['lastname'] ?? ''),
+            'email'      => (string)($contact['email'] ?? ''),
+            'title'      => (string)($contact['jobtitle'] ?? ''),
+            'phone'      => (string)($contact['phonenumber'] ?? ''),
+        ];
     }
 }

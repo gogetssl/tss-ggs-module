@@ -31,6 +31,7 @@ class Schema
         7 => ['autoInstallReportTable', 'AutoInstallReport table'],
         8 => ['autoInstallQueueTables', 'AutoInstallQueue and AutoInstallLogs tables'],
         9 => ['markLogosTable', 'MarkLogos table (logos of mark certificates)'],
+        10 => ['organizationsTable', 'Organizations table (OV / EV organisations of each client, M-08)'],
     ];
 
     const SETTING = 'schema_version';
@@ -222,6 +223,38 @@ class Schema
             $table->string('sha256', 64);
             $table->string('source', 16)->default('gateway');
             $table->dateTime('updated_at');
+        });
+    }
+
+    protected static function organizationsTable(): bool
+    {
+        return self::createTable(Edition::table('Organizations'), function($table) {
+            $table->increments('id');
+            $table->integer('client_id')->index();
+            $table->string('name', 255);
+            $table->string('assumed_name', 255)->default('');
+            $table->string('division', 64)->default('');
+            $table->string('duns', 16)->default('');
+            $table->string('address_line_1', 255)->default('');
+            $table->string('address_line_2', 255)->default('');
+            $table->string('city', 128)->default('');
+            $table->string('region', 128)->default('');
+            $table->string('postal_code', 32)->default('');
+            $table->string('country', 2)->default('');
+            $table->string('phone', 32)->default('');
+            $table->text('contact')->nullable();
+            $table->integer('remote_id')->default(0);
+            $table->boolean('remote_sandbox')->default(false);
+            // removed from the client's list while it exists at DigiCert: kept hidden, so the legacy takeover does not
+            // bring it back and linking it again shows it again
+            $table->boolean('hidden')->default(false);
+            $table->string('status', 32)->default('');
+            $table->text('validations')->nullable();
+            $table->integer('checked_at')->default(0);
+            $table->string('source', 16)->default('client');
+            $table->dateTime('created_at');
+            $table->dateTime('updated_at');
+            $table->index(['remote_id', 'remote_sandbox']);
         });
     }
 

@@ -5,6 +5,8 @@ namespace TSSGGSModule\App\ClientArea;
 use TSSGGSModule\Server\Text;
 use TSSGGSModule\App\Libs\Certificates\ClientSslSummary;
 use TSSGGSModule\App\Libs\Support\GeneralSettings;
+use TSSGGSModule\App\Libs\Support\ClientText;
+use TSSGGSModule\App\Libs\Certificates\ClientOrganizations;
 
 /**
  * Client area pages of the addon (index.php?m=TSSGGSModule): the client's SSL certificates filtered like the
@@ -21,6 +23,10 @@ class SslPages
         if(isset($request['page']) && $request['page'] === 'tools' && GeneralSettings::enabled('sslTools'))
         {
             return self::tools();
+        }
+        if(isset($request['page']) && $request['page'] === 'organizations')
+        {
+            return self::organizations($request);
         }
 
         $userId  = isset($_SESSION['uid']) ? (int)$_SESSION['uid'] : 0;
@@ -157,6 +163,177 @@ class SslPages
             'forcessl'     => false,
             'vars'         => $vars,
         ];
+    }
+
+    /**
+     * "My organizations" (M-08): the OV / EV organisations of the signed-in client - only their own, every change
+     * checks the owner (ClientOrganizations). Add, change (until the organisation is at the certificate authority),
+     * remove from the list; the validation status of a TheSSLStore DigiCert organisation is read from the gateway.
+     */
+    protected static function organizations(array $request)
+    {
+        $userId = isset($_SESSION['uid']) ? (int)$_SESSION['uid'] : 0;
+        $vars   = [
+            'moduleUrl' => self::MODULE_URL,
+            'token'     => function_exists('generate_token') ? \generate_token('plain') : '',
+            't'         => self::organizationTexts(),
+            'error'     => '',
+            'success'   => '',
+            'form'      => null,
+            'countries' => self::countries(),
+        ];
+
+        $editId = isset($request['edit']) ? (int)$request['edit'] : 0;
+        if($_SERVER['REQUEST_METHOD'] === 'POST' && $userId > 0)
+        {
+            $action = isset($_POST['action']) ? (string)$_POST['action'] : '';
+            $id     = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+            try
+            {
+                if(!\TSSGGSModule\App\Libs\Support\CsrfToken::valid(isset($_POST['token']) ? $_POST['token'] : ''))
+                {
+                    throw new \InvalidArgumentException(ClientText::get('toolsPageExpired', 'The page expired - reload it and try again.'));
+                }
+                if($action === 'delete')
+                {
+                    if(!ClientOrganizations::delete($userId, $id))
+                    {
+                        throw new \InvalidArgumentException(ClientText::get('orgNotFound', 'The organization was not found.'));
+                    }
+                    $vars['success'] = $vars['t']['removed'];
+                }
+                elseif($action === 'save')
+                {
+                    ClientOrganizations::save($userId, self::postedGroup('org_', ClientOrganizations::FIELDS), self::postedGroup('contact_', ClientOrganizations::CONTACT_FIELDS), $id);
+                    $vars['success'] = $vars['t']['saved'];
+                    $editId          = 0;
+                }
+            }
+            catch(\InvalidArgumentException $e)
+            {
+                $vars['error'] = $e->getMessage();
+                // the form stays filled in
+                if($action === 'save')
+                {
+                    $vars['form'] = ['id' => $id] + self::postedGroup('org_', ClientOrganizations::FIELDS) + ['contact' => self::postedGroup('contact_', ClientOrganizations::CONTACT_FIELDS)];
+                }
+            }
+        }
+
+        $rows = [];
+        foreach(ClientOrganizations::forClient($userId) as $organization)
+        {
+            $organization = ClientOrganizations::refresh($organization);
+            $rows[]       = [
+                'id'          => (int)$organization->id,
+                'name'        => (string)$organization->name,
+                'assumedName' => (string)$organization->assumed_name,
+                'address'     => implode(', ', array_filter([(string)$organization->address_line_1, (string)$organization->address_line_2, (string)$organization->city, (string)$organization->region, (string)$organization->postal_code, (string)$organization->country], 'strlen')),
+                'phone'       => (string)$organization->phone,
+                'submitted'   => (int)$organization->remote_id > 0,
+                'status'      => strtolower((string)$organization->status),
+                'validations' => ClientOrganizations::validationSummary((array)$organization->validations),
+            ];
+            if($editId === (int)$organization->id && $vars['form'] === null && (int)$organization->remote_id === 0)
+            {
+                $vars['form'] = ['id' => (int)$organization->id] + ClientOrganizations::clean($organization->toArray()) + ['contact' => ClientOrganizations::cleanContact((array)$organization->contact)];
+            }
+        }
+        $vars['organizations'] = $rows;
+        $vars['showForm']      = $vars['form'] !== null || isset($request['add']) || !$rows;
+        if($vars['form'] === null)
+        {
+            $vars['form'] = self::emptyOrganizationForm($userId);
+        }
+
+        $title = html_entity_decode($vars['t']['title'], ENT_QUOTES, 'UTF-8');
+
+        return [
+            'pagetitle'    => $title,
+            'breadcrumb'   => [self::MODULE_URL . '&page=organizations' => $title],
+            'templatefile' => 'templates/clientarea/organizations',
+            'requirelogin' => true,
+            'forcessl'     => false,
+            'vars'         => $vars,
+        ];
+    }
+
+    /** a new organisation's form, filled in from the client's profile */
+    protected static function emptyOrganizationForm(int $userId): array
+    {
+        $client = $userId > 0 ? \WHMCS\Database\Capsule::table('tblclients')->where('id', $userId)->first() : null;
+        $value  = function($field) use ($client) {
+            return $client ? trim((string)$client->{$field}) : '';
+        };
+
+        return [
+            'id'             => 0,
+            'name'           => $value('companyname'),
+            'assumed_name'   => '',
+            'division'       => '',
+            'duns'           => '',
+            'address_line_1' => $value('address1'),
+            'address_line_2' => $value('address2'),
+            'city'           => $value('city'),
+            'region'         => $value('state'),
+            'postal_code'    => $value('postcode'),
+            'country'        => strtoupper($value('country')),
+            'phone'          => $value('phonenumber'),
+            'contact'        => [
+                'first_name' => $value('firstname'),
+                'last_name'  => $value('lastname'),
+                'email'      => $value('email'),
+                'title'      => '',
+                'phone'      => $value('phonenumber'),
+            ],
+        ];
+    }
+
+    /** posted fields with a prefix: org_name => name */
+    protected static function postedGroup(string $prefix, array $fields): array
+    {
+        $values = [];
+        foreach($fields as $field)
+        {
+            $values[$field] = isset($_POST[$prefix . $field]) && is_scalar($_POST[$prefix . $field]) ? trim((string)$_POST[$prefix . $field]) : '';
+        }
+
+        return $values;
+    }
+
+    /** code => name, from WHMCS's country list */
+    protected static function countries(): array
+    {
+        $file      = (defined('ROOTDIR') ? ROOTDIR : dirname(__DIR__, 5)) . DIRECTORY_SEPARATOR . 'resources' . DIRECTORY_SEPARATOR . 'country' . DIRECTORY_SEPARATOR . 'dist.countries.json';
+        $countries = [];
+        $decoded   = is_file($file) ? json_decode((string)file_get_contents($file), true) : null;
+        foreach(is_array($decoded) ? $decoded : [] as $code => $country)
+        {
+            $countries[$code] = isset($country['name']) ? (string)$country['name'] : (string)$code;
+        }
+        asort($countries);
+
+        return $countries;
+    }
+
+    const ORGANIZATION_TEXTS = ['title', 'intro', 'add', 'edit', 'save', 'cancel', 'remove', 'removeConfirm', 'removed', 'saved', 'none',
+                                'name', 'assumedName', 'division', 'duns', 'address1', 'address2', 'city', 'region', 'postalCode', 'country',
+                                'phone', 'contact', 'contactIntro', 'firstName', 'lastName', 'email', 'jobTitle', 'address', 'status',
+                                'notSubmitted', 'submittedLocked', 'status_pending', 'status_validated', 'status_active', 'status_expired',
+                                'status_rejected', 'status_inactive', 'myOrganizations'];
+
+    /** Texts of "My organizations" ($_LANG['organizations'] of the server module language files) */
+    public static function organizationTexts()
+    {
+        self::bootLang();
+
+        $texts = [];
+        foreach(self::ORGANIZATION_TEXTS as $key)
+        {
+            $texts[$key] = Text::get('organizations', $key);
+        }
+
+        return $texts;
     }
 
     /**

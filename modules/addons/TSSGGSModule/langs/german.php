@@ -1756,3 +1756,26 @@ $_LANG['admin.kernel.saved'] = 'Einstellungen gespeichert.';
 $_LANG['admin.settings.index.providers.ssl_settings_provider.fixedDetailsRequired'] = 'Feste technische Kontaktdaten sind eingeschaltet: Füllen Sie alle Felder des technischen Kontakts aus, einschließlich des Landes.';
 $_LANG['admin.menu.logs'] = 'Logs';
 $_LANG['admin.breadcrumbs.Logs'] = 'Logs';
+
+// OV / EV organisations of the client (M-08)
+$_LANG['admin.organizations.title'] = 'OV / EV-Organisationen';
+$_LANG['admin.organizations.name'] = 'Organisation';
+$_LANG['admin.organizations.location'] = 'Ort, Land';
+$_LANG['admin.organizations.digicertId'] = 'DigiCert-ID';
+$_LANG['admin.organizations.validations'] = 'Prüfungen';
+$_LANG['admin.organizations.notSubmitted'] = 'noch nicht übermittelt';
+// OV / EV organisations: link a DigiCert organization (M-08)
+$_LANG['admin.organizations.noTss'] = 'TheSSLStore ist nicht verbunden: DigiCert-Organisationen können nur mit TheSSLStore-Zugangsdaten verknüpft werden.';
+$_LANG['admin.organizations.noClient'] = 'Der Kunde wurde nicht gefunden.';
+$_LANG['admin.organizations.idRequired'] = 'Geben Sie die ID der DigiCert-Organisation ein.';
+$_LANG['admin.organizations.alreadyLinked'] = 'Der Kunde hat die DigiCert-Organisation #:id bereits.';
+$_LANG['admin.organizations.notAtDigicert'] = 'Die DigiCert-Organisation #:id konnte nicht gelesen werden: :error';
+$_LANG['admin.organizations.linked'] = '":name" wurde den Organisationen des Kunden hinzugefügt.';
+$_LANG['admin.organizations.alsoLinked'] = 'Dieselbe Organisation ist auch in der Liste von Kunde :clients.';
+$_LANG['admin.organizations.removed'] = 'Die Organisation wurde aus der Liste des Kunden entfernt. Bei DigiCert bleibt sie bestehen.';
+$_LANG['admin.organizations.notFound'] = 'Die Organisation wurde nicht gefunden.';
+$_LANG['admin.organizations.remove'] = 'Entfernen';
+$_LANG['admin.organizations.removeConfirm'] = 'Diese Organisation aus der Liste des Kunden entfernen? Bei DigiCert bleibt sie bestehen.';
+$_LANG['admin.organizations.linkLabel'] = 'DigiCert-Organisation verknüpfen (TheSSLStore :mode), ID:';
+$_LANG['admin.organizations.link'] = 'Verknüpfen';
+$_LANG['admin.organizations.linkHelp'] = 'Fügt eine bei DigiCert bereits vorhandene Organisation der Liste dieses Kunden hinzu, z. B. wenn eine neue Organisation mit demselben Namen abgelehnt wird. Der Kunde wählt sie dann bei OV- und EV-Bestellungen.';

@@ -205,6 +205,16 @@ trait TlsOrders
         return (array)$this->call('/organizations/' . (int)$organizationId);
     }
 
+    /**
+     * POST /organizations (TheSSLStore only, GoGetSSL answers GEX-1): creates a DigiCert organisation and submits it
+     * for the validations asked ([{category, type}]); answers {id, validations}. The id goes into an order as
+     * contacts.organization.id.
+     */
+    public function createOrganization(array $organization)
+    {
+        return (array)$this->call('/organizations', $organization, 'POST');
+    }
+
     public function getOrder($order_id, $serviceId = false)
     {
 
