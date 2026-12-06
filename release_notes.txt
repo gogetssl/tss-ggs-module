@@ -1,3 +1,24 @@
+2.9.0 (2026-12-06)
+OV / EV organizations per client
+- Each client now has their own list of organizations. On an OV or EV
+  order the SSL configuration form offers the client's organizations,
+  or "Add a new organization" with the organization details and its
+  contact. A new one is saved to the list for the next order.
+- New client area page "My Organizations" (link in the side menu): add
+  organizations, edit them until they are used on an order, remove
+  them.
+- TheSSLStore DigiCert OV / EV orders: the organization is created at
+  DigiCert once, with only the validation the ordered product needs,
+  and later orders reuse it by its DigiCert ID. Its validation status
+  is shown in the list. Other products send the organization details
+  with the order, as before.
+- Organizations saved by the previous TheSSLStore module are taken
+  over into the client's list automatically.
+- Admin area, client summary: an "OV / EV organizations" box lists the
+  client's organizations, removes one from the list (it stays at
+  DigiCert) and links an organization that already exists at DigiCert
+  by its ID (when TheSSLStore is connected).
+
 2.8.0 (2026-12-04)
 Protection against double orders
 - When an order request gets no answer (time-out or a vendor outage),
