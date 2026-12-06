@@ -1,3 +1,14 @@
+2.9.1 (2026-12-06)
+Subscriptions status sync
+- The SSL Certificates cron now also reads again every ACME and
+  Plan + Automate (AutoInstall SSL) subscription that the vendor
+  reports as changed: details, links and EAB keys are updated without
+  waiting for the client or the admin to open the service.
+GoGetSSL Module: releases and wiki
+- The GoGetSSL Module now checks for updates and links its release
+  page and wiki at github.com/gogetssl/whmcs (the old
+  gogetssl/whmcs-module repository was removed).
+
 2.9.0 (2026-12-06)
 OV / EV organizations per client
 - Each client now has their own list of organizations. On an OV or EV
