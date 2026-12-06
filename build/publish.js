@@ -13,7 +13,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const REPOS = { tss: 'thestores/whmcs', ggs: 'gogetssl/whmcs-module' };
+const REPOS = { tss: 'thestores/whmcs', ggs: 'gogetssl/whmcs' };
 const root = path.resolve(__dirname, '..');
 
 function fail(message) {

@@ -24,7 +24,7 @@ class Edition
             'name'        => 'GoGetSSL Module',
             'brand'       => 'GoGetSSL',
             'tablePrefix' => 'GGSModule',
-            'releaseRepo' => 'gogetssl/whmcs-module',   // GitHub releases the module updates from (App\Libs\Update)
+            'releaseRepo' => 'gogetssl/whmcs',   // GitHub releases the module updates from (App\Libs\Update)
             'cdnDir'      => 'ggsmodule',               // https://ggssl.com/cdn/releases/<cdnDir>/ (fallback copy)
             'description' => 'GoGetSSL Module for WHMCS: sell and manage SSL/TLS certificates, ACME and AutoInstall SSL subscriptions and other security products.',
         ],
@@ -86,7 +86,7 @@ class Edition
     const BRANDS = [self::GGS => 'GoGetSSL', self::TSS => 'TheSSLStore'];
 
     /** The documentation (Wiki) of each edition - SAMPLE addresses until the Wikis are published */
-    const WIKI = [self::GGS => 'https://github.com/gogetssl/whmcs-module/wiki', self::TSS => 'https://github.com/thesslstore/whmcs-plugin/wiki'];
+    const WIKI = [self::GGS => 'https://github.com/gogetssl/whmcs/wiki', self::TSS => 'https://github.com/thesslstore/whmcs-plugin/wiki'];
 
     public static function wiki()
     {
