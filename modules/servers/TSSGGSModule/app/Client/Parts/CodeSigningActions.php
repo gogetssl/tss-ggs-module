@@ -71,9 +71,9 @@ trait CodeSigningActions
         $vars['csOrderedAt']     = $this->smimeDate($stored['orderedAt'] ?? '');
         $vars['csTokenInitCode'] = (string)($stored['tokenInitCode'] ?? '');
         $vars['csTrackingUrl']   = (string)($stored['trackingUrl'] ?? '');
-        // migrated from the legacy TheSSLStore module: enrolment page (invite order) and DigiCert token set-up page
+        // enrolment page of a migrated TheSSLStore invite order; set-up page of the shipped token
         $vars['csEnrollmentLink'] = $status === 'invited' ? (string)($stored['enrollmentLink'] ?? '') : '';
-        $vars['csTokenSetupLink'] = $status === 'active' ? (string)($stored['tokenSetupLink'] ?? '') : '';
+        $vars['csTokenSetupLink'] = $status === 'active' ? CodeSigningService::tokenSetupLink($serviceId, $stored) : '';
         $vars                    = $this->gatewayRenewalVars(CodeSigningService::class, $serviceId, $stored, $input, $vars);
 
         return ['tpl' => 'home_codesigning', 'vars' => $vars];
