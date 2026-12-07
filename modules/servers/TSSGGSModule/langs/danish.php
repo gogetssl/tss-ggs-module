@@ -1302,6 +1302,7 @@ $_LANG['serverCA']['home']['leiTransferUnavailable'] = 'En LEI kan ikke overfør
 $_LANG['serverCA']['home']['leiTransferBadNumber'] = 'Indtast den juridiske enheds LEI-kode på 20 tegn (for eksempel 529900T8BM49AURSDO55).';
 $_LANG['serverCA']['home']['leiTransferNotFound'] = 'LEI\'en %s findes ikke i GLEIF-registret. Kontrollér koden.';
 $_LANG['serverCA']['home']['leiTransferNotTransferable'] = 'LEI\'en %1$s kan ikke overføres: GLEIF angiver den som %2$s.';
+$_LANG['serverCA']['home']['leiTransferAlreadyManaged'] = 'LEI\'en %s administreres allerede af den LEI-udsteder, vi arbejder med, og kan derfor ikke overføres. Hvis du skal forny den, så kontakt venligst support.';
 $_LANG['serverCA']['home']['leiTransferredSuccessfully'] = 'Overførslen af din LEI er bestilt.';
 $_LANG['serverCA']['home']['leiInfoTransferProcessing'] = 'LEI-udstederen importerer din LEI. Det tager normalt et par dage; underskriveren kan blive kontaktet via e-mail eller telefon.';
 $_LANG['serverCA']['home']['leiInfoTransferred'] = 'Din LEI er overført og fornyet. Den administreres nu af os.';

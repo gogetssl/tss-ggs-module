@@ -291,7 +291,8 @@
                 if (r.lei) {
                     item.append('<br>').append($('<small class="text-warning"></small>').text('{$text->t('leiSearchHasLei')|escape:'javascript'}'.replace('%s', r.lei + (r.lei_status ? ' (' + r.lei_status + ')' : ''))));
                     {if $leiTransfer}
-                    if (['RETIRED', 'ANNULLED', 'DUPLICATE', 'MERGED', 'TRANSFERRED'].indexOf(String(r.lei_status || '').toUpperCase()) === -1) {
+                    if (['RETIRED', 'ANNULLED', 'DUPLICATE', 'MERGED', 'TRANSFERRED'].indexOf(String(r.lei_status || '').toUpperCase()) === -1
+                        && {$leiIssuerLous|json_encode}.indexOf(String(r.managing_lou || '').toUpperCase()) === -1) {
                         item.append('<br>').append($('<span role="button" tabindex="0" class="tssggs-btn" style="margin-top:6px;"></span>').attr('data-tssggs-lei-transfer', r.lei).text('{$text->t('leiSearchTransfer')|escape:'javascript'}'));
                     }
                     {/if}

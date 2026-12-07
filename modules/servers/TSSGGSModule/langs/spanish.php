@@ -1302,6 +1302,7 @@ $_LANG['serverCA']['home']['leiTransferUnavailable'] = 'Con este servicio no se 
 $_LANG['serverCA']['home']['leiTransferBadNumber'] = 'Introduzca el código LEI de 20 caracteres de la entidad jurídica (por ejemplo 529900T8BM49AURSDO55).';
 $_LANG['serverCA']['home']['leiTransferNotFound'] = 'El LEI %s no está en el registro GLEIF. Compruebe el código.';
 $_LANG['serverCA']['home']['leiTransferNotTransferable'] = 'El LEI %1$s no se puede transferir: GLEIF lo indica como %2$s.';
+$_LANG['serverCA']['home']['leiTransferAlreadyManaged'] = 'El LEI %s ya lo gestiona el emisor de LEI con el que trabajamos, por lo que no se puede transferir. Si necesita renovarlo, póngase en contacto con el soporte.';
 $_LANG['serverCA']['home']['leiTransferredSuccessfully'] = 'Se ha solicitado la transferencia de su LEI.';
 $_LANG['serverCA']['home']['leiInfoTransferProcessing'] = 'El emisor de LEI está importando su LEI. Normalmente tarda unos días; es posible que se contacte con el firmante por correo electrónico o teléfono.';
 $_LANG['serverCA']['home']['leiInfoTransferred'] = 'Su LEI se ha transferido y renovado. Ahora lo gestionamos nosotros.';

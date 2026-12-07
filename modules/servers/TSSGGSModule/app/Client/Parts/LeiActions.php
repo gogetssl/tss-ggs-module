@@ -100,6 +100,8 @@ trait LeiActions
         $vars['leiSearch']      = true;
         // an LEI issued elsewhere can be transferred instead of registered (not on a renewal: that renews our own LEI)
         $vars['leiTransfer']    = !$renewal && LeiService::transferProduct($serviceId) !== '';
+        // LEIs the vendor's own issuer already manages are not offered for transfer
+        $vars['leiIssuerLous']  = LeiService::issuerLous($serviceId);
         $vars['leiOpenCorporates'] = LeiCompanySearch::token() !== '';
         // the form: the last order's data (an order again after a rejection), else the client profile
         $vars['leiForm'] = [
@@ -173,10 +175,14 @@ trait LeiActions
             }
             // the gateway accepts any well-formed number and the issuer refuses an unknown one only later: GLEIF first
             $gleif   = LeiCompanySearch::lookup($leiNumber);
-            $refusal = LeiService::transferRefusal($gleif);
+            $refusal = LeiService::transferRefusal($gleif, LeiService::issuerLous($serviceId));
             if($refusal === 'leiTransferNotFound')
             {
                 throw new \Exception(sprintf($this->leiText('leiTransferNotFound', 'The LEI %s is not in the GLEIF register. Check the code.'), $leiNumber));
+            }
+            if($refusal === 'leiTransferAlreadyManaged')
+            {
+                throw new \Exception(sprintf($this->leiText('leiTransferAlreadyManaged', 'The LEI %s is already managed by the LEI issuer we work with, so it can not be transferred. If you need to renew it, please contact support.'), $leiNumber));
             }
             if($refusal !== null)
             {

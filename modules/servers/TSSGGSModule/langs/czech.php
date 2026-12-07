@@ -1302,6 +1302,7 @@ $_LANG['serverCA']['home']['leiTransferUnavailable'] = 'S touto službou nelze L
 $_LANG['serverCA']['home']['leiTransferBadNumber'] = 'Zadejte 20místný kód LEI právnické osoby (například 529900T8BM49AURSDO55).';
 $_LANG['serverCA']['home']['leiTransferNotFound'] = 'LEI %s není v registru GLEIF. Zkontrolujte kód.';
 $_LANG['serverCA']['home']['leiTransferNotTransferable'] = 'LEI %1$s nelze převést: GLEIF jej uvádí jako %2$s.';
+$_LANG['serverCA']['home']['leiTransferAlreadyManaged'] = 'LEI %s již spravuje vydavatel LEI, se kterým spolupracujeme, a proto jej nelze převést. Pokud jej potřebujete obnovit, kontaktujte prosím podporu.';
 $_LANG['serverCA']['home']['leiTransferredSuccessfully'] = 'Převod vašeho LEI byl objednán.';
 $_LANG['serverCA']['home']['leiInfoTransferProcessing'] = 'Vydavatel LEI importuje váš LEI. Obvykle to trvá několik dní; podepisující osoba může být kontaktována e-mailem nebo telefonem.';
 $_LANG['serverCA']['home']['leiInfoTransferred'] = 'Váš LEI byl převeden a obnoven. Nyní jej spravujeme my.';

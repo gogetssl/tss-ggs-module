@@ -38,6 +38,18 @@ class LeiTransferTest extends TestCase
         $this->assertSame('leiTransferNotTransferable', LeiService::transferRefusal(['lei' => 'X', 'lei_status' => 'annulled']));
     }
 
+    public function testAlreadyManagedByTheVendorsIssuer(): void
+    {
+        $rapidLei = LeiService::ISSUER_LOUS['GGS'];
+        $managed  = ['lei' => '984500Y98A72HFEF4B43', 'lei_status' => 'LAPSED', 'managing_lou' => '529900T8BM49AURSDO55'];
+        $other    = ['lei' => '5493001KJTIIGC8Y1R12', 'lei_status' => 'ISSUED', 'managing_lou' => '5493001KJTIIGC8Y1R12'];
+
+        $this->assertSame('leiTransferAlreadyManaged', LeiService::transferRefusal($managed, $rapidLei));
+        $this->assertNull(LeiService::transferRefusal($other, $rapidLei));
+        $this->assertNull(LeiService::transferRefusal($managed), 'no issuer known for the vendor: no check');
+        $this->assertSame('leiTransferNotTransferable', LeiService::transferRefusal(['lei_status' => 'RETIRED'] + $managed, $rapidLei), 'retired is the first reason');
+    }
+
     public function testSignatoryContactRequiredForTransfer(): void
     {
         $name = ['first_name' => 'John', 'last_name' => 'Doe'];

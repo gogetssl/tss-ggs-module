@@ -56,6 +56,12 @@ class LeiService extends GatewayOrderService
     const TRANSFER_PRODUCTS = ['GGS' => '165'];
     const TRANSFER_TERM     = 12;
 
+    /**
+     * GLEIF managing LOU (LEI issuer) of the vendor's LEIs: an LEI it already manages can not be transferred to it
+     * (the issuer refuses the import). GoGetSSL = RapidLEI, LOU Ubisecure Oy 529900T8BM49AURSDO55.
+     */
+    const ISSUER_LOUS = ['GGS' => ['529900T8BM49AURSDO55']];
+
     /** GLEIF registration statuses of an LEI that can not be transferred (the entity no longer exists / the LEI was replaced) */
     const NOT_TRANSFERABLE = ['RETIRED', 'ANNULLED', 'DUPLICATE', 'MERGED', 'TRANSFERRED'];
 
@@ -356,10 +362,20 @@ class LeiService extends GatewayOrderService
         return $rest === 1 ? $value : null;
     }
 
+    /** the vendor's own LEI issuers (GLEIF managing LOU numbers) for the service */
+    public static function issuerLous($serviceId)
+    {
+        $vendor = strtoupper((string)\TSSGGSModule\App\Libs\Gateway\CrossVendor::vendorOfService($serviceId));
+
+        return self::ISSUER_LOUS[$vendor] ?? [];
+    }
+
     /**
      * Whether the GLEIF record (LeiCompanySearch::lookup) can be transferred: null = yes, else the language key of the reason
+     *
+     * @param string[] $issuerLous the vendor's own LEI issuers (issuerLous()): an LEI they already manage is refused
      */
-    public static function transferRefusal($record)
+    public static function transferRefusal($record, array $issuerLous = [])
     {
         if($record === null)
         {
@@ -373,6 +389,10 @@ class LeiService extends GatewayOrderService
         if(in_array(strtoupper((string)($record['lei_status'] ?? '')), self::NOT_TRANSFERABLE, true))
         {
             return 'leiTransferNotTransferable';
+        }
+        if(in_array(strtoupper((string)($record['managing_lou'] ?? '')), array_map('strtoupper', $issuerLous), true))
+        {
+            return 'leiTransferAlreadyManaged';
         }
 
         return null;

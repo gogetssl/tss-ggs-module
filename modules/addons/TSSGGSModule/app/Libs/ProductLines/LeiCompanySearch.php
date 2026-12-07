@@ -64,6 +64,7 @@ class LeiCompanySearch
                 {
                     $result['lei']        = $entity['lei'];
                     $result['lei_status'] = $entity['lei_status'];
+                    $result['managing_lou'] = $entity['managing_lou'] ?? '';
                     unset($gleif[$key]);
                     break;
                 }
@@ -118,6 +119,7 @@ class LeiCompanySearch
                 ]),
                 'lei'        => '',
                 'lei_status' => '',
+                'managing_lou' => '',
             ];
         }
 
@@ -158,6 +160,7 @@ class LeiCompanySearch
                 ]),
                 'lei'        => (string)($record['attributes']['lei'] ?? ($record['id'] ?? '')),
                 'lei_status' => (string)($record['attributes']['registration']['status'] ?? ''),
+                'managing_lou' => strtoupper((string)($record['attributes']['registration']['managingLou'] ?? '')),
             ];
         }
 
