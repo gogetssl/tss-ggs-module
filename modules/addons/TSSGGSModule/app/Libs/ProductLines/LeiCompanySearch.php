@@ -64,6 +64,7 @@ class LeiCompanySearch
                 {
                     $result['lei']        = $entity['lei'];
                     $result['lei_status'] = $entity['lei_status'];
+                    $result['managing_lou'] = $entity['managing_lou'] ?? '';
                     unset($gleif[$key]);
                     break;
                 }
@@ -118,6 +119,7 @@ class LeiCompanySearch
                 ]),
                 'lei'        => '',
                 'lei_status' => '',
+                'managing_lou' => '',
             ];
         }
 
@@ -158,6 +160,7 @@ class LeiCompanySearch
                 ]),
                 'lei'        => (string)($record['attributes']['lei'] ?? ($record['id'] ?? '')),
                 'lei_status' => (string)($record['attributes']['registration']['status'] ?? ''),
+                'managing_lou' => strtoupper((string)($record['attributes']['registration']['managingLou'] ?? '')),
             ];
         }
 
@@ -226,7 +229,41 @@ class LeiCompanySearch
         return strtoupper($parts[0]) . (isset($parts[1]) && $parts[1] !== '' ? '-' . strtoupper($parts[1]) : '');
     }
 
-    protected static function get($url)
+    /**
+     * The GLEIF record of an LEI number (transfer check before ordering)
+     *
+     * @return array|null ['lei', 'legal_name', 'jurisdiction', 'country', 'lei_status', 'entity_status', 'managing_lou'],
+     *                    [] when GLEIF does not know the number, null when GLEIF did not answer
+     */
+    public static function lookup($leiNumber)
+    {
+        $leiNumber = strtoupper(trim((string)$leiNumber));
+        $code      = 0;
+        $data      = self::get(self::GLEIF . '/lei-records/' . rawurlencode($leiNumber), $code);
+        if($code === 404)
+        {
+            return [];
+        }
+        $record = (array)($data['data'] ?? []);
+        if(!$record)
+        {
+            return null;
+        }
+        $entity  = (array)($record['attributes']['entity'] ?? []);
+        $address = (array)($entity['legalAddress'] ?? []);
+
+        return [
+            'lei'           => strtoupper((string)($record['attributes']['lei'] ?? ($record['id'] ?? $leiNumber))),
+            'legal_name'    => self::plain((string)($entity['legalName']['name'] ?? '')),
+            'jurisdiction'  => strtoupper((string)($entity['jurisdiction'] ?? ($address['country'] ?? ''))),
+            'country'       => strtoupper((string)($address['country'] ?? '')),
+            'lei_status'    => strtoupper((string)($record['attributes']['registration']['status'] ?? '')),
+            'entity_status' => strtoupper((string)($entity['status'] ?? '')),
+            'managing_lou'  => (string)($record['attributes']['registration']['managingLou'] ?? ''),
+        ];
+    }
+
+    protected static function get($url, &$code = 0)
     {
         try
         {

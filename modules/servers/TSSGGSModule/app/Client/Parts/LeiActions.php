@@ -69,6 +69,8 @@ trait LeiActions
         $vars['leiNeedsConfirm'] = LeiService::needsConfirmation($stored);
         $vars['leiSigner']       = trim(($signer['first_name'] ?? '') . ' ' . ($signer['last_name'] ?? ''));
         $vars['leiIsRenewal']    = !empty($stored['isRenewal']);
+        $vars['leiIsTransfer']   = !empty($stored['isTransfer']);
+        $vars['leiTransferRefused'] = LeiService::transferRefused($stored);
         $vars['leiItemId']       = (int)($stored['itemId'] ?? 0);
         $vars['leiValidFrom']    = $this->smimeDate($stored['validFrom'] ?? '');
         $vars['leiValidTill']    = $this->smimeDate($stored['validTill'] ?? '');
@@ -96,6 +98,10 @@ trait LeiActions
         $vars['leiRenewName']   = $renewal ? (string)($renewal['legalName'] ?? '') : '';
         $vars['leiRenewTill']   = $renewal && !empty($renewal['validTill']) ? $this->smimeDate($renewal['validTill']) : '';
         $vars['leiSearch']      = true;
+        // an LEI issued elsewhere can be transferred instead of registered (not on a renewal: that renews our own LEI)
+        $vars['leiTransfer']    = !$renewal && LeiService::transferProduct($serviceId) !== '';
+        // LEIs the vendor's own issuer already manages are not offered for transfer
+        $vars['leiIssuerLous']  = LeiService::issuerLous($serviceId);
         $vars['leiOpenCorporates'] = LeiCompanySearch::token() !== '';
         // the form: the last order's data (an order again after a rejection), else the client profile
         $vars['leiForm'] = [
@@ -110,6 +116,9 @@ trait LeiActions
             'country'            => (string)($address['country'] ?? ($client ? $client->country : '')),
             'first_name'         => (string)($signer['first_name'] ?? ($client ? $client->firstname : '')),
             'last_name'          => (string)($signer['last_name'] ?? ($client ? $client->lastname : '')),
+            'email'              => (string)($signer['email'] ?? ($client ? $client->email : '')),
+            'phone'              => (string)($signer['phone'] ?? ($client ? $client->phonenumber : '')),
+            'lei_number'         => !empty($last['isTransfer']) ? (string)($last['leiNumber'] ?? '') : '',
         ];
         $vars['smimeCountries'] = [];
         try
@@ -124,7 +133,8 @@ trait LeiActions
     }
 
     /**
-     * Order: a new LEI, or the renewal of the issued one (lei_mode = renew)
+     * Order: a new LEI, the renewal of the issued one (lei_mode = renew) or the transfer of an LEI issued elsewhere
+     * (lei_mode = transfer)
      */
     public function createLeiJSON($input, $vars = [])
     {
@@ -139,8 +149,13 @@ trait LeiActions
             throw new \Exception(Text::get('smimeServiceNotActive'));
         }
 
-        $renewal = LeiService::orderContext($serviceId)['renewal'];
-        $signing = LeiService::signingAuthority(is_array($input['signing'] ?? null) ? $input['signing'] : [], $error);
+        $renewal  = LeiService::orderContext($serviceId)['renewal'];
+        $transfer = !$renewal && ($input['lei_mode'] ?? '') === 'transfer';
+        if($transfer && LeiService::transferProduct($serviceId) === '')
+        {
+            throw new \Exception($this->leiText('leiTransferUnavailable', 'An LEI can not be transferred with this service.'));
+        }
+        $signing = LeiService::signingAuthority(is_array($input['signing'] ?? null) ? $input['signing'] : [], $error, $transfer);
         if(!$signing)
         {
             throw new \Exception($this->leiFieldError($error));
@@ -148,6 +163,31 @@ trait LeiActions
         if(empty($input['lei_confirm']))
         {
             throw new \Exception($this->leiText('leiConfirmRequired', 'Confirm that you are authorized to apply for the LEI of this legal entity.'));
+        }
+        $leiNumber = null;
+        $gleif     = null;
+        if($transfer)
+        {
+            $leiNumber = LeiService::leiNumber((string)($input['lei_number'] ?? ''));
+            if($leiNumber === null)
+            {
+                throw new \Exception($this->leiText('leiTransferBadNumber', 'Enter the 20-character LEI code of the legal entity (for example 529900T8BM49AURSDO55).'));
+            }
+            // the gateway accepts any well-formed number and the issuer refuses an unknown one only later: GLEIF first
+            $gleif   = LeiCompanySearch::lookup($leiNumber);
+            $refusal = LeiService::transferRefusal($gleif, LeiService::issuerLous($serviceId));
+            if($refusal === 'leiTransferNotFound')
+            {
+                throw new \Exception(sprintf($this->leiText('leiTransferNotFound', 'The LEI %s is not in the GLEIF register. Check the code.'), $leiNumber));
+            }
+            if($refusal === 'leiTransferAlreadyManaged')
+            {
+                throw new \Exception(sprintf($this->leiText('leiTransferAlreadyManaged', 'The LEI %s is already managed by the LEI issuer we work with, so it can not be transferred. If you need to renew it, please contact support.'), $leiNumber));
+            }
+            if($refusal !== null)
+            {
+                throw new \Exception(sprintf($this->leiText('leiTransferNotTransferable', 'The LEI %1$s can not be transferred: GLEIF lists it as %2$s.'), $leiNumber, (string)$gleif['lei_status']));
+            }
         }
 
         if(!$this->acquireServiceLock($serviceId))
@@ -160,6 +200,11 @@ trait LeiActions
             {
                 LeiService::renew($serviceId, !empty($input['level1_same']), $signing);
                 $message = $this->leiText('leiRenewedSuccessfully', 'The renewal of your LEI has been ordered.');
+            }
+            elseif($transfer)
+            {
+                LeiService::transfer($serviceId, $leiNumber, $signing, $gleif);
+                $message = $this->leiText('leiTransferredSuccessfully', 'The transfer of your LEI has been ordered.');
             }
             else
             {

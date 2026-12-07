@@ -31,7 +31,10 @@
         </div>
         <div class="tssggs-hero__foot">
             <p>
-                {if $leiStatus == 'active'}{if $leiIsRenewal}{$text->t('leiInfoRenewed')}{else}{$text->t('leiInfoActive')}{/if}
+                {if $leiTransferRefused}{$text->t('leiInfoTransferRefused')}
+                {elseif $leiIsTransfer && $leiStatus == 'active'}{$text->t('leiInfoTransferred')}
+                {elseif $leiIsTransfer && $leiTone == 'wait'}{$text->t('leiInfoTransferProcessing')}
+                {elseif $leiStatus == 'active'}{if $leiIsRenewal}{$text->t('leiInfoRenewed')}{else}{$text->t('leiInfoActive')}{/if}
                 {elseif $leiStatus == 'incomplete'}{$text->t('leiInfoIncomplete')}
                 {elseif $leiStatus == 'need_action'}{$text->t('leiInfoNeedAction')}
                 {elseif $leiStatus == 'user_confirmed'}{$text->t('leiInfoUserConfirmed')}

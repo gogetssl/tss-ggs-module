@@ -16,21 +16,32 @@ use TSSGGSModule\App\Libs\Certificates\CertificateService;
  *
  * order.status is the general cycle: processing (new_order, renew, processing), pending (the issuer waits for the
  * client's confirmation, or finishes), active, failed, cancelled, revoked (by the issuer), expired. failed is kept as
- * pending in WHMCS (Vlad, 2026-11-30): the gateway reports items[].status "pending" as failed, also while the issuer still
- * works on the record (sandbox: failed for a few minutes, then need_action), so the order stays open and is read again. items[].status is the exact stage, as the gateway's database has it: need_action (the client
- * confirms the submitted data: POST /lei/{id}/confirm) -> user_confirmed -> pre_issue -> active. The data shown for the
- * confirmation is the submitted organization and signatory: the issuer's own data is not available before issue.
- * Submitted data can not be changed (a client with wrong data contacts support; an LEI no longer needed is cancelled).
+ * pending in WHMCS for a registration (Vlad, 2026-11-30): the gateway reports the vendor status "pending" as failed,
+ * also while the issuer still works on the record (sandbox: failed for a few minutes, then need_action), so the order
+ * stays open and is read again. items[].vendor.status is the exact stage (items[].status before 2026-12-07):
+ * need_action (the client confirms the submitted data: POST /lei/{id}/confirm) -> user_confirmed -> pre_issue -> active.
+ * The data shown for the confirmation is the submitted organization and signatory: the issuer's own data is not
+ * available before issue. Submitted data can not be changed (a client with wrong data contacts support; an LEI no longer
+ * needed is cancelled).
  *
- * Validity: valid_till = issue date + the bought term (1-5 years); the issuer does the yearly GLEIF renewals within it.
- * Renewal: from 60 days before valid_till (or after it), POST /lei/{id}/renew creates a new LEI record (its own id,
- * is_renewal true) that replaces the old one once the issuer confirms - the service follows the new record.
+ * Validity: items[].subscription {begin, end} (valid_from / valid_till before 2026-12-07) = issue date + the bought term
+ * (1-5 years); the issuer does the yearly GLEIF renewals within it.
+ * Renewal: from 60 days before subscription.end (or after it), POST /lei/{id}/renew creates a new LEI record (its own id)
+ * that replaces the old one once the issuer confirms - the service follows the new record.
  *
- * Vendors: GoGetSSL only for now (161 LEI Code, 162 LEI Code PRO). TheSSLStore is planned: add its products to PRODUCTS.
- * 165 (Renewal Transfer of an LEI issued elsewhere) is not sold (Vlad, 2026-11-20).
+ * Transfer (M-27, gateway 2026-12-07): an LEI issued elsewhere is moved to the vendor and renewed for 12 months. The
+ * same LEI service (161 / 162) orders the vendor's transfer product (GoGetSSL 165) with the LEI number and the signatory
+ * (e-mail and phone required). The module checks the number with GLEIF first: the gateway does not, and the issuer
+ * refuses an unknown or non-transferable LEI only later. Vendor stages: new_order -> processing (the issuer accepted the
+ * import) -> active (imported, subscription.end = the next GLEIF renewal date); no confirmation step. A refused import
+ * is order.status failed (vendor status pending) - final for a transfer: the reason is with the vendor's support only.
+ * A transferred LEI renews as any other (POST /lei/{id}/renew).
+ *
+ * Vendors: GoGetSSL only for now (161 LEI Code, 162 LEI Code PRO, 165 transfer). TheSSLStore is planned: add its
+ * products to PRODUCTS and TRANSFER_PRODUCTS.
  *
  * Stored order (see GatewayOrderService) plus: itemStatus, leiNumber, registrationAuthorityId, legalName, legalEntity,
- * signingAuthority, isRenewal. tblhosting.domain = the legal name.
+ * signingAuthority, isRenewal, isTransfer. tblhosting.domain = the legal name.
  */
 class LeiService extends GatewayOrderService
 {
@@ -40,6 +51,19 @@ class LeiService extends GatewayOrderService
 
     /** gateway products the module sells, per vendor */
     const PRODUCTS = ['GGS' => ['161', '162']];
+
+    /** the vendor's product that transfers an existing LEI (ordered from a PRODUCTS service), and its only term */
+    const TRANSFER_PRODUCTS = ['GGS' => '165'];
+    const TRANSFER_TERM     = 12;
+
+    /**
+     * GLEIF managing LOU (LEI issuer) of the vendor's LEIs: an LEI it already manages can not be transferred to it
+     * (the issuer refuses the import). GoGetSSL = RapidLEI, LOU Ubisecure Oy 529900T8BM49AURSDO55.
+     */
+    const ISSUER_LOUS = ['GGS' => ['529900T8BM49AURSDO55']];
+
+    /** GLEIF registration statuses of an LEI that can not be transferred (the entity no longer exists / the LEI was replaced) */
+    const NOT_TRANSFERABLE = ['RETIRED', 'ANNULLED', 'DUPLICATE', 'MERGED', 'TRANSFERRED'];
 
     /** terms the gateway sells (months) */
     const TERMS = [12, 24, 36, 48, 60];
@@ -61,6 +85,8 @@ class LeiService extends GatewayOrderService
     const ADDRESS_LENGTHS = ['address_line_1' => 100, 'city' => 50, 'region' => 50, 'postal_code' => 50];
     const ADDRESS_REQUIRED = ['address_line_1', 'city', 'region', 'postal_code', 'country'];
     const NAME_LENGTH      = 50;
+    const EMAIL_LENGTH     = 100;
+    const PHONE_PATTERN    = '/^\+?[0-9][0-9 ().\-]{5,29}$/';
 
     public static function configurationTemplate()
     {
@@ -248,8 +274,12 @@ class LeiService extends GatewayOrderService
         return $address;
     }
 
-    /** the person signing the application: ['first_name' => .., 'last_name' => ..] or null with $error */
-    public static function signingAuthority(array $input, &$error = null)
+    /**
+     * The person signing the application: ['first_name' => .., 'last_name' => .. (, 'email', 'phone')] or null with $error
+     *
+     * @param bool $contact e-mail and phone are required (transfer: the issuer contacts the signatory)
+     */
+    public static function signingAuthority(array $input, &$error = null, $contact = false)
     {
         $error  = null;
         $person = [];
@@ -270,8 +300,102 @@ class LeiService extends GatewayOrderService
             }
             $person[$field] = $value;
         }
+        if(!$contact)
+        {
+            return $person;
+        }
+
+        $email = self::clean($input['email'] ?? '');
+        if($email === '')
+        {
+            $error = ['leiFieldRequired', 'signing_email'];
+
+            return null;
+        }
+        if(mb_strlen($email) > self::EMAIL_LENGTH || !filter_var($email, FILTER_VALIDATE_EMAIL))
+        {
+            $error = ['leiFieldInvalid', 'signing_email'];
+
+            return null;
+        }
+        $phone = self::clean($input['phone'] ?? '');
+        if($phone === '')
+        {
+            $error = ['leiFieldRequired', 'signing_phone'];
+
+            return null;
+        }
+        if(!preg_match(self::PHONE_PATTERN, $phone))
+        {
+            $error = ['leiFieldInvalid', 'signing_phone'];
+
+            return null;
+        }
+        $person['email'] = $email;
+        $person['phone'] = $phone;
 
         return $person;
+    }
+
+    /**
+     * An LEI number as the gateway takes it (ISO 17442: 18 letters / digits + 2 check digits, mod 97 = 1), or null
+     */
+    public static function leiNumber($value)
+    {
+        $value = strtoupper(preg_replace('/\s+/', '', self::clean($value)));
+        if(!preg_match('/^[A-Z0-9]{18}[0-9]{2}$/', $value))
+        {
+            return null;
+        }
+        // ISO 7064 mod 97-10: letters as 10..35, the whole number mod 97 must be 1 (taken in pieces: no big integers)
+        $digits = '';
+        foreach(str_split($value) as $char)
+        {
+            $digits .= ctype_digit($char) ? $char : (string)(ord($char) - 55);
+        }
+        $rest = 0;
+        foreach(str_split($digits, 7) as $piece)
+        {
+            $rest = (int)($rest . $piece) % 97;
+        }
+
+        return $rest === 1 ? $value : null;
+    }
+
+    /** the vendor's own LEI issuers (GLEIF managing LOU numbers) for the service */
+    public static function issuerLous($serviceId)
+    {
+        $vendor = strtoupper((string)\TSSGGSModule\App\Libs\Gateway\CrossVendor::vendorOfService($serviceId));
+
+        return self::ISSUER_LOUS[$vendor] ?? [];
+    }
+
+    /**
+     * Whether the GLEIF record (LeiCompanySearch::lookup) can be transferred: null = yes, else the language key of the reason
+     *
+     * @param string[] $issuerLous the vendor's own LEI issuers (issuerLous()): an LEI they already manage is refused
+     */
+    public static function transferRefusal($record, array $issuerLous = [])
+    {
+        if($record === null)
+        {
+            // GLEIF did not answer: the order goes ahead, the issuer checks the number
+            return null;
+        }
+        if(!$record)
+        {
+            return 'leiTransferNotFound';
+        }
+        if(in_array(strtoupper((string)($record['lei_status'] ?? '')), self::NOT_TRANSFERABLE, true))
+        {
+            return 'leiTransferNotTransferable';
+        }
+        if(in_array(strtoupper((string)($record['managing_lou'] ?? '')), array_map('strtoupper', $issuerLous), true))
+        {
+            return 'leiTransferAlreadyManaged';
+        }
+
+        return null;
     }
 
     protected static function clean($value)
@@ -299,8 +423,9 @@ class LeiService extends GatewayOrderService
 
         return [
             'term'    => static::term($serviceId, $packageId),
-            // an issued LEI is renewed (POST /lei/{id}/renew); a rejected / cancelled one is ordered again
-            'renewal' => !empty($last['itemId']) && !empty($last['leiNumber']) ? $last : null,
+            // an issued LEI is renewed (POST /lei/{id}/renew); a rejected / cancelled / refused one is ordered again
+            // (a transfer has its LEI number from the start, so the number alone does not mean issued)
+            'renewal' => !empty($last['itemId']) && !empty($last['leiNumber']) && in_array($last['status'] ?? 'active', ['active', 'expired'], true) ? $last : null,
             'last'    => $last,
         ];
     }
@@ -340,6 +465,56 @@ class LeiService extends GatewayOrderService
         ], $response, $legalEntity['legal_name'], 'LEI ordered for ' . $legalEntity['legal_name']);
     }
 
+    /** the vendor's transfer product for the service, '' when the vendor has none */
+    public static function transferProduct($serviceId)
+    {
+        $vendor = strtoupper((string)\TSSGGSModule\App\Libs\Gateway\CrossVendor::vendorOfService($serviceId));
+
+        return (string)(self::TRANSFER_PRODUCTS[$vendor] ?? '');
+    }
+
+    /**
+     * Transfers an existing LEI to the vendor (and renews it for 12 months): the vendor's transfer product, ordered from
+     * this LEI service
+     *
+     * @param string $leiNumber checked (leiNumber())
+     * @param array  $signatory with e-mail and phone (signingAuthority(.., true))
+     * @param array  $gleif     the GLEIF record of the number ([] / null: unknown), for the legal name shown until the
+     *                          gateway has the entity
+     */
+    public static function transfer($serviceId, $leiNumber, array $signatory, $gleif = null)
+    {
+        [, $ssl] = static::requireOrderable($serviceId);
+        $product = static::transferProduct($serviceId);
+        if($product === '')
+        {
+            throw new \Exception('The vendor of this service does not transfer LEI codes');
+        }
+
+        $payload = [
+            'product'    => ['id' => SSLTrustCenterApi::productId($product), 'term' => self::TRANSFER_TERM],
+            'lei_number' => $leiNumber,
+            'signatory'  => $signatory,
+        ];
+
+        $response = static::placeLocked($serviceId, $ssl, function() use ($serviceId, $payload) {
+            return CertificateService::api($serviceId)->createLei($payload);
+        });
+
+        $legalName = trim((string)($gleif['legal_name'] ?? '')) ?: $leiNumber;
+
+        return static::saveCreated($serviceId, $ssl, [
+            'request'          => $payload,
+            'term'             => self::TRANSFER_TERM,
+            'leiNumber'        => $leiNumber,
+            'legalName'        => $legalName,
+            'legalEntity'      => [],
+            'signingAuthority' => $signatory,
+            'isTransfer'       => true,
+            'isRenewal'        => false,
+        ], $response, $legalName, 'LEI ' . $leiNumber . ' transfer ordered');
+    }
+
     /**
      * Renews the issued LEI of the last order: a new order and a new LEI record that replaces it once issued
      *
@@ -374,6 +549,9 @@ class LeiService extends GatewayOrderService
             'legalName'        => $legalName,
             'legalEntity'      => (array)($renewal['legalEntity'] ?? []),
             'signingAuthority' => $signingAuthority ?: (array)($renewal['signingAuthority'] ?? []),
+            // the gateway no longer says is_renewal (2026-12-07): the module knows it ordered a renewal
+            'isRenewal'        => true,
+            'isTransfer'       => false,
         ], $response, $legalName, 'LEI ' . ($renewal['leiNumber'] ?? '') . ' renewal ordered' . ($level1Same ? '' : ' (legal entity data changed)'));
     }
 
@@ -516,11 +694,14 @@ class LeiService extends GatewayOrderService
 
     // ------------------------------------------------------------------ hooks
 
-    /** the gateway's failed is pending in WHMCS: the order stays open and the client page and the cron keep reading it */
+    /**
+     * A registration's failed is pending in WHMCS: the order stays open and the client page and the cron keep reading
+     * it. A transfer's failed is the issuer's refusal of the import and stays failed (it can still become rejected).
+     */
     protected static function applyDetails(array $stored, $response)
     {
         $stored = parent::applyDetails($stored, $response);
-        if(($stored['status'] ?? '') === 'failed')
+        if(($stored['status'] ?? '') === 'failed' && empty($stored['isTransfer']))
         {
             $stored['status'] = 'pending';
         }
@@ -528,23 +709,35 @@ class LeiService extends GatewayOrderService
         return $stored;
     }
 
+    /** a transfer the issuer refused (failed / rejected) */
+    public static function transferRefused(array $stored)
+    {
+        return !empty($stored['isTransfer']) && in_array($stored['status'] ?? '', ['failed', 'rejected'], true);
+    }
+
+    /**
+     * The LEI item; since 2026-12-07 shaped like a certificate item (vendor.status, subscription {begin, end} - read by
+     * applyDetails - and organization.registration_authority_id). The older flat fields are still read.
+     */
     protected static function applyItem(array $stored, array $item)
     {
-        if(!empty($item['status']))
+        $stage = $item['vendor']['status'] ?? ($item['status'] ?? null);
+        if(!empty($stage) && is_string($stage))
         {
-            $stored['itemStatus'] = strtolower((string)$item['status']);
+            $stored['itemStatus'] = strtolower($stage);
         }
         if(!empty($item['lei_number']))
         {
             $stored['leiNumber'] = strtoupper((string)$item['lei_number']);
         }
-        if(!empty($item['registration_authority_id']))
+        $raId = $item['organization']['registration_authority_id'] ?? ($item['registration_authority_id'] ?? '');
+        if(!empty($raId))
         {
-            $stored['registrationAuthorityId'] = (string)$item['registration_authority_id'];
+            $stored['registrationAuthorityId'] = (string)$raId;
         }
         foreach(['valid_from' => 'validFrom', 'valid_till' => 'validTill'] as $from => $to)
         {
-            if(!empty($item[$from]))
+            if(!empty($item[$from]) && empty($item['subscription']))
             {
                 $stored[$to] = (string)$item[$from];
             }
@@ -558,7 +751,8 @@ class LeiService extends GatewayOrderService
         $signatory = $item['signatory'] ?? ($item['signing_authority'] ?? null);
         if(!empty($signatory) && is_array($signatory))
         {
-            $stored['signingAuthority'] = $signatory;
+            // a contact object: first_name, last_name, title, phone, email (empty values dropped)
+            $stored['signingAuthority'] = array_filter($signatory, function($value) { return $value !== null && $value !== ''; });
         }
         // the gateway dropped registered_*: the submitted organization is what is shown
         unset($stored['registeredLegalAddress'], $stored['registeredHeadquartersAddress']);
@@ -573,6 +767,7 @@ class LeiService extends GatewayOrderService
     protected static function previousEntry(array $stored)
     {
         return [
+            'isTransfer'       => !empty($stored['isTransfer']),
             'leiNumber'        => $stored['leiNumber'] ?? '',
             'legalName'        => $stored['legalName'] ?? '',
             'legalEntity'      => $stored['legalEntity'] ?? [],

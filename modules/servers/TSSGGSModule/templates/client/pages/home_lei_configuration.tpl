@@ -18,7 +18,7 @@
     <div id="tssggs-lei-alerts"></div>
 
     <form id="tssggs-lei-form" autocomplete="off" onsubmit="return false;" novalidate>
-        <input type="hidden" name="lei_mode" value="{if $leiRenewal}renew{else}new{/if}">
+        {if !$leiTransfer}<input type="hidden" name="lei_mode" value="{if $leiRenewal}renew{else}new{/if}">{/if}
 
         {if $leiRenewal}
         {* ---------- Renewal of the issued LEI ---------- *}
@@ -36,6 +36,41 @@
             </div>
         </section>
         {else}
+        {if $leiTransfer}
+        {* ---------- New LEI or transfer of an existing one ---------- *}
+        <section class="tssggs-card">
+            <h4 class="tssggs-card__title">
+                <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+                {$text->t('leiModeSection')}
+            </h4>
+            <div class="tssggs-form">
+                <label class="tssggs-check">
+                    <input type="radio" name="lei_mode" value="new"{if !$leiForm.lei_number} checked{/if}>
+                    <span><strong>{$text->t('leiModeNew')}</strong><br><small>{$text->t('leiModeNewHint')}</small></span>
+                </label>
+                <label class="tssggs-check">
+                    <input type="radio" name="lei_mode" value="transfer"{if $leiForm.lei_number} checked{/if}>
+                    <span><strong>{$text->t('leiModeTransfer')}</strong><br><small>{$text->t('leiModeTransferHint')}</small></span>
+                </label>
+            </div>
+        </section>
+
+        {* ---------- Transfer: the existing LEI ---------- *}
+        <section class="tssggs-card" data-tssggs-lei-mode="transfer" hidden>
+            <h4 class="tssggs-card__title">
+                <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>
+                {$text->t('leiTransferSection')}
+            </h4>
+            <div class="tssggs-form">
+                <p class="tssggs-note tssggs-note--plain">{$text->t('leiTransferHint')}</p>
+                <div class="tssggs-fields">
+                    <div class="tssggs-field"><label for="tssggs-lei-number">{$text->t('leiField_lei_number')} <span class="tssggs-req">*</span></label><input type="text" id="tssggs-lei-number" name="lei_number" class="form-control tssggs-mono" required maxlength="24" pattern="\s*[A-Za-z0-9]{ldelim}18{rdelim}[0-9]{ldelim}2{rdelim}\s*" value="{$leiForm.lei_number|escape:'htmlall'}"><small>{$text->t('leiTransferNumberHint')}</small></div>
+                </div>
+            </div>
+        </section>
+        {/if}
+
+        <div data-tssggs-lei-mode="new">
         {* ---------- Company search ---------- *}
         <section class="tssggs-card">
             <h4 class="tssggs-card__title">
@@ -127,6 +162,7 @@
                 </div>
             </div>
         </section>
+        </div>
         {/if}
 
         {* ---------- Signing authority ---------- *}
@@ -140,6 +176,10 @@
                 <div class="tssggs-fields">
                     <div class="tssggs-field"><label for="tssggs-lei-first">{$text->t('leiField_signing_first_name')} <span class="tssggs-req">*</span></label><input type="text" id="tssggs-lei-first" name="signing[first_name]" class="form-control" required maxlength="50" value="{$leiForm.first_name|escape:'htmlall'}"></div>
                     <div class="tssggs-field"><label for="tssggs-lei-last">{$text->t('leiField_signing_last_name')} <span class="tssggs-req">*</span></label><input type="text" id="tssggs-lei-last" name="signing[last_name]" class="form-control" required maxlength="50" value="{$leiForm.last_name|escape:'htmlall'}"></div>
+                    {if $leiTransfer}
+                    <div class="tssggs-field" data-tssggs-lei-mode="transfer" hidden><label for="tssggs-lei-email">{$text->t('leiField_signing_email')} <span class="tssggs-req">*</span></label><input type="email" id="tssggs-lei-email" name="signing[email]" class="form-control" required maxlength="100" value="{$leiForm.email|escape:'htmlall'}"></div>
+                    <div class="tssggs-field" data-tssggs-lei-mode="transfer" hidden><label for="tssggs-lei-phone">{$text->t('leiField_signing_phone')} <span class="tssggs-req">*</span></label><input type="tel" id="tssggs-lei-phone" name="signing[phone]" class="form-control" required maxlength="30" value="{$leiForm.phone|escape:'htmlall'}"><small>{$text->t('leiPhoneHint')}</small></div>
+                    {/if}
                 </div>
                 <label class="tssggs-check">
                     <input type="checkbox" name="lei_confirm" value="1" required>
@@ -153,7 +193,8 @@
         <div class="tssggs-actions tssggs-actions--end">
             <button id="tssggs-lei-submit" type="button" class="tssggs-btn tssggs-btn--primary">
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>{if $leiRenewal}{$text->t('leiSubmitRenewal')}{else}{$text->t('leiSubmitOrder')}{/if}</span>
+                <span data-tssggs-lei-label-new>{if $leiRenewal}{$text->t('leiSubmitRenewal')}{else}{$text->t('leiSubmitOrder')}{/if}</span>
+                {if $leiTransfer}<span data-tssggs-lei-label-transfer hidden>{$text->t('leiSubmitTransfer')}</span>{/if}
             </button>
         </div>
     </form>
@@ -173,16 +214,35 @@
         tssggsLeiSync();
     });
 
-    // the headquarters address and level 2 flags show only when ticked; hidden required fields are not checked
+    // the headquarters address and level 2 flags show only when ticked; hidden required fields are not checked.
+    // A transfer shows the LEI number and the signatory's e-mail and phone instead of the company search and entity.
     function tssggsLeiSync() {
         var form = $('#tssggs-lei-form');
+        var mode = form.find('input[name="lei_mode"]:checked').val() || form.find('input[name="lei_mode"]').val() || 'new';
+        form.find('[data-tssggs-lei-mode]').each(function () {
+            var on = $(this).attr('data-tssggs-lei-mode') === mode;
+            $(this).prop('hidden', !on).find(':input').addBack(':input').prop('disabled', !on);
+        });
+        $('#tssggs-lei-submit [data-tssggs-lei-label-new]').prop('hidden', mode === 'transfer');
+        $('#tssggs-lei-submit [data-tssggs-lei-label-transfer]').prop('hidden', mode !== 'transfer');
+        form.find('[data-tssggs-lei-mode="new"] [data-tssggs-lei-toggle]').prop('disabled', mode === 'transfer');
         form.find('[data-tssggs-lei-toggle]').each(function () {
             var block = form.find('[data-tssggs-lei-block="' + $(this).attr('data-tssggs-lei-toggle') + '"]');
             var on = $(this).is(':checked');
-            block.prop('hidden', !on).find(':input').prop('disabled', !on);
+            block.prop('hidden', !on || $(this).is(':disabled')).find(':input').prop('disabled', !on || $(this).is(':disabled'));
         });
     }
-    $(document).on('change', '#tssggs-lei-form [data-tssggs-lei-toggle]', tssggsLeiSync);
+    $(document).on('change', '#tssggs-lei-form [data-tssggs-lei-toggle], #tssggs-lei-form input[name="lei_mode"]', tssggsLeiSync);
+
+    // a company that already has an LEI: transfer it instead of registering a new one
+    $(document).on('click', '[data-tssggs-lei-transfer]', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#tssggs-lei-form input[name="lei_mode"][value="transfer"]').prop('checked', true);
+        tssggsLeiSync();
+        $('#tssggs-lei-number').val($(this).attr('data-tssggs-lei-transfer')).trigger('focus');
+        window.scrollTo(0, $('#tssggs-lei-number').closest('.tssggs-card').offset().top - 90);
+    });
 
     function tssggsLeiPost(data, done, fail) {
         $.post('clientarea.php?action=productdetails&id={$serviceid}&json=1', $.param(data), function (ret) {
@@ -230,6 +290,12 @@
                 item.append('<br>').append($('<small></small>').text(meta));
                 if (r.lei) {
                     item.append('<br>').append($('<small class="text-warning"></small>').text('{$text->t('leiSearchHasLei')|escape:'javascript'}'.replace('%s', r.lei + (r.lei_status ? ' (' + r.lei_status + ')' : ''))));
+                    {if $leiTransfer}
+                    if (['RETIRED', 'ANNULLED', 'DUPLICATE', 'MERGED', 'TRANSFERRED'].indexOf(String(r.lei_status || '').toUpperCase()) === -1
+                        && {$leiIssuerLous|json_encode}.indexOf(String(r.managing_lou || '').toUpperCase()) === -1) {
+                        item.append('<br>').append($('<span role="button" tabindex="0" class="tssggs-btn" style="margin-top:6px;"></span>').attr('data-tssggs-lei-transfer', r.lei).text('{$text->t('leiSearchTransfer')|escape:'javascript'}'));
+                    }
+                    {/if}
                 }
                 list.append(item);
             });

@@ -505,7 +505,7 @@ class AdminServicesTabFields
                    'cancelled' => 'label-danger', 'rejected' => 'label-danger', 'failed' => 'label-danger', 'revoked' => 'label-danger', 'expired' => 'label-default'];
         $entity = (array)($stored['legalEntity'] ?? []);
         $signer = (array)($stored['signingAuthority'] ?? []);
-        // the exact stage (items[].status), e.g. need_action = the client has to confirm the data on the service page
+        // the exact stage (items[].vendor.status), e.g. need_action = the client has to confirm the data on the service page
         $stage  = (string)($stored['itemStatus'] ?? '');
         $ra     = (string)($stored['registrationAuthorityId'] ?? '');
 
@@ -515,14 +515,17 @@ class AdminServicesTabFields
             'lei_record', 'LEI record #:id:');
         $fields[AdminText::get('vendor_status', 'Vendor Status')]   = self::vendorStatus($status, $labels, $stored['orderedAt'] ?? '', $stored['refreshedAt'] ?? '')
             . ($stage !== '' && $stage !== $status ? ' <small class="text-muted">' . htmlspecialchars(self::t('lei_stage', 'stage') . ': ' . $stage) . '</small>' : '')
-            . (!empty($stored['isRenewal']) ? ' <small class="text-muted">(' . self::t('lei_renewal', 'renewal') . ')</small>' : '');
+            . (!empty($stored['isRenewal']) ? ' <small class="text-muted">(' . self::t('lei_renewal', 'renewal') . ')</small>' : '')
+            . (!empty($stored['isTransfer']) ? ' <small class="text-muted">(' . self::t('lei_transfer', 'transfer') . ')</small>' : '')
+            . ($lei::transferRefused($stored) ? '<br><small class="text-danger">' . self::t('lei_transfer_refused', 'The LEI issuer refused the transfer. The reason is on the order at %%VENDOR%%: ask %%VENDOR%% support.') . '</small>' : '');
         $fields[AdminText::get('lei_number', 'LEI')] = !empty($stored['leiNumber'])
             ? '<a href="' . htmlspecialchars($lei::gleifUrl($stored['leiNumber'])) . '" target="_blank" rel="noopener"><code>' . htmlspecialchars($stored['leiNumber']) . '</code></a>'
             : '-';
         $fields[AdminText::get('lei_legal_entity', 'Legal Entity')] = $entity
             ? htmlspecialchars((string)($entity['legal_name'] ?? '')) . '<br><small>' . htmlspecialchars(trim(($entity['registration_authority_entity_id'] ?? '') . ', ' . ($entity['legal_jurisdiction'] ?? '') . ($ra !== '' ? ', ' . $ra : ''), ', ')) . '</small>'
             : htmlspecialchars((string)($stored['legalName'] ?? '-'));
-        $fields[AdminText::get('lei_signing_authority', 'Signing Authority')] = $signer ? htmlspecialchars(trim(($signer['first_name'] ?? '') . ' ' . ($signer['last_name'] ?? ''))) : '-';
+        $fields[AdminText::get('lei_signing_authority', 'Signing Authority')] = $signer ? htmlspecialchars(trim(($signer['first_name'] ?? '') . ' ' . ($signer['last_name'] ?? '')))
+            . (!empty($signer['email']) || !empty($signer['phone']) ? '<br><small>' . htmlspecialchars(trim(($signer['email'] ?? '') . ', ' . ($signer['phone'] ?? ''), ', ')) . '</small>' : '') : '-';
         $fields[AdminText::get('validity', 'Validity')] = (!empty($stored['validFrom']) ? htmlspecialchars(substr($stored['validFrom'], 0, 10)) : '-') . ' &rarr; '
             . (!empty($stored['validTill']) ? htmlspecialchars(substr($stored['validTill'], 0, 10)) : '-');
 
