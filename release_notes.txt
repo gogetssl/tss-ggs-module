@@ -1,3 +1,23 @@
+2.10.0 (2026-12-07)
+LEI codes: transfer of an existing LEI (GoGetSSL Module)
+- The LEI order form now offers "Register a new LEI" or "Transfer an
+  existing LEI". A transfer takes the 20-character LEI code and the
+  signatory's name, e-mail and phone; the LEI is moved to GoGetSSL and
+  renewed for 12 months. A company search result that already has an
+  LEI offers "Transfer this LEI".
+- Before ordering, the LEI code is checked (check digits) and looked up
+  in the GLEIF register. Unknown, retired, annulled, duplicate or merged
+  LEIs are refused, and so are LEIs the LEI issuer already manages.
+- A transfer the LEI issuer refuses is shown as failed, with a note to
+  contact support.
+LEI codes: new order details format
+- LEI orders are read in GoGetSSL's new order details format (status,
+  validity dates, registration authority, signatory). Without this
+  update the module no longer sees that an LEI waits for the client to
+  confirm the data.
+- Only an issued (active or expired) LEI is offered for renewal; a
+  failed or rejected one is ordered again.
+
 2.9.1 (2026-12-06)
 Subscriptions status sync
 - The SSL Certificates cron now also reads again every ACME and
