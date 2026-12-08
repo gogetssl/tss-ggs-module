@@ -87,11 +87,7 @@ trait SslDownloadActions
             redir('action=productdetails&id=' . (int)$input['id'], 'clientarea.php');
         }
         $keyDomain = (string)Service::where('id', (int)$input['id'])->value('domain');
-        header('Content-Type: application/octet-stream');
-        header('Content-Disposition: attachment; filename="' . CertificateBundle::fileName($keyDomain !== '' ? $keyDomain : 'private') . '.key"');
-        header('Expires: 0');
-        header('Cache-Control: must-revalidate');
-        header('Pragma: public');
+        self::sendDownloadHeaders(CertificateBundle::fileName($keyDomain !== '' ? $keyDomain : 'private') . '.key');
         print $decodeKey;
         exit;
 
