@@ -460,17 +460,23 @@ class SanUpgrade
             return '; credited ' . number_format($refund, 2, '.', '') . ' (the price paid)';
         }
         $clientId = (int)Capsule::table('tblhosting')->where('id', (int)$serviceId)->value('userid');
-        $balance  = (float)Capsule::table('tblclients')->where('id', $clientId)->value('credit');
-        // never below zero: credit the client has already used is not taken back
-        $difference = max($difference, -$balance);
-        Capsule::table('tblcredit')->insert([
-            'clientid'    => $clientId,
-            'date'        => date('Y-m-d'),
-            'description' => 'Upgrade/Downgrade Credit: additional SANs refunded at the price paid',
-            'amount'      => $difference,
-            'relid'       => 0,
-        ]);
-        Capsule::table('tblclients')->where('id', $clientId)->update(['credit' => round($balance + $difference, 2)]);
+        // one transaction with the client row locked: a payment or credit use at the same moment is not overwritten
+        $difference = Capsule::connection()->transaction(function() use ($clientId, $difference) {
+            $balance = (float)Capsule::table('tblclients')->where('id', $clientId)->lockForUpdate()->value('credit');
+            // never below zero: credit the client has already used is not taken back
+            $difference = max($difference, -$balance);
+            Capsule::table('tblcredit')->insert([
+                'clientid'    => $clientId,
+                'date'        => date('Y-m-d'),
+                'description' => 'Upgrade/Downgrade Credit: additional SANs refunded at the price paid',
+                'amount'      => $difference,
+                'relid'       => 0,
+            ]);
+            // relative update: the balance is changed by the difference, never written back from an earlier read
+            Capsule::table('tblclients')->where('id', $clientId)->update(['credit' => Capsule::raw('ROUND(credit + ' . sprintf('%.2F', $difference) . ', 2)')]);
+
+            return $difference;
+        });
 
         return '; credited ' . number_format($refund, 2, '.', '') . ' (the price paid; WHMCS credited ' . number_format($whmcs, 2, '.', '') . ', difference ' . number_format($difference, 2, '.', '') . ')';
     }

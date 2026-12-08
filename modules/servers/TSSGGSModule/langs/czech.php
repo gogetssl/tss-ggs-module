@@ -1031,6 +1031,7 @@ $_LANG['clientText']['orderNotPlacedYet'] = 'Objednávka SSL zatím nebyla zadá
 $_LANG['clientText']['awaitingValidationMethod'] = 'Metoda ověření pro tuto objednávku zatím nebyla nastavena. Zvolte prosím, jak ověřit svou doménu, a zkuste to znovu.';
 $_LANG['clientText']['csrKeyTooSmall'] = 'CSR používá :bits:bitový klíč. Certifikační autority vyžadují alespoň 2048bitový RSA nebo 256bitový ECC – vytvořte prosím nový CSR.';
 $_LANG['clientText']['csrNotValid'] = 'CSR není platný';
+$_LANG['clientText']['reissueInProgress'] = 'Žádost o nové vystavení tohoto certifikátu se již odesílá. Chvíli počkejte a obnovte stránku.';
 $_LANG['clientText']['noValidationMethod'] = 'Pro :domain: chybí metoda ověření';
 $_LANG['clientText']['sanRemoveLimit'] = 'Odebrat lze jen další domény zakoupené za posledních :days: dní, které certifikát zatím nepoužívá, a jen pokud od jejich nákupu nebyl znovu vystaven (nyní lze odebrat: :count:).';
 $_LANG['clientText']['sanTooManySingle'] = 'Tento certifikát zahrnuje další doménová jména: :paid:; zadáno bylo: :submitted:.';

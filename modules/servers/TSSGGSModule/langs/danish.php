@@ -1031,6 +1031,7 @@ $_LANG['clientText']['orderNotPlacedYet'] = 'SSL-ordren er endnu ikke afgivet';
 $_LANG['clientText']['awaitingValidationMethod'] = 'Valideringsmetoden for denne ordre er endnu ikke valgt. Vælg, hvordan dit domæne skal valideres, og prøv igen.';
 $_LANG['clientText']['csrKeyTooSmall'] = 'CSR\'en bruger en :bits:-bit nøgle. Certifikatudstedere kræver mindst 2048-bit RSA eller 256-bit ECC - opret en ny CSR.';
 $_LANG['clientText']['csrNotValid'] = 'CSR\'en er ikke gyldig';
+$_LANG['clientText']['reissueInProgress'] = 'En genudstedelse af dette certifikat er allerede ved at blive sendt. Vent et øjeblik, og genindlæs siden.';
 $_LANG['clientText']['noValidationMethod'] = 'Ingen valideringsmetode for :domain:';
 $_LANG['clientText']['sanRemoveLimit'] = 'Du kan kun fjerne ekstra domæner købt inden for de sidste :days: dage, som certifikatet endnu ikke bruger, og kun hvis det ikke er genudstedt siden købet (:count: kan fjernes nu).';
 $_LANG['clientText']['sanTooManySingle'] = 'Dette certifikat omfatter :paid: ekstra domænenavn(e); :submitted: blev indsendt.';
