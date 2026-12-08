@@ -1,3 +1,11 @@
+2.10.2 (2026-12-08)
+Security scan fixes (part 2)
+- Reissue: the client's reissue form now also takes the same
+  one-request-per-service lock as the other ordering actions; a second
+  submit shows "Another request for this service is being processed".
+- Private key download: sent with the same download headers as the
+  other files (quoted file name, no content-type sniffing).
+
 2.10.1 (2026-12-08)
 Security scan fixes
 - CSR and validation file downloads: the file name is quoted and
