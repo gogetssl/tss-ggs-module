@@ -5,7 +5,14 @@
 {include file='admin/settings/section_start.tpl' name='autoInstall' icon='cog-outline'}
     {* DNS wait for wildcard names, TLS check of the cPanel servers, the automatic reissue, the daily report *}
     {include file='admin/settings/field.tpl' type='text' name='wildcardDnsTimeoutMinutes'}
-    {include file='admin/settings/field.tpl' type='yesno' name='cpanelTlsVerifyDisabled'}
+    {* switched on: a warning stays under the field (the WHM credentials go to servers whose certificate is not checked) *}
+    <div x-data="{ on: {if in_array($data.cpanelTlsVerifyDisabled|default:'0', ['1', 'on'])}true{else}false{/if} }"
+         @change="if ($event.target.name === 'cpanelTlsVerifyDisabled') { on = $event.target.value === '{$switchOn}' }">
+        {include file='admin/settings/field.tpl' type='yesno' name='cpanelTlsVerifyDisabled'}
+        <div x-show="on" x-cloak>
+            <span><div class="tssggs-renewal-check"><p class="tssggs-renewal-check__warning tssggs-renewal-check__warning--amber">{t key="{$f}.cpanelTlsVerifyDisabledWarning"}</p></div></span>
+        </div>
+    </div>
     {include file='admin/settings/field.tpl' type='select' name='autoReissueDaysBeforeExpire'}
     {include file='admin/settings/field.tpl' type='yesno' name='autoInstallReportEmail'}
 {include file='admin/settings/section_end.tpl'}
