@@ -1,3 +1,18 @@
+2.10.1 (2026-12-08)
+Security scan fixes
+- CSR and validation file downloads: the file name is quoted and
+  cleaned, and the browser is told not to guess the file type (as the
+  private key download already did).
+- SAN downgrade credit: the client's credit balance is changed in one
+  database transaction with the client locked, so a payment or credit
+  use at the same moment is no longer overwritten.
+- Reissue: one reissue per certificate at a time. A double click or a
+  second browser tab no longer sends a second reissue to the vendor;
+  the client sees "A reissue of this certificate is already being
+  sent".
+- Settings > Automated SSL: a warning is shown under "Allow cPanel
+  servers with a self-signed certificate" while it is switched on.
+
 2.10.0 (2026-12-07)
 LEI codes: transfer of an existing LEI (GoGetSSL Module)
 - The LEI order form now offers "Register a new LEI" or "Transfer an
