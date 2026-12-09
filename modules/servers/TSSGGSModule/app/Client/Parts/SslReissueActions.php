@@ -262,6 +262,9 @@ trait SslReissueActions
         {
             $this->requireCsrfToken();
             $serviceId = (int)$input['id'];
+            // one request per service at a time, like the other ordering actions (released when the request ends);
+            // CertificateService::reissue() itself also holds a reissue lock, for the admin tab too
+            $this->requireServiceLock($serviceId);
             $methods   = [];
             foreach((array)$input['method'] as $domain => $method)
             {

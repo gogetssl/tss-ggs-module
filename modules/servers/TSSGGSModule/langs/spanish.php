@@ -1031,6 +1031,7 @@ $_LANG['clientText']['orderNotPlacedYet'] = 'El pedido SSL aún no se ha realiza
 $_LANG['clientText']['awaitingValidationMethod'] = 'Aún no se ha definido el método de validación de este pedido. Elija cómo validar su dominio e inténtelo de nuevo.';
 $_LANG['clientText']['csrKeyTooSmall'] = 'El CSR usa una clave de :bits: bits. Las autoridades de certificación exigen al menos RSA de 2048 bits o ECC de 256 bits: cree un nuevo CSR.';
 $_LANG['clientText']['csrNotValid'] = 'El CSR no es válido';
+$_LANG['clientText']['reissueInProgress'] = 'Ya se está enviando una reemisión de este certificado. Espere un momento y vuelva a cargar la página.';
 $_LANG['clientText']['noValidationMethod'] = 'No hay método de validación para :domain:';
 $_LANG['clientText']['sanRemoveLimit'] = 'Solo puede eliminar dominios adicionales comprados en los últimos :days: días que el certificado aún no utiliza, y solo si no se ha vuelto a emitir desde su compra (se pueden eliminar ahora: :count:).';
 $_LANG['clientText']['sanTooManySingle'] = 'Este certificado incluye :paid: nombre(s) de dominio adicional(es); se enviaron :submitted:.';

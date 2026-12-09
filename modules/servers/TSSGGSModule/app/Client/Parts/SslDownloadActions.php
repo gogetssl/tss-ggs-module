@@ -87,11 +87,7 @@ trait SslDownloadActions
             redir('action=productdetails&id=' . (int)$input['id'], 'clientarea.php');
         }
         $keyDomain = (string)Service::where('id', (int)$input['id'])->value('domain');
-        header('Content-Type: application/octet-stream');
-        header('Content-Disposition: attachment; filename="' . CertificateBundle::fileName($keyDomain !== '' ? $keyDomain : 'private') . '.key"');
-        header('Expires: 0');
-        header('Cache-Control: must-revalidate');
-        header('Pragma: public');
+        self::sendDownloadHeaders(CertificateBundle::fileName($keyDomain !== '' ? $keyDomain : 'private') . '.key');
         print $decodeKey;
         exit;
 
@@ -101,11 +97,7 @@ trait SslDownloadActions
     {
         $serviceId   = $input['id'];
         $certificate = Request::getOrder($serviceId);
-        header('Content-Type: application/octet-stream');
-        header('Content-Disposition: attachment; filename=' . $certificate['orderData']['orderData']['common_name']['name'] . '.csr');
-        header('Expires: 0');
-        header('Cache-Control: must-revalidate');
-        header('Pragma: public');
+        self::sendDownloadHeaders(CertificateBundle::fileName($certificate['orderData']['orderData']['common_name']['name'] ?? '') . '.csr');
         print $certificate['orderData']['orderData']['csr'];
         exit;
     }
@@ -131,12 +123,21 @@ trait SslDownloadActions
             }
         }
 
+        // the vendor's file name is kept as it is (the CA looks for exactly that name), only characters outside a plain file name go
+        $fileName = preg_replace('/[^A-Za-z0-9._-]+/', '_', basename(str_replace('\\', '/', (string)$fileName)));
+        self::sendDownloadHeaders($fileName !== '' && trim($fileName, '._') !== '' ? $fileName : 'validation.txt');
+        print $fileContent;
+        exit;
+    }
+
+    /** Headers of a file download: always an attachment (never shown as a page), quoted file name, no content sniffing */
+    private static function sendDownloadHeaders($fileName)
+    {
         header('Content-Type: application/octet-stream');
-        header('Content-Disposition: attachment; filename=' . $fileName);
+        header('Content-Disposition: attachment; filename="' . $fileName . '"');
+        header('X-Content-Type-Options: nosniff');
         header('Expires: 0');
         header('Cache-Control: must-revalidate');
         header('Pragma: public');
-        print $fileContent;
-        exit;
     }
 }
