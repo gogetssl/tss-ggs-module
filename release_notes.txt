@@ -1,3 +1,16 @@
+2.11.0 (2026-12-09)
+Code signing: set-up link for a shipped token
+- Code signing with a hardware token that DigiCert ships (every
+  GoGetSSL code signing product and the DigiCert ones of TheSSLStore)
+  now shows a "Token set-up" link to DigiCert's eToken set-up guide on
+  the client's order page and in the admin service tab once the
+  certificate is issued. A migrated TheSSLStore order keeps its own
+  set-up link.
+- "Code Signing Certificate Issued" e-mail: new merge field
+  {$cs_token_setup_url} with the same link; the module's default text
+  mentions it after the tracking link. Existing installs keep their
+  current e-mail text: add the field to the template by hand if wanted.
+
 2.10.2 (2026-12-08)
 Security scan fixes (part 2)
 - Reissue: the client's reissue form now also takes the same
