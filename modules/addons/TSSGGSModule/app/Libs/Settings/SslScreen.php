@@ -43,7 +43,7 @@ class SslScreen
         }
 
         return [
-            'authorities'     => array_keys(CertificateService::AUTHORITIES),
+            'authorities'     => CertificateService::authorities(),
             'downloadFormats' => ['zip', 'crt', 'ca', 'fullchain', 'nginx', 'apache', 'pkcs7'],
             'technicalFields' => ['firstName', 'lastName', 'companyName', 'jobTitle', 'emailAddress', 'address', 'city', 'zipCode', 'stateRegion', 'postCode'],
             'families'        => $families,

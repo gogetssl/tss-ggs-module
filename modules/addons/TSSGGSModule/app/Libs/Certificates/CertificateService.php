@@ -19,6 +19,7 @@ use TSSGGSModule\App\Libs\Subscriptions\AcmeHelpers;
 use TSSGGSModule\App\Libs\Subscriptions\AisHelpers;
 use TSSGGSModule\App\Libs\AutoInstall\AutoInstallQueue;
 use TSSGGSModule\App\Libs\Support\ClientText;
+use TSSGGSModule\App\Libs\Support\Edition;
 use TSSGGSModule\App\Libs\Support\GeneralSettings;
 
 /**
@@ -290,6 +291,14 @@ class CertificateService
         'digicert' => ['name' => 'DigiCert', 'brands' => ['digicert', 'geotrust', 'rapidssl', 'thawte', 'symantec']],
         'gogetssl' => ['name' => 'GoGetSSL', 'brands' => ['gogetssl']],
     ];
+
+    /** Keys of AUTHORITIES with an agreement on Settings > SSL: GoGetSSL only when GoGetSSL products are sold */
+    public static function authorities()
+    {
+        return array_values(array_filter(array_keys(self::AUTHORITIES), function($key) {
+            return $key !== 'gogetssl' || in_array(Edition::GGS, Edition::vendors(), true);
+        }));
+    }
 
     /** Key of AUTHORITIES the product belongs to (from its brand), null for any other authority */
     public static function authority($packageId)
