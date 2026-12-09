@@ -85,8 +85,8 @@ class Edition
     /** Brand of each vendor, for texts about a vendor's own orders and products */
     const BRANDS = [self::GGS => 'GoGetSSL', self::TSS => 'TheSSLStore'];
 
-    /** The documentation (Wiki) of each edition - SAMPLE addresses until the Wikis are published */
-    const WIKI = [self::GGS => 'https://github.com/gogetssl/whmcs/wiki', self::TSS => 'https://github.com/thesslstore/whmcs-plugin/wiki'];
+    /** The documentation (Wiki) of each edition */
+    const WIKI = [self::GGS => 'https://github.com/gogetssl/whmcs/wiki', self::TSS => 'https://github.com/thestores/whmcs/wiki'];
 
     public static function wiki()
     {

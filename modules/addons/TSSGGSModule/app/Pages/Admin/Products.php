@@ -46,7 +46,8 @@ class Products extends Page
                 : $this->fragment('admin/products/list', $list);
         }
 
-        $other = Edition::connectedVendor() === '' ? Edition::otherVendor() : '';
+        // GoGetSSL Module: invites to connect TheSSLStore; TheSSLStore Plugin never advertises GoGetSSL
+        $other = Edition::connectedVendor() === '' && Edition::primaryVendor() === Edition::GGS ? Edition::otherVendor() : '';
 
         return $this->view('admin/products/index', $list + [
             'tab'          => $this->request->oneOf('tab', ['products', 'changes'], 'products'),

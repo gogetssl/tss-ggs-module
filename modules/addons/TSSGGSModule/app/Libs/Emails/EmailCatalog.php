@@ -87,11 +87,6 @@ class EmailCatalog
             {
                 continue;
             }
-            // code signing is sold through GoGetSSL only
-            if(in_array($key, EmailTemplates::CS_TEMPLATES, true) && !in_array('ggs', Edition::vendors(), true))
-            {
-                continue;
-            }
             // LEI codes are sold through GoGetSSL only (for now): the GoGetSSL Module, or TheSSLStore Plugin with GoGetSSL connected
             if(in_array($key, [EmailTemplates::LEI_CONFIGURATION_TEMPLATE, EmailTemplates::LEI_ISSUED_TEMPLATE], true) && !in_array('ggs', Edition::vendors(), true))
             {
