@@ -1,3 +1,15 @@
+2.11.1 (2026-12-09)
+TheSSLStore Plugin fixes
+- Code signing e-mails ("Code Signing Configuration Required",
+  "Code Signing Certificate Issued", "Code Signing Expiration") are
+  now listed on the Emails page and in Settings > Email notifications
+  of the TheSSLStore Plugin too, so they can be edited or switched off.
+- TheSSLStore Plugin: the Products page no longer shows the box about
+  selling the other vendor's products, and Settings > SSL Certificates
+  shows the GoGetSSL agreement only when GoGetSSL is connected.
+- TheSSLStore Plugin: the documentation link now opens the published
+  wiki at https://github.com/thestores/whmcs/wiki.
+
 2.11.0 (2026-12-09)
 Code signing: set-up link for a shipped token
 - Code signing with a hardware token that DigiCert ships (every
