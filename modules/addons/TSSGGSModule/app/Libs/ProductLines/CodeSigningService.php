@@ -883,6 +883,7 @@ class CodeSigningService extends GatewayOrderService
                 'cs_valid_till'   => !empty($stored['validTill']) ? date('F j, Y', strtotime($stored['validTill'])) : '',
                 'cs_method'       => (string)($stored['method'] ?? ''),
                 'cs_tracking_url' => (string)($stored['trackingUrl'] ?? ''),
+                'cs_token_setup_url' => static::tokenSetupLink($serviceId, $stored),
             ]);
         }
         catch(\Throwable $e)

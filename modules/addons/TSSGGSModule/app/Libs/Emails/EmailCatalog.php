@@ -32,7 +32,7 @@ class EmailCatalog
         'Send Certificate'                  => ['issued', ['domain', 'ssl_certyficate', 'crt_code'], true],
         'Certificate Installed'             => ['issued', ['domain', 'order_url'], true],
         'S/MIME Certificate Issued'         => ['issued', ['smime_emails', 'smime_valid_till', 'smime_csr_provided', 'order_url'], true],
-        'Code Signing Certificate Issued'   => ['issued', ['cs_organization', 'cs_valid_till', 'cs_method', 'cs_tracking_url', 'order_url'], true],
+        'Code Signing Certificate Issued'   => ['issued', ['cs_organization', 'cs_valid_till', 'cs_method', 'cs_tracking_url', 'cs_token_setup_url', 'order_url'], true],
         'Document Signing Certificate Issued' => ['issued', ['ds_organization', 'ds_valid_till', 'ds_method', 'ds_tracking_url', 'order_url'], true],
         'HackerGuardian PCI Scan Account Ready' => ['issued', ['pci_organization', 'pci_username', 'pci_login_url', 'order_url'], true],
         'LEI Issued'                        => ['issued', ['lei_number', 'lei_legal_name', 'lei_valid_till', 'lei_is_renewal', 'order_url'], true],
