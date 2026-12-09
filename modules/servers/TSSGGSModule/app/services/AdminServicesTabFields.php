@@ -602,6 +602,10 @@ class AdminServicesTabFields
         {
             $fields[AdminText::get('token_tracking', 'Token Shipment')] = '<a href="' . htmlspecialchars($stored['trackingUrl']) . '" target="_blank" rel="noopener">' . self::t('token_tracking_open', 'Track the shipment') . '</a>';
         }
+        if(($setup = $cs::tokenSetupLink($serviceId, $stored)) !== '')
+        {
+            $fields[AdminText::get('token_setup', 'Token set-up')] = '<a href="' . htmlspecialchars($setup) . '" target="_blank" rel="noopener">' . self::t('token_setup_page', 'Token set-up page') . '</a>';
+        }
         $fields[AdminText::get('validity', 'Validity')] = (!empty($stored['validFrom']) ? htmlspecialchars(substr($stored['validFrom'], 0, 10)) : '-') . ' &rarr; '
             . (!empty($stored['validTill']) ? htmlspecialchars(substr($stored['validTill'], 0, 10)) : '-');
 

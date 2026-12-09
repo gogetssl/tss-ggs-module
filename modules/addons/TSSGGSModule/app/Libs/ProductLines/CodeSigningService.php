@@ -806,6 +806,30 @@ class CodeSigningService extends GatewayOrderService
         return true;
     }
 
+    /** DigiCert set-up guide of the token DigiCert ships: the API has no set-up link or "token set up" flag (GW-017) */
+    const DIGICERT_TOKEN_SETUP_URL = 'https://knowledge.digicert.com/solution/set-up-your-digicert-provided-etoken/';
+
+    /**
+     * Where the client sets up the shipped token: the vendor's own link (migrated TheSSLStore orders), else the DigiCert
+     * guide for a token DigiCert ships (every GoGetSSL code signing product and the DigiCert-brand ones)
+     */
+    public static function tokenSetupLink($serviceId, array $stored): string
+    {
+        if(!empty($stored['tokenSetupLink']))
+        {
+            return (string)$stored['tokenSetupLink'];
+        }
+        if(($stored['method'] ?? '') !== self::METHOD_SHIP_TOKEN)
+        {
+            return '';
+        }
+        $product = Capsule::table('tblhosting')->join('tblproducts', 'tblproducts.id', '=', 'tblhosting.packageid')
+            ->where('tblhosting.id', (int)$serviceId)->first(['tblproducts.configoption1 as vendor', 'tblproducts.configoption3 as brand']);
+        $digicert = $product && (strtolower((string)$product->vendor) === 'ggs' || stripos((string)$product->brand, 'digicert') !== false);
+
+        return $digicert ? self::DIGICERT_TOKEN_SETUP_URL : '';
+    }
+
     public static function describeDelivery(array $provisioning)
     {
         switch($provisioning['method'] ?? '')
@@ -859,6 +883,7 @@ class CodeSigningService extends GatewayOrderService
                 'cs_valid_till'   => !empty($stored['validTill']) ? date('F j, Y', strtotime($stored['validTill'])) : '',
                 'cs_method'       => (string)($stored['method'] ?? ''),
                 'cs_tracking_url' => (string)($stored['trackingUrl'] ?? ''),
+                'cs_token_setup_url' => static::tokenSetupLink($serviceId, $stored),
             ]);
         }
         catch(\Throwable $e)

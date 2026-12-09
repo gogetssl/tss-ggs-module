@@ -3,7 +3,7 @@
                                  <p>Your code signing certificate for {$cs_organization} is issued. It is valid until {$cs_valid_till}.</p>
                                  <p>
                                     {if $cs_method == 'ship-token'}The certificate authority ships the hardware token with the
-                                    certificate to the shipping address of your order.{if $cs_tracking_url} Track the shipment: {$cs_tracking_url}{/if}{elseif $cs_method == 'existing-token'}The
+                                    certificate to the shipping address of your order.{if $cs_tracking_url} Track the shipment: {$cs_tracking_url}{/if}{if $cs_token_setup_url} When the token arrives, set it up with this guide: {$cs_token_setup_url}{/if}{elseif $cs_method == 'existing-token'}The
                                     certificate authority emails the administrator instructions to install the certificate on your
                                     hardware token.{else}The certificate authority emails the administrator instructions to download
                                     the certificate for your HSM.{/if}
