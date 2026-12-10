@@ -520,7 +520,7 @@ $_LANG['admin.settings.index.forms.ssl_settings_form.jobTitle']                 
 $_LANG['admin.settings.index.forms.ssl_settings_form.emailAddress']                         = 'E-mailadresse';
 $_LANG['admin.settings.index.forms.ssl_settings_form.address']                              = 'Adresse';
 $_LANG['admin.settings.index.forms.ssl_settings_form.city']                                 = 'By';
-$_LANG['admin.settings.index.forms.ssl_settings_form.zipCode']                              = 'Postnummer';
+$_LANG['admin.settings.index.forms.ssl_settings_form.phoneNumber']                              = 'Telefonnummer';
 $_LANG['admin.settings.index.forms.ssl_settings_form.stateRegion']                          = 'Stat/region';
 $_LANG['admin.settings.index.forms.ssl_settings_form.postCode']                             = 'Postnummer';
 $_LANG['admin.settings.index.forms.ssl_settings_form.country']                              = 'Land';
@@ -539,8 +539,8 @@ $_LANG['admin.settings.index.forms.address.customAttributes.useFixedTechnicalDet
 $_LANG['admin.settings.index.forms.address.customValues.useFixedTechnicalDetails.1']        = 'Aktiveret';
 $_LANG['admin.settings.index.forms.city.customAttributes.useFixedTechnicalDetails']         = 'Brug faste tekniske oplysninger';
 $_LANG['admin.settings.index.forms.city.customValues.useFixedTechnicalDetails.1']           = 'Aktiveret';
-$_LANG['admin.settings.index.forms.zipCode.customAttributes.useFixedTechnicalDetails']      = 'Brug faste tekniske oplysninger';
-$_LANG['admin.settings.index.forms.zipCode.customValues.useFixedTechnicalDetails.1']        = 'Aktiveret';
+$_LANG['admin.settings.index.forms.phoneNumber.customAttributes.useFixedTechnicalDetails']      = 'Brug faste tekniske oplysninger';
+$_LANG['admin.settings.index.forms.phoneNumber.customValues.useFixedTechnicalDetails.1']        = 'Aktiveret';
 $_LANG['admin.settings.index.forms.stateRegion.customAttributes.useFixedTechnicalDetails']  = 'Brug faste tekniske oplysninger';
 $_LANG['admin.settings.index.forms.stateRegion.customValues.useFixedTechnicalDetails.1']    = 'Aktiveret';
 $_LANG['admin.settings.index.forms.postCode.customAttributes.useFixedTechnicalDetails']     = 'Brug faste tekniske oplysninger';

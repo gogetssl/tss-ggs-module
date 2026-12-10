@@ -546,6 +546,11 @@ trait SslConfigurationActions
         else
         {
             $commonName = $mainDomain;
+            // both are marked required on the form; the CA refuses an OV / EV CSR without them
+            if(trim((string)($input['csr_state'] ?? '')) === '' || trim((string)($input['csr_city'] ?? '')) === '')
+            {
+                throw new \Exception(Text::get('error_csr_state_city'));
+            }
 
             $privKey = openssl_pkey_new([
                 'private_key_bits' => 2048,

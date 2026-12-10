@@ -528,7 +528,7 @@ $_LANG['admin.settings.index.forms.ssl_settings_form.jobTitle']                 
 $_LANG['admin.settings.index.forms.ssl_settings_form.emailAddress']                         = 'Email Address';
 $_LANG['admin.settings.index.forms.ssl_settings_form.address']                              = 'Address';
 $_LANG['admin.settings.index.forms.ssl_settings_form.city']                                 = 'City';
-$_LANG['admin.settings.index.forms.ssl_settings_form.zipCode']                              = 'Zip Code';
+$_LANG['admin.settings.index.forms.ssl_settings_form.phoneNumber']                              = 'Phone Number';
 $_LANG['admin.settings.index.forms.ssl_settings_form.stateRegion']                          = 'State/Region';
 $_LANG['admin.settings.index.forms.ssl_settings_form.postCode']                             = 'Postal Code';
 $_LANG['admin.settings.index.forms.ssl_settings_form.country']                              = 'Country';
@@ -547,8 +547,8 @@ $_LANG['admin.settings.index.forms.address.customAttributes.useFixedTechnicalDet
 $_LANG['admin.settings.index.forms.address.customValues.useFixedTechnicalDetails.1']        = 'Enabled';
 $_LANG['admin.settings.index.forms.city.customAttributes.useFixedTechnicalDetails']         = 'Use Fixed Technical Details';
 $_LANG['admin.settings.index.forms.city.customValues.useFixedTechnicalDetails.1']           = 'Enabled';
-$_LANG['admin.settings.index.forms.zipCode.customAttributes.useFixedTechnicalDetails']      = 'Use Fixed Technical Details';
-$_LANG['admin.settings.index.forms.zipCode.customValues.useFixedTechnicalDetails.1']        = 'Enabled';
+$_LANG['admin.settings.index.forms.phoneNumber.customAttributes.useFixedTechnicalDetails']      = 'Use Fixed Technical Details';
+$_LANG['admin.settings.index.forms.phoneNumber.customValues.useFixedTechnicalDetails.1']        = 'Enabled';
 $_LANG['admin.settings.index.forms.stateRegion.customAttributes.useFixedTechnicalDetails']  = 'Use Fixed Technical Details';
 $_LANG['admin.settings.index.forms.stateRegion.customValues.useFixedTechnicalDetails.1']    = 'Enabled';
 $_LANG['admin.settings.index.forms.postCode.customAttributes.useFixedTechnicalDetails']     = 'Use Fixed Technical Details';

@@ -25,6 +25,7 @@ $_LANG['additional_san_wildcard']                                         = 'SAN
 $_LANG['additional_san_desc']                                             = 'Saisissez les SAN (noms alternatifs du sujet) supplémentaires que vous souhaitez sécuriser avec ce certificat SSL. Séparez chaque SAN par une virgule.';
 $_LANG['additional_san_wildcard_desc']                                    = 'Saisissez les SAN (noms alternatifs du sujet) supplémentaires que vous souhaitez sécuriser avec ce certificat SSL. Séparez chaque SAN par une virgule.';
 $_LANG['error_csr_generate']                                              = 'Une erreur s\'est produite lors de la génération de la CSR';
+$_LANG['error_csr_state_city'] = 'Indiquez l\'État / la province et la ville pour la CSR.';
 $_LANG['using_max_san']                                                   = 'Vous avez saisi trop de SAN, vous pouvez en utiliser %s au maximum';
 $_LANG['using_max_san_wildcard']                                          = 'Vous avez saisi trop de SAN Wildcard, vous pouvez en utiliser %s au maximum';
 $_LANG['stepone']['generate_csr']                                         = 'Générer la CSR';

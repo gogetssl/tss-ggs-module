@@ -25,6 +25,7 @@ $_LANG['additional_san_wildcard'] = 'Další wildcard SAN (max. %s)';
 $_LANG['additional_san_desc'] = 'Zadejte další SAN (alternativní názvy subjektu), které chcete zabezpečit tímto SSL certifikátem. Jednotlivé SAN oddělte čárkou.';
 $_LANG['additional_san_wildcard_desc'] = 'Zadejte další SAN (alternativní názvy subjektu), které chcete zabezpečit tímto SSL certifikátem. Jednotlivé SAN oddělte čárkou.';
 $_LANG['error_csr_generate'] = 'Při generování CSR došlo k chybě';
+$_LANG['error_csr_state_city'] = 'Zadejte pro CSR kraj / provincii a město.';
 $_LANG['using_max_san'] = 'Zadali jste příliš mnoho SAN, můžete použít maximálně %s';
 $_LANG['using_max_san_wildcard'] = 'Zadali jste příliš mnoho wildcard SAN, můžete použít maximálně %s';
 $_LANG['stepone']['generate_csr'] = 'Vygenerovat CSR';

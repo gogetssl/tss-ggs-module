@@ -160,7 +160,7 @@ class GgsReader extends AbstractReader
 
         $tech = ['firstName' => 'tech_firstname', 'lastName' => 'tech_lastname', 'companyName' => 'tech_organization', 'jobTitle' => 'tech_title',
                  'emailAddress' => 'tech_email', 'address' => 'tech_addressline1', 'city' => 'tech_city', 'stateRegion' => 'tech_region',
-                 'country' => 'tech_country', 'postCode' => 'tech_postalcode', 'zipCode' => 'tech_postalcode'];
+                 'country' => 'tech_country', 'postCode' => 'tech_postalcode', 'phoneNumber' => 'tech_phone'];
         $hasTech = false;
         foreach($tech as $unified => $legacy)
         {

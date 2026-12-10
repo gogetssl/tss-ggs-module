@@ -25,6 +25,7 @@ $_LANG['additional_san_wildcard'] = 'SAN comodín adicional (máx. %s)';
 $_LANG['additional_san_desc'] = 'Introduzca los SAN (nombres alternativos del sujeto) adicionales que desea proteger con este certificado SSL. Separe cada SAN con una coma.';
 $_LANG['additional_san_wildcard_desc'] = 'Introduzca los SAN (nombres alternativos del sujeto) adicionales que desea proteger con este certificado SSL. Separe cada SAN con una coma.';
 $_LANG['error_csr_generate'] = 'Se produjo un error al generar la CSR';
+$_LANG['error_csr_state_city'] = 'Indique el estado / la provincia y la ciudad para la CSR.';
 $_LANG['using_max_san'] = 'Ha introducido demasiados SAN; puede utilizar un máximo de %s';
 $_LANG['using_max_san_wildcard'] = 'Ha introducido demasiados SAN comodín; puede utilizar un máximo de %s';
 $_LANG['stepone']['generate_csr'] = 'Generar CSR';

@@ -19,7 +19,7 @@ class SslSettingsProvider extends Provider
     const CSR_COUNTRY_CLIENT = 'client';
 
     /** the technical contact used for every order when "use fixed technical details" is on */
-    const TECHNICAL_FIELDS = ['firstName', 'lastName', 'companyName', 'jobTitle', 'emailAddress', 'address', 'city', 'zipCode', 'stateRegion', 'postCode', 'country'];
+    const TECHNICAL_FIELDS = ['firstName', 'lastName', 'companyName', 'jobTitle', 'emailAddress', 'address', 'city', 'stateRegion', 'postCode', 'country', 'phoneNumber'];
 
     public function read()
     {

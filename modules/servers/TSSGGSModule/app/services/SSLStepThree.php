@@ -98,7 +98,8 @@ class SSLStepThree
                 ],
                 'contacts' => [
                     'administrator' => $this->prepareContactAdminTech($params),
-                    'technical' => $this->prepareContactAdminTech($params)
+                    // the fixed technical contact of the SSL settings, else the administrator
+                    'technical' => self::fixedTechnicalContact($addonConfig) ?? $this->prepareContactAdminTech($params)
                 ]
             ];
 
@@ -279,6 +280,29 @@ class SSLStepThree
             return ['error' => $e->getMessage()];
 
         }
+    }
+
+    /**
+     * The technical contact set in Settings > SSL Certificates ("Use Fixed Technical Details"), or null when it is off
+     * or incomplete
+     * @param array $addonConfig AddonModuleRepository::getModuleConfiguration()
+     */
+    public static function fixedTechnicalContact(array $addonConfig): ?array
+    {
+        $ssl = (array)($addonConfig['sslSettings'] ?? []);
+        if(!in_array((string)($ssl['useFixedTechnicalDetails'] ?? ''), ['1', 'on', 'true', 'yes'], true))
+        {
+            return null;
+        }
+        $contact = [
+            'first_name' => trim((string)($ssl['firstName'] ?? '')),
+            'last_name'  => trim((string)($ssl['lastName'] ?? '')),
+            'title'      => trim((string)($ssl['jobTitle'] ?? '')),
+            'email'      => trim((string)($ssl['emailAddress'] ?? '')),
+            'phone'      => str_replace([' ', '-', '(', ')', '.'], '', (string)($ssl['phoneNumber'] ?? '')),
+        ];
+
+        return in_array('', $contact, true) ? null : $contact;
     }
 
     public function prepareContactAdminTech($params)

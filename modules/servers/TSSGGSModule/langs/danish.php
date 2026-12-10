@@ -25,6 +25,7 @@ $_LANG['additional_san_wildcard']                                         = 'Yde
 $_LANG['additional_san_desc']                                             = 'Angiv yderligere SAN\'er (Subject Alternative Names), som du vil sikre med dette SSL-certifikat. Adskil hver SAN med et komma.';
 $_LANG['additional_san_wildcard_desc']                                    = 'Angiv yderligere SAN\'er (Subject Alternative Names), som du vil sikre med dette SSL-certifikat. Adskil hver SAN med et komma.';
 $_LANG['error_csr_generate']                                              = 'Der opstod en fejl under generering af CSR';
+$_LANG['error_csr_state_city'] = 'Angiv region og by til CSR\'en.';
 $_LANG['using_max_san']                                                   = 'Du har angivet for mange SAN\'er, du kan højst bruge %s';
 $_LANG['using_max_san_wildcard']                                          = 'Du har angivet for mange wildcard-SAN\'er, du kan højst bruge %s';
 $_LANG['stepone']['generate_csr']                                         = 'Generer CSR';

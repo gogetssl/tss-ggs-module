@@ -45,7 +45,7 @@ class SslScreen
         return [
             'authorities'     => CertificateService::authorities(),
             'downloadFormats' => ['zip', 'crt', 'ca', 'fullchain', 'nginx', 'apache', 'pkcs7'],
-            'technicalFields' => ['firstName', 'lastName', 'companyName', 'jobTitle', 'emailAddress', 'address', 'city', 'zipCode', 'stateRegion', 'postCode'],
+            'technicalFields' => ['firstName', 'lastName', 'companyName', 'jobTitle', 'emailAddress', 'address', 'city', 'stateRegion', 'postCode', 'phoneNumber'],
             'families'        => $families,
             'languages'       => $languages,
             'checkCertificate'  => self::renewalCheck($lang, RenewalPolicy::CERTIFICATE),
