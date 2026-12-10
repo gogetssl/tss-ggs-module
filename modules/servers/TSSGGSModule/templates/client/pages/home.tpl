@@ -25,4 +25,15 @@
         </div>
     </section>
 </div>
+<script>
+    $(document).ready(function () {
+        // like the other certificate pages: the module page takes the place of WHMCS's product block
+        var clone = $('.validate-ssl-unified').clone();
+        $('.product-details').html(clone);
+        $('.mod-module .validate-ssl-unified').remove();
+        modPageRestToOverview();
+        $('head').append($('link[href*="theme.css"]').first());
+        $('.product-details').closest('.tab-pane').find('> .nav-tabs, > .tab-content').remove();
+    });
+</script>
 {/if}
