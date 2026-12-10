@@ -393,7 +393,7 @@
                     <label for="org_choice">{$text->t('sslConfigOrgChoose')} <span class="text-danger">*</span></label>
                     <select class="form-control" id="org_choice">
                         {foreach $organizations as $org}
-                            <option value="{$org.id|escape}">{$org.label|escape}</option>
+                            <option value="{$org.id|escape}" data-name="{$org.name|default:$org.label|escape}">{$org.label|escape}</option>
                         {/foreach}
                         <option value="new"{if !$organizations} selected{/if}>{$text->t('sslConfigOrgNew')}</option>
                     </select>
@@ -962,6 +962,21 @@
     $('#org_choice').on('change', function () {
         $('#org_new_fields').toggle($(this).val() === 'new');
     });
+
+    // OV / EV: the CSR's organization follows the organization of step 3 until the client types their own,
+    // so the name is not entered twice (and does not differ from the one the certificate authority validates)
+    var csrOrgFollows = $('#org_choice').length > 0 && ($.trim($('#csr_org').val() || '') === '' || $('#csr_org').val() === $('#org_name').val());
+    function syncCsrOrg() {
+        if (!csrOrgFollows || !$('#org_choice').length) {
+            return;
+        }
+        var opt = $('#org_choice option:selected');
+        $('#csr_org').val($('#org_choice').val() === 'new' ? ($('#org_name').val() || '') : (opt.data('name') || opt.text()));
+    }
+    $('#csr_org').on('input', function () { csrOrgFollows = false; });
+    $('#org_name').on('input', syncCsrOrg);
+    $('#org_choice').on('change', syncCsrOrg);
+    syncCsrOrg();
 
     $('#btn-submit-ssl-config').on('click', function () {
         var btn         = $(this);

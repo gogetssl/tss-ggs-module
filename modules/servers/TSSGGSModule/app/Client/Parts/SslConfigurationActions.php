@@ -253,6 +253,7 @@ trait SslConfigurationActions
         $vars['organizations']      = $settings['validation'] === 'DV' ? [] : array_map(function($organization) {
             return [
                 'id'      => (int)$organization->id,
+                'name'    => (string)$organization->name,
                 'label'   => trim($organization->name . ($organization->city !== '' || $organization->country !== '' ? ' (' . trim($organization->city . ', ' . $organization->country, ', ') . ')' : '')),
             ];
         }, ClientOrganizations::forClient($userId));
