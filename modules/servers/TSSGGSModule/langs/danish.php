@@ -113,10 +113,10 @@ $_LANG['serverCA']['home']['validation_page']['Pending']                        
 $_LANG['serverCA']['home']['validation_page']['Organization Status']            = 'Organisationsstatus';
 $_LANG['serverCA']['home']['validation_page']['Vendor Status']                  = 'Leverandørstatus';
 $_LANG['serverCA']['home']['validation_page']['awaiting validation (full)']     = 'Afventer domænevalidering';
-$_LANG['serverCA']['home']['validation_page']['CN validation method']           = 'CN-valideringsmetode';
+$_LANG['serverCA']['home']['validation_page']['CN validation method']           = 'Valideringsmetode';
 $_LANG['serverCA']['home']['validation_page']['File Url']                       = 'Fil-URL';
 $_LANG['serverCA']['home']['validation_page']['File Content']                   = 'Filindhold';
-$_LANG['serverCA']['home']['validation_page']['SAN validation']                 = 'SAN-validering';
+$_LANG['serverCA']['home']['validation_page']['SAN validation']                 = 'Andre navne';
 $_LANG['serverCA']['home']['validation_page']['goToValidation'] = 'Sådan validerer du';
 $_LANG['serverCA']['home']['validation_page']['SAN validation method'] = 'Valideringsmetode';
 $_LANG['serverCA']['home']['validation_page']['sameFileContent'] = 'Samme filindhold som hoveddomænet';

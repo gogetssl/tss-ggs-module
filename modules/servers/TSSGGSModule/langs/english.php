@@ -113,10 +113,10 @@ $_LANG['serverCA']['home']['validation_page']['Pending']                        
 $_LANG['serverCA']['home']['validation_page']['Organization Status']            = 'Organization Status';
 $_LANG['serverCA']['home']['validation_page']['Vendor Status']                  = 'Vendor Status';
 $_LANG['serverCA']['home']['validation_page']['awaiting validation (full)']     = 'Waiting for domain validation';
-$_LANG['serverCA']['home']['validation_page']['CN validation method']           = 'CN validation method';
+$_LANG['serverCA']['home']['validation_page']['CN validation method']           = 'Validation method';
 $_LANG['serverCA']['home']['validation_page']['File Url']                       = 'File URL';
 $_LANG['serverCA']['home']['validation_page']['File Content']                   = 'File Content';
-$_LANG['serverCA']['home']['validation_page']['SAN validation']                 = 'SAN validation';
+$_LANG['serverCA']['home']['validation_page']['SAN validation']                 = 'Other names';
 $_LANG['serverCA']['home']['validation_page']['goToValidation'] = 'How to validate';
 $_LANG['serverCA']['home']['validation_page']['SAN validation method'] = 'Validation method';
 $_LANG['serverCA']['home']['validation_page']['sameFileContent'] = 'Same file content as the main domain';

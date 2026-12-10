@@ -83,7 +83,7 @@
                 {if $subscribtion_ends}<dt>{$text->t('validation_page', 'SubscribtionsEnds')}</dt><dd>{$subscribtion_ends}</dd>{/if}
                 {if $next_reissue}<dt>{$text->t('validation_page', 'NextReissue')}</dt><dd>{$next_reissue}</dd>{/if}
                 {if $signature_hash|default:''}<dt>{$text->t('validation_page', 'SignatureHash')}</dt><dd>{$signature_hash|escape}</dd>{/if}
-                {if $dcv_scope|default:''}<dt>{$text->t('validation_page', 'DcvScope')}</dt><dd>{if $dcv_scope == 'base_domain'}{$text->t('sslConfigScopeBase')}{elseif $dcv_scope == 'fqdn'}{$text->t('sslConfigScopeFqdn')}{else}{$text->t('sslConfigScopeDefault')}{/if}</dd>{/if}
+                {* only a scope the client chose is worth a row; "account default" tells them nothing *}{if $dcv_scope|default:'' == 'base_domain' || $dcv_scope|default:'' == 'fqdn'}<dt>{$text->t('validation_page', 'DcvScope')}</dt><dd>{if $dcv_scope == 'base_domain'}{$text->t('sslConfigScopeBase')}{elseif $dcv_scope == 'fqdn'}{$text->t('sslConfigScopeFqdn')}{else}{$text->t('sslConfigScopeDefault')}{/if}</dd>{/if}
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$api_order_id}</dd>
                 <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{$vendor_order_id}</dd>
             </dl>
