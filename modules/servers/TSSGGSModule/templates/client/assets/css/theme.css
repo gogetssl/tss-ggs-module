@@ -300,7 +300,7 @@
 .tssggs-cert .tssggs-renewal-notice { margin: 0 0 8px; padding: 10px 14px; border-radius: 8px; background: var(--c-green-tint); color: var(--c-text); font-size: 13.5px; }
 
 /* certificate token of an order bought at payment (awaiting configuration) */
-.tssggs-cert .tssggs-token { margin: 0 0 14px; padding: 12px 14px; border-radius: 8px; background: var(--c-subtle); }
+.tssggs-cert .tssggs-token { margin: 16px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--c-subtle); }
 .tssggs-cert .tssggs-token__title { margin: 0 0 4px; font-weight: 600; }
 .tssggs-cert .tssggs-token__text { margin: 0 0 10px; font-weight: 400; font-size: 13.5px; }
 .tssggs-cert .tssggs-token__row { display: flex; gap: 8px; align-items: stretch; }

@@ -19,8 +19,15 @@
         </div>
         <div class="tssggs-hero__foot">
             {if $renewalNotice}<p class="tssggs-renewal-notice"><strong>{$renewalNotice|escape}</strong></p>{/if}
+            <p>{$text->t('awaiting_configuration', 'desc')}</p>
+            <div class="tssggs-actions">
+                <a class="tssggs-btn tssggs-btn--primary" href="{$url|escape}">
+                    <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+                    {$text->t('awaiting_configuration', 'Set Up')}
+                </a>
+            </div>
             {if $certificateToken}
-                {* the certificate is bought: its token completes and manages the order in any plugin (IncompleteOrder) *}
+                {* second: most clients set the certificate up here; the token is for the cPanel / Plesk / other plugins. The certificate is bought: its token completes and manages the order in any plugin (IncompleteOrder) *}
                 <div class="tssggs-token">
                     <p class="tssggs-token__title">{$text->t('awaiting_configuration', 'tokenTitle')}</p>
                     <p class="tssggs-token__text">{$text->t('awaiting_configuration', 'tokenText')}</p>
@@ -33,13 +40,6 @@
                     </div>
                 </div>
             {/if}
-            <p>{$text->t('awaiting_configuration', 'desc')}</p>
-            <div class="tssggs-actions">
-                <a class="tssggs-btn tssggs-btn--primary" href="{$url|escape}">
-                    <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-                    {$text->t('awaiting_configuration', 'Set Up')}
-                </a>
-            </div>
         </div>
     </section>
 
@@ -50,16 +50,11 @@
                 {$text->t('validation_page', 'cardCertificate')}
             </h4>
             <dl class="tssggs-dl">
-                <dt>{$text->t('awaiting_configuration', 'Domain Name')}</dt>
-                <dd>{if $domain}{$domain|escape}{else}{$text->t('awaiting_configuration', 'N/A')}{/if}</dd>
+                {if $domain}<dt>{$text->t('awaiting_configuration', 'Domain Name')}</dt><dd>{$domain|escape}</dd>{/if}
                 <dt>{$text->t('awaiting_configuration', 'Status')}</dt>
                 <dd><span class="tssggs-badge tssggs-badge--wait">{$text->t('awaiting_configuration', 'Ready to set up')}</span></dd>
                 <dt>{$text->t('awaiting_configuration', 'order_number')}</dt>
                 <dd>{if $order_number}<span class="tssggs-mono">{$order_number|escape}</span>{else}{$text->t('awaiting_configuration', 'N/A')}{/if}</dd>
-                <dt>{$text->t('awaiting_configuration', 'Valid from')}</dt>
-                <dd>{$text->t('awaiting_configuration', 'N/A')}</dd>
-                <dt>{$text->t('awaiting_configuration', 'Valid to')}</dt>
-                <dd>{$text->t('awaiting_configuration', 'N/A')}</dd>
             </dl>
         </section>
 
