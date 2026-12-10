@@ -1,7 +1,5 @@
 <div class="tssggs-client tssggs-organizations">
     {* texts: $t = $_LANG['organizations'] of the server module language files (already HTML-encoded) *}
-    <p class="text-muted">{$t.intro}</p>
-
     {if $error}<div class="alert alert-danger">{$error|escape}</div>{/if}
     {if $success}<div class="alert alert-success">{$success}</div>{/if}
 
@@ -10,6 +8,8 @@
             <h3 class="panel-title pull-left" style="padding-top:7px;">{$t.title}</h3>
             {if !$showForm}<a class="btn btn-primary btn-sm pull-right" href="{$moduleUrl}&amp;page=organizations&amp;add=1">{$t.add}</a>{/if}
         </div>
+        {* the explanation belongs under the title, not above it *}
+        <div class="panel-body" style="padding-bottom:0;"><p class="text-muted">{$t.intro}</p></div>
         {if $organizations}
             <table class="table table-striped" style="margin-bottom:0;">
                 <thead>
