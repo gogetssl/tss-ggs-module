@@ -1371,3 +1371,10 @@ $_LANG['organizations']['status_active'] = 'aktivní';
 $_LANG['organizations']['status_inactive'] = 'neaktivní';
 $_LANG['organizations']['status_expired'] = 'vypršelo';
 $_LANG['organizations']['status_rejected'] = 'zamítnuto';
+
+// after the order (App\hooks\CheckoutRedirect)
+$_LANG['checkoutRedirect']['oneTitle'] = 'Váš certifikát je připraven k nastavení';
+$_LANG['checkoutRedirect']['oneOpening'] = 'Otevírá se...';
+$_LANG['checkoutRedirect']['setUpNow'] = 'Nastavit nyní';
+$_LANG['checkoutRedirect']['setUp'] = 'Nastavit';
+$_LANG['checkoutRedirect']['manyTitle'] = 'Vaše certifikáty jsou připraveny k nastavení';

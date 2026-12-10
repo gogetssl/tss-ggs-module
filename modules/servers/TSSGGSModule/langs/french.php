@@ -1371,3 +1371,10 @@ $_LANG['organizations']['status_active'] = 'active';
 $_LANG['organizations']['status_inactive'] = 'inactive';
 $_LANG['organizations']['status_expired'] = 'expirée';
 $_LANG['organizations']['status_rejected'] = 'refusée';
+
+// after the order (App\hooks\CheckoutRedirect)
+$_LANG['checkoutRedirect']['oneTitle'] = 'Votre certificat est prêt à être configuré';
+$_LANG['checkoutRedirect']['oneOpening'] = 'Ouverture en cours...';
+$_LANG['checkoutRedirect']['setUpNow'] = 'Configurer maintenant';
+$_LANG['checkoutRedirect']['setUp'] = 'Configurer';
+$_LANG['checkoutRedirect']['manyTitle'] = 'Vos certificats sont prêts à être configurés';

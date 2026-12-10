@@ -1371,3 +1371,10 @@ $_LANG['organizations']['status_active'] = 'aktiv';
 $_LANG['organizations']['status_inactive'] = 'inaktiv';
 $_LANG['organizations']['status_expired'] = 'udløbet';
 $_LANG['organizations']['status_rejected'] = 'afvist';
+
+// after the order (App\hooks\CheckoutRedirect)
+$_LANG['checkoutRedirect']['oneTitle'] = 'Dit certifikat er klar til opsætning';
+$_LANG['checkoutRedirect']['oneOpening'] = 'Det åbnes nu...';
+$_LANG['checkoutRedirect']['setUpNow'] = 'Opsæt nu';
+$_LANG['checkoutRedirect']['setUp'] = 'Opsæt';
+$_LANG['checkoutRedirect']['manyTitle'] = 'Dine certifikater er klar til opsætning';

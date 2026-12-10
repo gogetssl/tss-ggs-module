@@ -112,3 +112,8 @@ add_hook('AfterInvoicingGenerateInvoiceItems', 1, function($vars) { return \TSSG
  * look for renewal or cancellation on the free service
  */
 add_hook('ClientAreaProductDetailsOutput', 1, function($vars) { return \TSSGGSModule\Server\app\hooks\AddonCertificateNotice::handle($vars); });
+
+// after the order: straight to the certificate instead of "Continue To Client Area" (order confirmation page, and the
+// invoice page a payment gateway sends the client back to)
+add_hook('ShoppingCartCheckoutCompletePage', 1, function($vars) { return \TSSGGSModule\Server\app\hooks\CheckoutRedirect::complete($vars); });
+add_hook('ClientAreaFooterOutput', 1, function($vars) { return \TSSGGSModule\Server\app\hooks\CheckoutRedirect::invoice($vars); });
