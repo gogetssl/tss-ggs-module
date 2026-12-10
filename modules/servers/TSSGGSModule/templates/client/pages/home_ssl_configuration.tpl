@@ -8,7 +8,7 @@
 #ssl-config-wrap .ssl-install-toggle { text-align: center; margin-bottom: 25px; }
 #ssl-config-wrap .ssl-install-toggle .btn { min-width: 160px; }
 #ssl-config-wrap .ssl-section-title { font-size: 18px; font-weight: 400; margin: 0 0 5px; }
-#ssl-config-wrap .ssl-section-sub { font-size: 13px; color: #c0392b; margin-bottom: 15px; }
+#ssl-config-wrap .ssl-section-sub { font-size: 13px; color: var(--c-muted); margin-bottom: 15px; }
 #ssl-config-wrap .ssl-section-sub.muted { color: #555; }
 #ssl-config-wrap .form-group label { font-weight: 700; margin-bottom: 4px; display: block; }
 #ssl-config-wrap .form-group label.normal { font-weight: 400; }
@@ -17,12 +17,16 @@
 #ssl-config-wrap .san-row .san-btns { margin-left: 6px; white-space: nowrap; }
 #ssl-config-wrap .san-row .san-btns .btn { border-radius: 50%; width: 28px; height: 28px; padding: 0; line-height: 26px; font-size: 18px; }
 #ssl-config-wrap .san-note { font-style: italic; font-size: 12px; color: #555; margin: 4px 0 10px; }
-#ssl-config-wrap .dcv-info { color: #c0392b; font-weight: 700; font-size: 13px; margin-top: 5px; }
+#ssl-config-wrap .dcv-info { font-size: 13px; margin: 6px 0 0; padding: 8px 12px; border-left: 3px solid var(--c-amber); background: var(--c-amber-tint); border-radius: 4px; }
 #ssl-config-wrap .dcv-note { font-size: 12px; color: #555; margin-top: 5px; }
 #ssl-config-wrap .ssl-csr-section,
 #ssl-config-wrap .ssl-contact-section { margin-top: 25px; border-top: 1px solid #e0e0e0; padding-top: 20px; }
 #ssl-config-wrap .ssl-csr-section h3,
 #ssl-config-wrap .ssl-contact-section h3 { font-size: 18px; font-weight: 400; margin-bottom: 4px; }
+#ssl-config-wrap .tssggs-org__contact { margin: 10px 0 14px; padding-top: 16px; border-top: 1px solid #eef0f2; font-size: 14px; font-weight: 600; }
+#ssl-config-wrap .ssl-agreement-section label { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 0; }
+#ssl-config-wrap .ssl-agreement-section label input { margin-top: 3px; }
+#ssl-config-wrap .ssl-submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 8px; }
 #ssl-config-wrap .ssl-csr-section .csr-sub { font-size: 13px; color: #555; margin-bottom: 15px; }
 #ssl-config-wrap select optgroup { font-weight: 700; font-style: normal; }
 #ssl-config-wrap select optgroup option { font-weight: 400; padding-left: 12px; }
@@ -154,7 +158,7 @@
         {if $isWildcard}
         <div class="form-group">
             <label class="normal">
-                <input type="checkbox" id="wildcard_selected_autoinstall" value="1">
+                <input type="checkbox" id="wildcard_selected_autoinstall" value="1" checked disabled>
                 {$text->t('sslConfigWildcardLabel')} <span id="wildcard_domain_preview_autoinstall" style="color:#2980b9;font-weight:600;"></span>
             </label>
         </div>
@@ -251,7 +255,7 @@
         {if $isWildcard}
         <div class="form-group" id="manual-wildcard-group" style="display:none;">
             <label class="normal">
-                <input type="checkbox" id="wildcard_selected_manual" value="1">
+                <input type="checkbox" id="wildcard_selected_manual" value="1" checked disabled>
                 {$text->t('sslConfigWildcardLabel')} <span id="wildcard_domain_preview_manual" style="color:#2980b9;font-weight:600;"></span>
             </label>
         </div>
@@ -377,7 +381,7 @@
     {* ===== ADMIN CONTACT ===== *}
     {if !$adminFormHidden}
     <div class="ssl-contact-section">
-        <h3 style="margin-bottom:15px;"><span class="tssggs-step__n">3</span> {$text->t('sslConfigAdminContact')}</h3>
+        <h3 style="margin-bottom:15px;"><span class="tssggs-step__n">3</span> {if $certTypeConfig == 'OV'}{$text->t('sslConfigOrgAndContact')}{else}{$text->t('sslConfigAdminContact')}{/if}</h3>
         <div class="row">
             {if $certTypeConfig == 'OV'}
             {* OV / EV: one of the client's own organisations, or a new one that is added to their list (M-08) *}
@@ -509,16 +513,16 @@
     {/if}
 
     {if $agreement}
-    <div class="tssggs-agreement" style="margin-top:25px;">
-        {if $agreement.text}<div style="margin-bottom:8px;">{$agreement.text}</div>{/if}
-        <label style="font-weight:normal;">
+    <div class="tssggs-agreement ssl-agreement-section">
+        {if $agreement.text}<div style="margin-bottom:10px;">{$agreement.text}</div>{/if}
+        <label>
             <input type="checkbox" id="tssggs_agreement" value="1">
             {$text->t('sslConfigAgreement')} {if $agreement.url}<a href="{$agreement.url|escape}" target="_blank" rel="noopener">{$agreement.name|escape}</a>{else}{$agreement.name|escape}{/if}
         </label>
     </div>
     {/if}
 
-    <div style="margin-top:25px; padding-top:15px; border-top:1px solid #e0e0e0;">
+    <div class="ssl-submit-row">
         <button type="button" class="tssggs-btn tssggs-btn--primary" id="btn-submit-ssl-config">{$text->t('sslConfigSubmit')}</button>
         <span class="tssggs-required">
             <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>

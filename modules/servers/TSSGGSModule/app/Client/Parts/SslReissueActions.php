@@ -246,7 +246,7 @@ trait SslReissueActions
             $_SESSION['post_csr']          = $input['csr'];
             $_SESSION['post_san']          = $input['sans_domains'];
             $_SESSION['post_san_wildcard'] = $input['sans_domains_wildcard'];
-            $_SESSION['mod-error']          = $e->getMessage();
+            $_SESSION['mod-error']          = \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($input['params']['serviceid'] ?? 0), (int)($input['params']['userid'] ?? 0), 'Reissue');
             redir('action=productdetails&id=' . $input['id'] . '&mod-action=reissueSSL', 'clientarea.php');
 
         }
@@ -438,7 +438,7 @@ trait SslReissueActions
         catch(\Exception $e)
         {
 
-            return ['json' => ['status' => 'error', 'message' => $e->getMessage()]];
+            return ['json' => ['status' => 'error', 'message' => \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($input['params']['serviceid'] ?? 0), (int)($input['params']['userid'] ?? 0), 'Reissue')]];
 
         }
 

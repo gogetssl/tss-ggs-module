@@ -26,7 +26,7 @@ trait SslDownloadActions
         }
         catch(\Exception $e)
         {
-            $_SESSION['mod-error'] = $e->getMessage();
+            $_SESSION['mod-error'] = \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($input['id'] ?? 0));
             redir('action=productdetails&id=' . (int)$input['id'], 'clientarea.php');
         }
     }
@@ -49,7 +49,7 @@ trait SslDownloadActions
         }
         catch(\Exception $e)
         {
-            $_SESSION['mod-error'] = $e->getMessage();
+            $_SESSION['mod-error'] = \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($input['id'] ?? 0));
             redir('action=productdetails&id=' . (int)$input['id'], 'clientarea.php');
         }
     }
@@ -83,7 +83,7 @@ trait SslDownloadActions
         }
         catch(\Exception $e)
         {
-            $_SESSION['mod-error'] = $e->getMessage();
+            $_SESSION['mod-error'] = \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($input['id'] ?? 0));
             redir('action=productdetails&id=' . (int)$input['id'], 'clientarea.php');
         }
         $keyDomain = (string)Service::where('id', (int)$input['id'])->value('domain');

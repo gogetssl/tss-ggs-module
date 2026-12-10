@@ -56,7 +56,7 @@ class ClientArea
             $result = (array)self::run(self::action($input) . 'JSON', $params, $input);
             if(!empty($result['error']))
             {
-                $content['error']  = $result['error'];
+                $content['error']  = \TSSGGSModule\App\Libs\Support\VendorError::forClient((string)$result['error'], (int)($params['serviceid'] ?? 0), (int)($params['userid'] ?? 0));
                 $content['result'] = 'error';
             }
             elseif(!empty($result['success']))
@@ -69,7 +69,9 @@ class ClientArea
         catch(\Throwable $e)
         {
             $content['result'] = 'error';
-            $content['error']  = ($e->getMessage() !== '' ? $e->getMessage() : Text::get('generalError')) . self::reference($e);
+            $content['error']  = $e->getMessage() !== '' && \TSSGGSModule\App\Libs\Support\VendorError::isAccountError($e->getMessage())
+                ? \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($params['serviceid'] ?? 0), (int)($params['userid'] ?? 0))
+                : ($e->getMessage() !== '' ? $e->getMessage() : Text::get('generalError')) . self::reference($e);
         }
 
         return json_encode($content, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);

@@ -84,7 +84,7 @@ trait GatewayRenewalActions
         }
         catch(\Exception $e)
         {
-            $_SESSION['mod-error'] = $e->getMessage();
+            $_SESSION['mod-error'] = \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($input['id'] ?? 0));
         }
         redir('action=productdetails&id=' . $serviceId, 'clientarea.php');
     }

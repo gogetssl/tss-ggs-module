@@ -715,7 +715,7 @@ trait SslConfigurationActions
         // the token completed the order elsewhere meanwhile: the service follows that order, these details are not used
         if(empty($ssl->remoteid) || (is_array($result) && !empty($result['adopted'])))
         {
-            throw new \Exception(is_array($result) && !empty($result['error']) ? $result['error'] : Text::get('sslConfigOrderFailed'));
+            throw new \Exception(\TSSGGSModule\App\Libs\Support\VendorError::forClient(is_array($result) && !empty($result['error']) ? (string)$result['error'] : Text::get('sslConfigOrderFailed'), $serviceId, $userId));
         }
 
         Capsule::table('tblsslorders')->where('serviceid', $serviceId)->update([

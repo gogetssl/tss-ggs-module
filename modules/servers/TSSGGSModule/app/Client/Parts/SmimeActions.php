@@ -51,7 +51,7 @@ trait SmimeActions
             catch(\Exception $e)
             {
                 // an invite order (migrated) can not be read before the client enrols: no error for that
-                $vars['refreshError'] = ($stored['status'] ?? '') === 'invited' ? '' : $e->getMessage();
+                $vars['refreshError'] = ($stored['status'] ?? '') === 'invited' ? '' : \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)$serviceId);
             }
         }
 

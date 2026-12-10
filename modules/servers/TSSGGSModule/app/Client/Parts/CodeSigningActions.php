@@ -49,7 +49,7 @@ trait CodeSigningActions
             catch(\Exception $e)
             {
                 // a migrated invite order can not be read before the client enrols
-                $vars['refreshError'] = ($stored['status'] ?? '') === 'invited' ? '' : $e->getMessage();
+                $vars['refreshError'] = ($stored['status'] ?? '') === 'invited' ? '' : \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)$serviceId);
             }
         }
 

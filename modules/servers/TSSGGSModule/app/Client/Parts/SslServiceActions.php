@@ -96,7 +96,7 @@ trait SslServiceActions
         catch(\Exception $e)
         {
 
-            $_SESSION['mod-error'] = $e->getMessage();
+            $_SESSION['mod-error'] = \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($input['id'] ?? 0));
             redir('action=productdetails&id=' . $input['id'], 'clientarea.php');
 
         }
@@ -112,7 +112,7 @@ trait SslServiceActions
         }
         catch(\Exception $e)
         {
-            $_SESSION['mod-error'] = $e->getMessage();
+            $_SESSION['mod-error'] = \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($input['id'] ?? 0));
             redir('action=productdetails&id=' . (int)$input['id'], 'clientarea.php');
         }
         // the same cancellation as Terminate / admin "Cancel Order" (vendor order, stored statuses, WHMCS SSL order,
@@ -131,7 +131,7 @@ trait SslServiceActions
         }
         catch(\Exception $e)
         {
-            $_SESSION['mod-error'] = $e->getMessage();
+            $_SESSION['mod-error'] = \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($input['id'] ?? 0));
         }
 
         redir('action=productdetails&id=' . (int)$input['id'], 'clientarea.php');

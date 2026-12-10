@@ -151,7 +151,7 @@ trait SslValidationActions
             }
             catch(\Exception $exception)
             {
-                $_SESSION['mod-error'] = $exception->getMessage();
+                $_SESSION['mod-error'] = \TSSGGSModule\App\Libs\Support\VendorError::forClient($exception->getMessage(), (int)($input['id'] ?? 0));
                 redir('action=productdetails&id=' . $serviceId, 'clientarea.php');
             }
             foreach((array)($_POST['method'] ?? []) as $domainName => $methodDomain)
@@ -198,7 +198,7 @@ trait SslValidationActions
             }
             catch(\Exception $exception)
             {
-                $_SESSION['mod-error'] = $exception->getMessage();
+                $_SESSION['mod-error'] = \TSSGGSModule\App\Libs\Support\VendorError::forClient($exception->getMessage(), (int)($input['id'] ?? 0));
             }
 
             redir('action=productdetails&id=' . $serviceId, 'clientarea.php');

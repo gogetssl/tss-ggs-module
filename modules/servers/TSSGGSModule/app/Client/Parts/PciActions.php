@@ -43,7 +43,7 @@ trait PciActions
             }
             catch(\Exception $e)
             {
-                $vars['refreshError'] = $e->getMessage();
+                $vars['refreshError'] = \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)$serviceId);
             }
         }
 

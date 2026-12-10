@@ -112,7 +112,7 @@ class Home
         catch(\Exception $e)
         {
 
-            return ['tpl' => 'error', 'vars' => ['error' => $e->getMessage()]];
+            return ['tpl' => 'error', 'vars' => ['error' => \TSSGGSModule\App\Libs\Support\VendorError::forClient($e->getMessage(), (int)($input['params']['serviceid'] ?? 0), (int)($input['params']['userid'] ?? 0), 'Client page')]];
 
         }
 
