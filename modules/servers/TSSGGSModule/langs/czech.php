@@ -656,6 +656,7 @@ $_LANG['serverCA']['home']['manualPrivateKeyTitle'] = 'Vaše objednávka certifi
 $_LANG['serverCA']['home']['manualPrivateKeyMsg'] = 'Vaše CSR bylo vygenerováno spolu se soukromým klíčem. Soukromý klíč si uložte nyní - je nutný k instalaci certifikátu a lze jej stáhnout pouze na této stránce.';
 $_LANG['serverCA']['home']['manualPrivateKeyDownload'] = 'Stáhnout soukromý klíč';
 $_LANG['serverCA']['home']['goToCertificateDetails'] = 'Zobrazit můj certifikát';
+$_LANG['serverCA']['home']['resultSubmitted']                = 'Objednávka odeslána';
 $_LANG['serverCA']['home']['autoinstallBoxTitle'] = 'AutoInstall (cPanel)';
 $_LANG['serverCA']['home']['autoinstallBoxAwaiting'] = 'Čeká se na validaci domény. Po vydání bude certifikát automaticky nainstalován na %s.';
 $_LANG['serverCA']['home']['autoinstallBoxInstalled'] = 'Certifikát byl automaticky nainstalován na %s.';

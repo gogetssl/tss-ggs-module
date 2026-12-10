@@ -656,6 +656,7 @@ $_LANG['serverCA']['home']['manualPrivateKeyTitle']          = 'Din certifikator
 $_LANG['serverCA']['home']['manualPrivateKeyMsg']            = 'Din CSR er genereret sammen med en privat nøgle. Gem den private nøgle nu - den skal bruges til at installere certifikatet og kan kun downloades fra denne side.';
 $_LANG['serverCA']['home']['manualPrivateKeyDownload']       = 'Download privat nøgle';
 $_LANG['serverCA']['home']['goToCertificateDetails']         = 'Se mit certifikat';
+$_LANG['serverCA']['home']['resultSubmitted']                = 'Bestilling sendt';
 $_LANG['serverCA']['home']['autoinstallBoxTitle']            = 'AutoInstall (cPanel)';
 $_LANG['serverCA']['home']['autoinstallBoxAwaiting']         = 'Venter på domænevalidering. Certifikatet installeres automatisk på %s, så snart det er udstedt.';
 $_LANG['serverCA']['home']['autoinstallBoxInstalled']        = 'Certifikatet er automatisk installeret på %s.';

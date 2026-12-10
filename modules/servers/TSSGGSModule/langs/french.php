@@ -656,6 +656,7 @@ $_LANG['serverCA']['home']['manualPrivateKeyTitle']          = 'Votre commande d
 $_LANG['serverCA']['home']['manualPrivateKeyMsg']            = 'Votre CSR a été générée avec une clé privée. Enregistrez dès maintenant la clé privée - elle est indispensable pour installer le certificat et ne peut être téléchargée que depuis cette page.';
 $_LANG['serverCA']['home']['manualPrivateKeyDownload']       = 'Télécharger la clé privée';
 $_LANG['serverCA']['home']['goToCertificateDetails']         = 'Voir mon certificat';
+$_LANG['serverCA']['home']['resultSubmitted']                = 'Commande envoyée';
 $_LANG['serverCA']['home']['autoinstallBoxTitle']            = 'AutoInstall (cPanel)';
 $_LANG['serverCA']['home']['autoinstallBoxAwaiting']         = 'En attente de la validation du domaine. Le certificat sera installé automatiquement sur %s dès son émission.';
 $_LANG['serverCA']['home']['autoinstallBoxInstalled']        = 'Le certificat a été installé automatiquement sur %s.';

@@ -27,8 +27,11 @@
 #ssl-config-wrap select optgroup { font-weight: 700; font-style: normal; }
 #ssl-config-wrap select optgroup option { font-weight: 400; padding-left: 12px; }
 #ssl-config-wrap #manual_own_csr { font-family: monospace; font-size: 12px; resize: vertical; }
-#ssl-result-wrap { max-width: 700px; margin: 0 auto; text-align: left; }
-#ssl-result-wrap #ssl-private-key { font-family: monospace; font-size: 12px; }
+#ssl-result-wrap { max-width: 860px; margin: 0 auto; text-align: left; }
+#ssl-result-wrap .ssl-result-text h4 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+#ssl-result-wrap .ssl-result-text p { font-weight: 400; }
+#ssl-result-wrap .tssggs-note--warn { border-left-color: var(--c-amber); background: var(--c-amber-tint); margin: 0 0 14px; }
+#ssl-result-wrap #ssl-private-key { font-family: monospace; font-size: 12px; line-height: 1.5; background: #f8f9fa; resize: vertical; margin: 0 0 16px; }
 /* the form keeps its fields; its sections get the card look of the other product pages */
 #ssl-config-wrap { max-width: 860px; }
 #ssl-config-wrap #section-autoinstall, #ssl-config-wrap #section-manual, #ssl-config-wrap .ssl-csr-section,
@@ -525,14 +528,41 @@
 </div>
 
 {* ===== RESULT PANELS ===== *}
-<div id="ssl-result-wrap">
+{* the same hero card as the certificate page: the order is in, the certificate authority validates it next *}
+{capture name=tssggsResultSteps}
+        <div class="tssggs-steps">
+            <span class="tssggs-step tssggs-step--done">
+                <span class="tssggs-step__n"><svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg></span>
+                {$text->t('sslStepPaid')}
+            </span>
+            <span class="tssggs-step tssggs-step--done">
+                <span class="tssggs-step__n"><svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg></span>
+                {$text->t('sslStepDetails')}
+            </span>
+            <span class="tssggs-step tssggs-step--current"><span class="tssggs-step__n">3</span> {$text->t('sslStepValidate')}</span>
+            <span class="tssggs-step"><span class="tssggs-step__n">4</span> {$text->t('sslStepIssued')}</span>
+        </div>
+{/capture}
+{capture name=tssggsResultTitle}
+                <h3>{$productName|escape}</h3>
+                {if $productGroup}<p class="tssggs-hero__domain">{$productGroup|escape}</p>{/if}
+{/capture}
+<div id="ssl-result-wrap" class="tssggs-cert tssggs-smime">
 
     {* AutoInstall submitted *}
-    <div id="ssl-thankyou-autoinstall" class="panel panel-default" style="display:none;">
-        <div class="panel-heading" style="background:#f0f7ff;border-color:#b3d4f5;">
-            <strong>{$text->t('autoinstallStatusTitle')}</strong>
+    <section id="ssl-thankyou-autoinstall" class="tssggs-card tssggs-hero" style="display:none;">
+        <div class="tssggs-hero__head">
+            <span class="tssggs-hero__icon">
+                <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+            </span>
+            <div class="tssggs-hero__title">
+                <span class="tssggs-badge">{$text->t('resultSubmitted')}</span>
+                {$smarty.capture.tssggsResultTitle}
+            </div>
         </div>
-        <div class="panel-body" style="font-size:13px;color:#444;">
+        {$smarty.capture.tssggsResultSteps}
+        <div class="tssggs-hero__foot ssl-result-text">
+            <h4>{$text->t('autoinstallStatusTitle')}</h4>
             {if $certTypeConfig == 'DV'}
                 {if !$isWildcard}<p><strong>{$text->t('thankYou')}</strong></p>{/if}
                 <p>{if $isWildcard}{$text->t('autoinstallWildcardDvIntro')}{else}{$text->t('autoinstallSingleDvMsg')}{/if}</p>
@@ -546,26 +576,37 @@
             {else}
                 <p>{$text->t('autoinstallOutroDomainOrg')}</p>
             {/if}
+            <div class="tssggs-actions">
+                <a href="clientarea.php?action=productdetails&id={$serviceid}" class="tssggs-btn tssggs-btn--primary">{$text->t('goToCertificateDetails')}</a>
+            </div>
         </div>
-        <div class="panel-footer">
-            <a href="clientarea.php?action=productdetails&id={$serviceid}" class="btn btn-primary">{$text->t('goToCertificateDetails')}</a>
-        </div>
-    </div>
+    </section>
 
     {* Manual enrollment with a generated CSR - private key has to be saved by the client *}
-    <div id="ssl-thankyou-manual-key" class="panel panel-default" style="display:none;">
-        <div class="panel-heading" style="background:#fff8e1;border-color:#f8e7aa;">
-            <strong>{$text->t('manualPrivateKeyTitle')}</strong>
+    <section id="ssl-thankyou-manual-key" class="tssggs-card tssggs-hero tssggs-hero--wait" style="display:none;">
+        <div class="tssggs-hero__head">
+            <span class="tssggs-hero__icon">
+                <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>
+            </span>
+            <div class="tssggs-hero__title">
+                <span class="tssggs-badge tssggs-badge--wait">{$text->t('resultSubmitted')}</span>
+                {$smarty.capture.tssggsResultTitle}
+            </div>
         </div>
-        <div class="panel-body" style="font-size:13px;color:#444;">
-            <p>{$text->t('manualPrivateKeyMsg')}</p>
-            <textarea class="form-control" id="ssl-private-key" rows="10" readonly></textarea>
+        {$smarty.capture.tssggsResultSteps}
+        <div class="tssggs-hero__foot ssl-result-text">
+            <h4>{$text->t('manualPrivateKeyTitle')}</h4>
+            <p class="tssggs-note tssggs-note--warn">{$text->t('manualPrivateKeyMsg')}</p>
+            <textarea class="form-control tssggs-mono" id="ssl-private-key" rows="10" readonly></textarea>
+            <div class="tssggs-actions">
+                <a href="#" id="ssl-private-key-download" class="tssggs-btn tssggs-btn--primary">
+                    <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+                    {$text->t('manualPrivateKeyDownload')}
+                </a>
+                <a href="clientarea.php?action=productdetails&id={$serviceid}" class="tssggs-btn">{$text->t('goToCertificateDetails')}</a>
+            </div>
         </div>
-        <div class="panel-footer">
-            <a href="#" id="ssl-private-key-download" class="btn btn-success">{$text->t('manualPrivateKeyDownload')}</a>
-            <a href="clientarea.php?action=productdetails&id={$serviceid}" class="btn btn-primary">{$text->t('goToCertificateDetails')}</a>
-        </div>
-    </div>
+    </section>
 </div>
 
 {* Hidden templates for SAN rows (autoinstall) *}
