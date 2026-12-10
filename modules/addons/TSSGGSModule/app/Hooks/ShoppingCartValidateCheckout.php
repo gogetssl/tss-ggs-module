@@ -28,7 +28,7 @@ $hookManager->register(
                 continue;
             }
 
-            if (!$pid || !AcmeHelpers::isAcmeWhmcsProduct($pid))
+            if (!$pid)
             {
                 continue;
             }
@@ -55,9 +55,24 @@ $hookManager->register(
             $sansCount     = ($sansOptionId    && isset($configoptions[$sansOptionId]))    ? (int)$configoptions[$sansOptionId]    : 0;
             $wildcardCount = ($wildcardOptionId && isset($configoptions[$wildcardOptionId])) ? (int)$configoptions[$wildcardOptionId] : 0;
 
+            // single and wildcard names together stay within the product's total
+            $totalError = \TSSGGSModule\App\Libs\Products\ProductCatalog::sanTotalError($pid, $sansCount, $wildcardCount);
+            if ($totalError)
+            {
+                $errors[] = $totalError;
+                continue;
+            }
+
+            if (!AcmeHelpers::isAcmeWhmcsProduct($pid))
+            {
+                continue;
+            }
+
             if ($sansCount <= 0 && $wildcardCount <= 0)
             {
-                $errors[] = \TSSGGSModule\App\Kernel\Lang::text('acme_order_requires_at_least_one_san');
+                // the cart may hold several products: the error names the one to change
+                $productName = (string)Capsule::table('tblproducts')->where('id', $pid)->value('name');
+                $errors[]    = ($productName !== '' ? htmlspecialchars($productName, ENT_QUOTES, 'UTF-8') . ': ' : '') . \TSSGGSModule\App\Kernel\Lang::text('acme_order_requires_at_least_one_san');
             }
         }
 

@@ -16,7 +16,7 @@
     <section class="tssggs-card tssggs-hero tssggs-hero--{$dsTone}">
         <div class="tssggs-hero__head">
             <span class="tssggs-hero__icon">
-                <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg>
+                <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/></svg>
             </span>
             <div class="tssggs-hero__title">
                 <span class="tssggs-badge tssggs-badge--{$dsTone}">{$dsStatusText|escape}</span>

@@ -23,7 +23,7 @@ $hookManager->register(
             return [\TSSGGSModule\App\Kernel\Lang::text($csError)];
         }
 
-        if (!$pid || !AcmeHelpers::isAcmeWhmcsProduct($pid))
+        if (!$pid)
         {
             return;
         }
@@ -49,6 +49,18 @@ $hookManager->register(
         $configoptions = isset($params['configoption']) ? $params['configoption'] : [];
         $sansCount     = ($sansOptionId && isset($configoptions[$sansOptionId])) ? (int)$configoptions[$sansOptionId] : 0;
         $wildcardCount = ($wildcardOptionId && isset($configoptions[$wildcardOptionId])) ? (int)$configoptions[$wildcardOptionId] : 0;
+
+        // single and wildcard names together stay within the product's total
+        $totalError = \TSSGGSModule\App\Libs\Products\ProductCatalog::sanTotalError($pid, $sansCount, $wildcardCount);
+        if ($totalError)
+        {
+            return [$totalError];
+        }
+
+        if (!AcmeHelpers::isAcmeWhmcsProduct($pid))
+        {
+            return;
+        }
 
         if ($sansCount <= 0 && $wildcardCount <= 0)
         {

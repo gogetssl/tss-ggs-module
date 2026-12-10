@@ -36,12 +36,14 @@
                     {if $csRenewal}<p class="tssggs-note tssggs-note--plain">{$text->t('csRenewalInfo')}</p>{/if}
                     <div class="tssggs-field">
                         <label>{$text->t('csDeliveryLabel')} <span class="tssggs-req">*</span></label>
+                        <div class="tssggs-choice tssggs-choice--radio">
                         {foreach from=$csMethods key=method item=label name=methods}
-                            <label class="tssggs-check">
+                            <label class="tssggs-choice__item">
                                 <input type="radio" name="cs_method" value="{$method|escape:'htmlall'}" required{if ($csPreviousMethod && $method == $csPreviousMethod) || (!$csPreviousMethod && $smarty.foreach.methods.first)} checked{/if}>
-                                <span>{$label}</span>
+                                <span class="tssggs-choice__body"><strong>{$label}</strong></span>
                             </label>
                         {/foreach}
+                        </div>
                     </div>
                 {/if}
 

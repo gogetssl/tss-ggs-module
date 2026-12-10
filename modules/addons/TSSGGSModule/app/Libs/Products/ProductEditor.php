@@ -168,7 +168,7 @@ class ProductEditor
             $max      = $remoteProductData['san']['max'] ?? 0 ?: 0;
             $included = (int)($form[$field === 'enableSan' ? 'includedSan' : 'includedWildcard'] ?? 0);
             // what is included in the price is not sold again as an option
-            $max = $max - ($included - $min);
+            $max = ProductCatalog::sanOptionMax(['max' => $max, 'min' => $min], (int)($form['includedSan'] ?? 0), (int)($form['includedWildcard'] ?? 0));
             if($max <= 0)
             {
                 $max  = 0;

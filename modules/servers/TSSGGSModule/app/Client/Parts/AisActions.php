@@ -52,6 +52,9 @@ trait AisActions
         $vars['isAisSubscription']  = true;
         $vars['productName']        = isset($product->name) ? $product->name : '';
         $vars['subscription']       = $subscription;
+        // the date as on the other product pages, and the domain the plan covers
+        $vars['aisRenewalDate']     = $subscription && $subscription->renewal_date ? date('F j, Y', strtotime((string)$subscription->renewal_date)) : '';
+        $vars['aisDomain']          = (string)\WHMCS\Database\Capsule::table('tblhosting')->where('id', $serviceId)->value('domain');
         $vars['aisAutoRenew']       = $subscription && isset($subscription->auto_renew) ? (int)$subscription->auto_renew : 1;
         $vars['aisInstallMethod']   = $subscription && $subscription->install_method === AisHelpers::METHOD_ACME ? AisHelpers::METHOD_ACME : AisHelpers::METHOD_AUTOINSTALL;
         $vars['aisCanSwitch']       = AisHelpers::METHOD_SWITCH_AVAILABLE;

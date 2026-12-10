@@ -209,21 +209,29 @@
 
         {* ---------- Contacts / configurable options / organization ---------- *}
         {assign var=hasSans value=($configurableOptions.sans || $configurableOptions.sans_wildcard)}
+        {* contacts only when the order has some (older and imported orders may have none) *}
+        {assign var=adminContact value=$order_details_api.orderData.contacts.administrator|default:[]}
+        {assign var=techContact value=$order_details_api.orderData.contacts.technical|default:[]}
+        {assign var=hasContacts value=($adminContact.email|default:'' || $adminContact.first_name|default:'' || $techContact.email|default:'' || $techContact.first_name|default:'')}
+        {if $hasContacts || $hasSans || $organization}
+        {if $hasContacts}{assign var=firstPane value='contacts'}{elseif $hasSans}{assign var=firstPane value='options'}{else}{assign var=firstPane value='organization'}{/if}
         <section class="tssggs-card tssggs-grid__wide tssggs-tabs">
-            {if $hasSans || $organization}
+            {if ($hasContacts && ($hasSans || $organization)) || ($hasSans && $organization)}
                 <div class="tssggs-tabs__bar" role="tablist">
+                    {if $hasContacts}
                     <button type="button" role="tab" class="tssggs-tab is-active" data-tssggs-tab="contacts" aria-selected="true">
                         <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         {$text->t('validation_page', 'tabContacts')}
                     </button>
+                    {/if}
                     {if $hasSans}
-                        <button type="button" role="tab" class="tssggs-tab" data-tssggs-tab="options" aria-selected="false">
+                        <button type="button" role="tab" class="tssggs-tab{if $firstPane == 'options'} is-active{/if}" data-tssggs-tab="options" aria-selected="{if $firstPane == 'options'}true{else}false{/if}">
                             <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>
                             {$text->t('validation_page', 'tabOptions')}
                         </button>
                     {/if}
                     {if $organization}
-                        <button type="button" role="tab" class="tssggs-tab" data-tssggs-tab="organization" aria-selected="false">
+                        <button type="button" role="tab" class="tssggs-tab{if $firstPane == 'organization'} is-active{/if}" data-tssggs-tab="organization" aria-selected="{if $firstPane == 'organization'}true{else}false{/if}">
                             <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg>
                             {$text->t('validation_page', 'Organization Details')}
                         </button>
@@ -232,10 +240,11 @@
             {else}
                 <h4 class="tssggs-card__title">
                     <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    {$text->t('validation_page', 'tabContacts')}
+                    {if $firstPane == 'options'}{$text->t('validation_page', 'tabOptions')}{elseif $firstPane == 'organization'}{$text->t('validation_page', 'Organization Details')}{else}{$text->t('validation_page', 'tabContacts')}{/if}
                 </h4>
             {/if}
 
+            {if $hasContacts}
             <div class="tssggs-pane is-active" data-tssggs-pane="contacts">
                 <div class="tssggs-contacts">
                     {foreach ['administrator' => 'Admin Details', 'technical' => 'Technical Details'] as $contactKey => $contactTitle}
@@ -253,9 +262,10 @@
                     {/foreach}
                 </div>
             </div>
+            {/if}
 
             {if $hasSans}
-                <div class="tssggs-pane" data-tssggs-pane="options" hidden>
+                <div class="tssggs-pane{if $firstPane == 'options'} is-active{/if}" data-tssggs-pane="options"{if $firstPane != 'options'} hidden{/if}>
                     <dl class="tssggs-dl">
                         {if $configurableOptions.sans}
                             <dt>{$text->t('validation_page', 'Single SAN items')}</dt><dd>{$configurableOptions.sans} ({$countSAN} {$text->t('validation_page', 'used')})</dd>
@@ -271,7 +281,7 @@
             {/if}
 
             {if $organization}
-                <div class="tssggs-pane" data-tssggs-pane="organization" hidden>
+                <div class="tssggs-pane{if $firstPane == 'organization'} is-active{/if}" data-tssggs-pane="organization"{if $firstPane != 'organization'} hidden{/if}>
                     <dl class="tssggs-dl">
                         <dt>{$text->t('validation_page', 'Name')}</dt><dd>{$organization.name|escape}</dd>
                         {if $organization.duns}<dt>{$text->t('validation_page', 'DUNS Number')}</dt><dd>{$organization.duns|escape}</dd>{/if}
@@ -284,6 +294,7 @@
                 </div>
             {/if}
         </section>
+        {/if}
     </div>
 </div>
 

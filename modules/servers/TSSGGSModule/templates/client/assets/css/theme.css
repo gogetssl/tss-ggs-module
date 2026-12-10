@@ -356,3 +356,8 @@
 .tssggs-cert .tssggs-table--form td { vertical-align: middle; }
 .tssggs-cert .tssggs-table--form .form-control { min-width: 140px; }
 .tssggs-cert .tssggs-muted { color: var(--c-muted); }
+.tssggs-cert .tssggs-subhead { margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid #eef1f3; font-size: 14px; font-weight: 600; color: var(--c-text); }
+.tssggs-choice--radio { margin-top: 6px; }
+.tssggs-choice--radio .tssggs-choice__item { align-items: center; margin: 0; font-weight: 400; }
+.tssggs-choice--radio .tssggs-choice__item input { margin: 0; accent-color: var(--c-green); }
+.tssggs-choice--radio .tssggs-choice__item:has(input:checked) { border-color: var(--c-green); background: var(--c-green-tint); }

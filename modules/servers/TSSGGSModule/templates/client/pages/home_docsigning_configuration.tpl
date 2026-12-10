@@ -4,7 +4,7 @@
     <section class="tssggs-card tssggs-hero tssggs-hero--wait">
         <div class="tssggs-hero__head">
             <span class="tssggs-hero__icon">
-                <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg>
+                <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/></svg>
             </span>
             <div class="tssggs-hero__title">
                 <span class="tssggs-badge tssggs-badge--wait">{$text->t('smimeAwaitingOrder')}</span>
@@ -32,12 +32,14 @@
                     {if $dsRenewal}<p class="tssggs-note tssggs-note--plain">{$text->t('dsRenewalInfo')}</p>{/if}
                     <div class="tssggs-field">
                         <label>{$text->t('dsDeliveryLabel')} <span class="tssggs-req">*</span></label>
+                        <div class="tssggs-choice tssggs-choice--radio">
                         {foreach from=$dsMethods key=method item=label name=methods}
-                            <label class="tssggs-check">
+                            <label class="tssggs-choice__item">
                                 <input type="radio" name="ds_method" value="{$method|escape:'htmlall'}" required{if ($dsPreviousMethod && $method == $dsPreviousMethod) || (!$dsPreviousMethod && $smarty.foreach.methods.first)} checked{/if}>
-                                <span>{$label}</span>
+                                <span class="tssggs-choice__body"><strong>{$label}</strong></span>
                             </label>
                         {/foreach}
+                        </div>
                     </div>
 
                 <div class="tssggs-field" data-tssggs-ds-for="ship-token">

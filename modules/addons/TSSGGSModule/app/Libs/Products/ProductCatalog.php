@@ -109,11 +109,22 @@ class ProductCatalog
     }
 
     /**
-     * The catalogue entry as the module uses it: a SINGLE_DOMAIN product gets no SANs (no SAN options at import, no
+     * The catalogue entry as the module uses it: an IP certificate gets no wildcard SANs, a SINGLE_DOMAIN product gets no SANs (no SAN options at import, no
      * additional domains on the order form, none sent with the order)
      */
     public static function adjustRemote(string $vendor, string $remoteId, array $raw): array
     {
+        // a certificate for IP addresses takes no wildcard names: no wildcard SAN option on the order form
+        $ipOnly = (strtoupper($vendor) === 'GGS' && in_array($remoteId, \TSSGGSModule\App\Libs\Certificates\IpCertificate::GGS_PRODUCTS, true))
+            || (isset($raw['common_name']['required']) && $raw['common_name']['required'] === false);
+        if($ipOnly && isset($raw['san']) && is_array($raw['san']))
+        {
+            $raw['san']['wildcard_allowed'] = false;
+            if(isset($raw['san']['included']) && is_array($raw['san']['included']))
+            {
+                $raw['san']['included']['wildcard'] = 0;
+            }
+        }
         if(!in_array(strtolower($remoteId), self::SINGLE_DOMAIN[strtoupper($vendor)] ?? [], true))
         {
             return $raw;
@@ -125,6 +136,46 @@ class ProductCatalog
         }
 
         return $raw;
+    }
+
+    /**
+     * Most additional names a SAN option sells: single and wildcard names share the product's total ("max"), so
+     * the names included in the price of either kind count against it (minus the vendor's own minimum)
+     */
+    public static function sanOptionMax(array $san, int $includedSingle, int $includedWildcard): int
+    {
+        return max(0, (int)($san['max'] ?? 0) - ($includedSingle + $includedWildcard - (int)($san['min'] ?? 0)));
+    }
+
+    /**
+     * The client's choice of additional names is over the product's total: the error text, null when it fits
+     * @param int $pid WHMCS product
+     */
+    public static function sanTotalError(int $pid, int $single, int $wildcard): ?string
+    {
+        if($single + $wildcard <= 0)
+        {
+            return null;
+        }
+        $product = Capsule::table('tblproducts')->where('id', $pid)->first(['configoption1', 'configoption2', 'configoption7', 'configoption8', 'name']);
+        if(!$product)
+        {
+            return null;
+        }
+        $row = \TSSGGSModule\App\Models\RemoteProduct::where('remoteId', (string)$product->configoption2)->where('vendor', (string)$product->configoption1)->first();
+        $raw = $row ? $row->rawData : [];
+        $raw = is_array($raw) ? $raw : (json_decode((string)$raw, true) ?: []);
+        if(empty($raw['san']['max']))
+        {
+            return null;
+        }
+        $limit = self::sanOptionMax((array)$raw['san'], (int)$product->configoption7, (int)$product->configoption8);
+        if($single + $wildcard <= $limit)
+        {
+            return null;
+        }
+
+        return htmlspecialchars((string)$product->name, ENT_QUOTES, 'UTF-8') . ': ' . \TSSGGSModule\App\Kernel\Lang::text('san_total_over', ['max' => $limit]);
     }
 
     /**
@@ -305,7 +356,7 @@ class ProductCatalog
         {
             $allowed  = !empty($remoteRaw['san'][$remote . '_allowed']);
             $included = (int)($remote === 'single' ? $product->configoption7 : $product->configoption8);
-            $max      = max(0, (int)($remoteRaw['san']['max'] ?? 0) - ($included - (int)($remoteRaw['san']['min'] ?? 0)));
+            $max      = self::sanOptionMax((array)($remoteRaw['san'] ?? []), (int)$product->configoption7, (int)$product->configoption8);
 
             if(!$allowed)
             {

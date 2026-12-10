@@ -116,7 +116,7 @@
                     <div class="tssggs-field"><label for="tssggs-lei-jur">{$text->t('leiField_legal_jurisdiction')} <span class="tssggs-req">*</span></label><input type="text" id="tssggs-lei-jur" name="entity[legal_jurisdiction]" class="form-control" required maxlength="6" value="{$leiForm.jurisdiction|escape:'htmlall'}"><small>{$text->t('leiJurisdictionHint')}</small></div>
                     <div class="tssggs-field"><label for="tssggs-lei-inc">{$text->t('leiField_incorporation_date')}</label><input type="date" id="tssggs-lei-inc" name="entity[incorporation_date]" class="form-control" value="{$leiForm.incorporation_date|escape:'htmlall'}"></div>
                 </div>
-                <h5>{$text->t('leiLegalAddress')}</h5>
+                <h5 class="tssggs-subhead">{$text->t('leiLegalAddress')}</h5>
                 <div class="tssggs-fields">
                     <div class="tssggs-field"><label for="tssggs-lei-a1">{$text->t('leiField_legal_address_line_1')} <span class="tssggs-req">*</span></label><input type="text" id="tssggs-lei-a1" name="entity[legal_address][address_line_1]" class="form-control" required maxlength="100" value="{$leiForm.address_line_1|escape:'htmlall'}"></div>
                     <div class="tssggs-field"><label for="tssggs-lei-city">{$text->t('leiField_legal_city')} <span class="tssggs-req">*</span></label><input type="text" id="tssggs-lei-city" name="entity[legal_address][city]" class="form-control" required maxlength="50" value="{$leiForm.city|escape:'htmlall'}"></div>
@@ -151,7 +151,7 @@
                         {/if}
                     </div>
                 </div>
-                <h5>{$text->t('leiLevel2Section')}</h5>
+                <h5 class="tssggs-subhead">{$text->t('leiLevel2Section')}</h5>
                 <label class="tssggs-check">
                     <input type="checkbox" name="entity[level2_available]" value="1" data-tssggs-lei-toggle="level2">
                     <span>{$text->t('leiLevel2Available')}</span>

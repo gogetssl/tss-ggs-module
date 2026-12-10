@@ -577,6 +577,7 @@ $_LANG['serverCA']['home']['sslConfigManual']                = 'Inscription manu
 $_LANG['serverCA']['home']['sslConfigServerInfoTitle']       = 'Informations sur le serveur';
 $_LANG['serverCA']['home']['sslConfigServerInfoText']        = 'L\'option AutoInstall est disponible uniquement pour les serveurs WHM/cPanel et automatise la génération de la CSR, la vérification lorsque c\'est possible, ainsi que l\'installation du certificat. L\'option manuelle peut être utilisée dans tous les autres cas et nécessite l\'installation manuelle du certificat.';
 $_LANG['serverCA']['home']['sslConfigManualInfoText']        = 'Collez votre propre CSR ou laissez-nous la générer pour vous. Une fois le certificat émis, vous devrez l\'installer vous-même sur votre serveur.';
+$_LANG['serverCA']['home']['sslConfigManualTitle'] = 'Demande de certificat (CSR)';
 $_LANG['serverCA']['home']['sslConfigDomainLabel']           = 'Domaine';
 $_LANG['serverCA']['home']['sslConfigPleaseChoose']          = '-- Veuillez choisir --';
 $_LANG['serverCA']['home']['sslConfigDomainNotListed']       = 'Mon domaine n\'est pas répertorié (passer en manuel)';
@@ -819,6 +820,7 @@ $_LANG['acme_slots_invoice_created'] = 'Une facture pour les domaines supplémen
 
 // CodeGuard (website backup, TheSSLStore)
 $_LANG['serverCA']['home']['codeGuardStatus']             = 'Statut de la licence';
+$_LANG['serverCA']['home']['codeGuardUsage'] = 'Forfait et utilisation';
 $_LANG['serverCA']['home']['codeGuardProductName']        = 'Nom du produit';
 $_LANG['serverCA']['home']['codeGuardPeriod']             = 'Période d\'abonnement';
 $_LANG['serverCA']['home']['codeGuardContact']            = 'Contact';

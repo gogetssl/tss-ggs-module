@@ -90,7 +90,7 @@
         <section class="tssggs-card">
             <h4 class="tssggs-card__title">
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-                {$text->t('codeGuardStatus')}
+                {$text->t('codeGuardUsage')}
             </h4>
             <dl class="tssggs-dl">
                 {foreach from=$codeGuardLicense item=row}

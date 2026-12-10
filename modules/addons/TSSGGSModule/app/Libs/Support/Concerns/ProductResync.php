@@ -94,7 +94,7 @@ trait ProductResync
                         $included = $includedSanWildcard;
                     }
 
-                    $max = $max - ($included - $min);
+                    $max = \TSSGGSModule\App\Libs\Products\ProductCatalog::sanOptionMax(['max' => $max, 'min' => $min], (int)$includedSan, (int)$includedSanWildcard);
                     $min = 0;
 
                     if($max <= 0)

@@ -21,6 +21,12 @@
             <div class="tssggs-hero__title">
                 <span class="tssggs-badge tssggs-badge--{$aisTone}">{$aisStatus|capitalize|escape}</span>
                 <h3>{$productName|escape}</h3>
+                {if $aisDomain}
+                    <p class="tssggs-hero__domain">
+                        <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+                        {$aisDomain|escape}
+                    </p>
+                {/if}
                 {if $subscription && $subscription->autoinstall_status && $aisInstallMethod != 'acme'}
                     <p class="tssggs-hero__domain">{$text->t('aisAutoinstallStatus')}: {$subscription->autoinstall_status|capitalize|escape}</p>
                 {/if}
@@ -66,15 +72,16 @@
     </section>
 
     <div class="tssggs-grid">
-        <section class="tssggs-card">
+        <section class="tssggs-card{if !($subscription && $aisInstallMethod == 'acme')} tssggs-grid__wide{/if}">
             <h4 class="tssggs-card__title">
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></svg>
                 {$text->t('aisOrderStatus')}
             </h4>
             <dl class="tssggs-dl">
                 <dt>{$text->t('aisProductName')}</dt><dd>{$productName|escape}</dd>
+                {if $aisDomain}<dt>{$text->t('validation_page', 'DomainName')}</dt><dd>{$aisDomain|escape}</dd>{/if}
                 {if $subscription}
-                    {if $subscription->renewal_date}<dt>{$text->t('aisRenewalDate')}</dt><dd>{$subscription->renewal_date|escape}</dd>{/if}
+                    {if $aisRenewalDate}<dt>{$text->t('aisRenewalDate')}</dt><dd>{$aisRenewalDate|escape}</dd>{/if}
                     <dt>{$text->t('acmeAutoRenew')}</dt>
                     <dd>{if $aisAutoRenew}<span class="tssggs-badge">{$text->t('acmeStatusActive')}</span>{else}<span class="tssggs-badge tssggs-badge--off">{$text->t('acmeStatusRemoved')}</span>{/if}</dd>
                     <dt>{$text->t('aisInstallMethod')}</dt><dd>{$text->t('aisMethod_'|cat:$aisInstallMethod)}</dd>

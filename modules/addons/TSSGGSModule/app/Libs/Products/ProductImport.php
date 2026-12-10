@@ -226,7 +226,7 @@ class ProductImport
                     $included = $includedSanWildcard;
                 }
 
-                $max = $max - ($included - $min);
+                $max = ProductCatalog::sanOptionMax(['max' => $max, 'min' => $min], (int)$includedSan, (int)$includedSanWildcard);
                 $min = 0;
 
                 if($max < 0)

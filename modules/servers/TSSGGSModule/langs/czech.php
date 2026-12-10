@@ -577,6 +577,7 @@ $_LANG['serverCA']['home']['sslConfigManual'] = 'Ruční zápis';
 $_LANG['serverCA']['home']['sslConfigServerInfoTitle'] = 'Informace o serveru';
 $_LANG['serverCA']['home']['sslConfigServerInfoText'] = 'Možnost AutoInstall je dostupná pouze pro servery WHM/cPanel a automatizuje generování CSR, ověření (pokud je to možné) a instalaci certifikátu. Ruční možnost lze použít ve všech ostatních případech a vyžaduje ruční instalaci certifikátu.';
 $_LANG['serverCA']['home']['sslConfigManualInfoText'] = 'Vložte své vlastní CSR, nebo je nechte vygenerovat za Vás. Po vydání certifikátu jej budete muset nainstalovat na svůj server sami.';
+$_LANG['serverCA']['home']['sslConfigManualTitle'] = 'Žádost o certifikát (CSR)';
 $_LANG['serverCA']['home']['sslConfigDomainLabel'] = 'Doména';
 $_LANG['serverCA']['home']['sslConfigPleaseChoose'] = '-- Vyberte --';
 $_LANG['serverCA']['home']['sslConfigDomainNotListed'] = 'Moje doména není v seznamu (přepnout na ruční režim)';
@@ -819,6 +820,7 @@ $_LANG['acme_slots_invoice_created'] = 'Byla vytvořena faktura za další domé
 
 // CodeGuard (website backup, TheSSLStore)
 $_LANG['serverCA']['home']['codeGuardStatus']             = 'Stav licence';
+$_LANG['serverCA']['home']['codeGuardUsage'] = 'Tarif a využití';
 $_LANG['serverCA']['home']['codeGuardProductName']        = 'Název produktu';
 $_LANG['serverCA']['home']['codeGuardPeriod']             = 'Období předplatného';
 $_LANG['serverCA']['home']['codeGuardContact']            = 'Kontakt';

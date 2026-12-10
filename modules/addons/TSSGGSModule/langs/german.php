@@ -744,6 +744,7 @@ $_LANG['admin.pricing.index.data_tables.pricing.array_data_provider.data_table.t
 
 
 $_LANG['acme_order_requires_at_least_one_san'] = 'Um dieses Produkt zu bestellen, müssen Sie mindestens 1 zusätzliche Einzeldomain-SAN oder zusätzliche Wildcard-SAN auswählen.';
+$_LANG['san_total_over'] = 'Insgesamt können Sie bis zu :max zusätzliche Domains (einzeln und Wildcard) hinzufügen. Bitte verringern Sie die Anzahl.';
 $_LANG['csCartTermNeedsHsm'] = 'Code-Signing-Zertifikate für 2 oder 3 Jahre können nur auf Ihrem eigenen HSM installiert werden. Wählen Sie "Mein eigenes HSM" als Zertifikatszustellung oder einen Abrechnungszeitraum von 1 Jahr.';
 
 
