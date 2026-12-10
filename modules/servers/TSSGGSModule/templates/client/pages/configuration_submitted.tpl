@@ -99,16 +99,14 @@
 </div>
 
 
-<div class="tab-unified-validation-details">
-
-    <h3>{$text->t('validation_page', 'Order validation')}</h3>
-    <p>{$text->t('validation_page', 'Order validation_desc')}</p>
+{* ---------- Validation: what the certificate authority checks, and how the client proves the domains ---------- *}
+<div class="tab-unified-validation-details tssggs-cert">
 
     {if $previousValidTill}
-        <div class="alert alert-success">
-            {$previousNotice|escape}
-            <div class="btn-group" style="margin-left:8px;">
-                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">{$text->t('validation_page', 'Download')} <span class="caret"></span></button>
+        <div class="tssggs-note tssggs-note--block tssggs-previous">
+            <span>{$previousNotice|escape}</span>
+            <div class="btn-group">
+                <button type="button" class="tssggs-btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">{$text->t('validation_page', 'Download')} <span class="caret"></span></button>
                 <ul class="dropdown-menu">
                     {foreach $download_formats as $format}
                         <li><a class="dropdown-item" href="clientarea.php?action=productdetails&id={$serviceid}&mod-action=download&format={$format}">{$text->t('download_formats', $format)}</a></li>
@@ -119,7 +117,7 @@
     {/if}
 
     {if $validationPreparing}
-        <div class="alert alert-info" id="validation-preparing">{$text->t('validation_page', 'Validation details preparing')}</div>
+        <p class="tssggs-note tssggs-note--block" id="validation-preparing">{$text->t('validation_page', 'Validation details preparing')}</p>
         <script>
             (function () {
                 // the gateway adds the file / DNS values a few seconds after the order - reload a few times to show them
@@ -135,281 +133,206 @@
         <script>try { sessionStorage.removeItem('validationPreparing{$serviceid}'); } catch (e) {}</script>
     {/if}
 
-    <table class="table-validation-details">
-        <tbody>
-        <tr class="title-table">
-            <td colspan="3">{$text->t('validation_page', 'Authentification Statuses')}</td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'Authentification Step')}</td>
-            <td>{$text->t('validation_page', 'Authentification Status')}</td>
-            <td>{$text->t('validation_page', 'Last Updated')}</td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'CSR Status')}</td>
-            <td class="green-bold"><i class="fa fa-check" aria-hidden="true"></i> {$text->t('validation_page', 'Completed')}</td>
-            <td>{$order_details.csr_status_updated}</td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'DCV Status')}</td>
-            {if $mainDomainApproved}
-                <td class="green-bold"><i class="fa fa-check" aria-hidden="true"></i> {$text->t('validation_page', 'Completed')}</td>
-            {else}
-                <td class="gold-bold"><i class="fa fa-cog" aria-hidden="true"></i> {$text->t('validation_page', 'Pending')}</td>
-            {/if}
-            <td>-</td>
-        </tr>
-        {if $validation_product == 'OV' || $validation_product == 'EV'}
-            <tr>
-                <td>{$text->t('validation_page', 'Organization Status')}</td>
-                {if $org_status.tone|default:'' == 'completed'}
-                    <td class="green-bold"><i class="fa fa-check" aria-hidden="true"></i> {$text->t('validation_page', 'Completed')}</td>
-                {elseif $org_status.tone|default:'' == 'failed'}
-                    <td class="red-bold" style="color:#c9302c;font-weight:bold"><i class="fa fa-times" aria-hidden="true"></i> {$text->t('validation_page', 'Organization Rejected')}</td>
-                {else}
-                    <td class="gold-bold"><i class="fa fa-cog" aria-hidden="true"></i> {$text->t('validation_page', 'Pending')}</td>
+    <section class="tssggs-card">
+        <h4 class="tssggs-card__title">
+            <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+            {$text->t('validation_page', 'Order validation')}
+        </h4>
+        <p class="tssggs-card__lead">{$text->t('validation_page', 'Order validation_desc')}</p>
+        <div class="tssggs-scroll">
+            <table class="tssggs-table">
+                <thead>
+                <tr>
+                    <th>{$text->t('validation_page', 'Authentification Step')}</th>
+                    <th>{$text->t('validation_page', 'Authentification Status')}</th>
+                    <th>{$text->t('validation_page', 'Last Updated')}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>{$text->t('validation_page', 'CSR Status')}</td>
+                    <td><span class="tssggs-chip tssggs-chip--ok">{$text->t('validation_page', 'Completed')}</span></td>
+                    <td>{$order_details.csr_status_updated}</td>
+                </tr>
+                <tr>
+                    <td>{$text->t('validation_page', 'DCV Status')}</td>
+                    <td>{if $mainDomainApproved}<span class="tssggs-chip tssggs-chip--ok">{$text->t('validation_page', 'Completed')}</span>{else}<span class="tssggs-chip">{$text->t('validation_page', 'Pending')}</span>{/if}</td>
+                    <td>-</td>
+                </tr>
+                {if $validation_product == 'OV' || $validation_product == 'EV'}
+                    <tr>
+                        <td>{$text->t('validation_page', 'Organization Status')}</td>
+                        <td>
+                            {if $org_status.tone|default:'' == 'completed'}<span class="tssggs-chip tssggs-chip--ok">{$text->t('validation_page', 'Completed')}</span>{elseif $org_status.tone|default:'' == 'failed'}<span class="tssggs-chip tssggs-chip--bad">{$text->t('validation_page', 'Organization Rejected')}</span>{else}<span class="tssggs-chip">{$text->t('validation_page', 'Pending')}</span>{/if}
+                        </td>
+                        <td>{$org_status.updated|default:'-'}</td>
+                    </tr>
                 {/if}
-                <td>{$org_status.updated|default:'-'}</td>
-            </tr>
-        {/if}
-        <tr>
-            <td>{$text->t('validation_page', 'Vendor Status')}</td>
-            <td>{if $vendor_status}{$vendor_status|escape|capitalize}{else}{$text->t('validation_page', 'awaiting validation (full)')}{/if}</td>
-            <td></td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'CN validation method')}</td>
-            <td>
+                <tr>
+                    <td>{$text->t('validation_page', 'Vendor Status')}</td>
+                    <td colspan="2">{if $vendor_status}{$vendor_status|escape|capitalize}{else}{$text->t('validation_page', 'awaiting validation (full)')}{/if}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="tssggs-card">
+        <h4 class="tssggs-card__title">
+            <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+            {$text->t('validation_page', 'cardDomainValidation')}
+        </h4>
+        <dl class="tssggs-dl">
+            <dt>{$text->t('validation_page', 'CN validation method')}</dt>
+            <dd>
                 {if $mainDomainMethodLabel}
                     {$mainDomainMethodLabel|escape}
                 {elseif $order_details_api.orderData.common_name.validation_method == 'dns' || $order_details_api.orderData.common_name.validation_method == 'http' || $order_details_api.orderData.common_name.validation_method == 'https'}
                     {$order_details_api.orderData.common_name.validation_method|upper}
                 {else}
-                    {$order_details_api.orderData.common_name.validation_method}
+                    {$order_details_api.orderData.common_name.validation_method|escape}
                 {/if}
-            </td>
-            <td></td>
-        </tr>
-
-        {if ($mainDomainMethod == 'http' || $mainDomainMethod == 'https') && $mainDomainValidation.file_name}
-            <tr>
-                <td>{$text->t('validation_page', 'File Url')}</td>
-                <td colspan="2">{$mainDomainMethod}://{$domain}/.well-known/pki-validation/{$mainDomainValidation.file_name}</td>
-            </tr>
-            <tr>
-                <td>{$text->t('validation_page', 'File Content')}</td>
-                <td class="break-all" colspan="2">{$mainDomainValidation.value}</td>
-            </tr>
-        {/if}
-
-        {if $mainDomainDns}
-            {if $mainDomainDns.type}
-            <tr>
-                <td>{$text->t('validation_page', 'DNS Record Type')}</td>
-                <td colspan="2">{$mainDomainDns.type|escape}</td>
-            </tr>
+            </dd>
+            {if ($mainDomainMethod == 'http' || $mainDomainMethod == 'https') && $mainDomainValidation.file_name}
+                <dt>{$text->t('validation_page', 'File Url')}</dt>
+                <dd class="tssggs-mono">{$mainDomainMethod}://{$domain}/.well-known/pki-validation/{$mainDomainValidation.file_name}</dd>
+                <dt>{$text->t('validation_page', 'File Content')}</dt>
+                <dd class="tssggs-mono">{$mainDomainValidation.value}</dd>
             {/if}
-            <tr>
-                <td>{$text->t('validation_page', 'DNS Host')}</td>
-                <td class="break-all" colspan="2">{$mainDomainDns.host|escape}</td>
-            </tr>
-            <tr>
-                <td>{$text->t('validation_page', 'DNS Content')}</td>
-                <td class="break-all" colspan="2">{if $mainDomainDns.value}{$mainDomainDns.value|escape}{else}<i>{$text->t('validation_page', 'DNS value pending')}</i>{/if}</td>
-            </tr>
-        {/if}
+            {if $mainDomainDns}
+                {if $mainDomainDns.type}
+                    <dt>{$text->t('validation_page', 'DNS Record Type')}</dt>
+                    <dd>{$mainDomainDns.type|escape}</dd>
+                {/if}
+                <dt>{$text->t('validation_page', 'DNS Host')}</dt>
+                <dd class="tssggs-mono">{$mainDomainDns.host|escape}</dd>
+                <dt>{$text->t('validation_page', 'DNS Content')}</dt>
+                <dd class="tssggs-mono">{if $mainDomainDns.value}{$mainDomainDns.value|escape}{else}<i>{$text->t('validation_page', 'DNS value pending')}</i>{/if}</dd>
+            {/if}
+        </dl>
 
         {* every other domain the gateway validates: SANs and the www name some authorities add *}
         {if $additional_names}
-
-            <tr>
-                <td style="vertical-align: top">{$text->t('validation_page', 'SAN validation')}</td>
-                <td colspan="2" style="padding: 0">
-                    <table class="table-validation-domains">
-                        <tbody>
-                        {foreach $additional_names as $san}
-                            <tr class="title-domain">
-                                <td colspan="2">{$san.name}</td>
-                            </tr>
-                            <tr>
-                                <td style="word-break: break-all;" class="break-all">
-                                    {if $san.dns}
-                                        {$san.methodLabel|escape}<br>
-                                        {if $san.dns.type}{$text->t('validation_page', 'DNS Record Type')}: {$san.dns.type|escape}<br>{/if}
-                                        {$text->t('validation_page', 'DNS Host')}: {$san.dns.host|escape}<br>
-                                        {$text->t('validation_page', 'DNS Content')}: {if $san.dns.value}{$san.dns.value|escape}{else}<i>{$text->t('validation_page', 'DNS value pending')}</i>{/if}
-                                    {elseif $san.method == 'http' || $san.method == 'https'}
-                                        {$san.method|upper}<br>{$san.validation.file_name}<br>{$san.validation.value}
-                                    {else}
-                                        {$san.method|upper}<br>{$san.validation.value}
-                                    {/if}
-                                </td>
-                                {if $san.approved}
-                                    <td class="green-bold"><i class="fa fa-check" aria-hidden="true"></i> {$text->t('validation_page', 'Completed')}</td>
+            <div class="tssggs-scroll">
+                <table class="tssggs-table tssggs-table--sans">
+                    <thead>
+                    <tr>
+                        <th>{$text->t('validation_page', 'SAN validation')}</th>
+                        <th>{$text->t('validation_page', 'CN validation method')}</th>
+                        <th>{$text->t('validation_page', 'Authentification Status')}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {foreach $additional_names as $san}
+                        <tr>
+                            <td><strong>{$san.name|escape}</strong></td>
+                            <td class="tssggs-break">
+                                {if $san.dns}
+                                    {$san.methodLabel|escape}<br>
+                                    {if $san.dns.type}{$text->t('validation_page', 'DNS Record Type')}: {$san.dns.type|escape}<br>{/if}
+                                    {$text->t('validation_page', 'DNS Host')}: <span class="tssggs-mono">{$san.dns.host|escape}</span><br>
+                                    {$text->t('validation_page', 'DNS Content')}: <span class="tssggs-mono">{if $san.dns.value}{$san.dns.value|escape}{else}<i>{$text->t('validation_page', 'DNS value pending')}</i>{/if}</span>
+                                {elseif $san.method == 'http' || $san.method == 'https'}
+                                    {$san.method|upper}<br><span class="tssggs-mono">{$san.validation.file_name|escape}<br>{$san.validation.value|escape}</span>
                                 {else}
-                                    <td class="gold-bold"><i class="fa fa-cog" aria-hidden="true"></i> {$text->t('validation_page', 'Pending')}</td>
+                                    {$san.method|upper}<br>{$san.validation.value|escape}
                                 {/if}
-                            </tr>
-                        {/foreach}
-                        </tbody>
-                    </table>
-
-                </td>
-            </tr>
-
+                            </td>
+                            <td>{if $san.approved}<span class="tssggs-chip tssggs-chip--ok">{$text->t('validation_page', 'Completed')}</span>{else}<span class="tssggs-chip">{$text->t('validation_page', 'Pending')}</span>{/if}</td>
+                        </tr>
+                    {/foreach}
+                    </tbody>
+                </table>
+            </div>
         {/if}
 
-        </tbody>
-    </table>
-
-    <a href="clientarea.php?action=productdetails&id={$serviceid}&mod-action=downloadCSR" class="btn btn-default">{$text->t('validation_page', 'Download CSR')}</a>
-    {if $serviceOpen}
-    {if $mainDomainMethod == 'http' || $mainDomainMethod == 'https'}
-        <a href="clientarea.php?action=productdetails&id={$serviceid}&mod-action=downloadAuthFile" class="btn btn-default">{$text->t('validation_page', 'Download Auth File')}</a>
-    {/if}
-    <a href="clientarea.php?action=productdetails&id={$serviceid}&mod-action=changeApprovalMethod" class="btn btn-default">{$text->t('validation_page', 'Change Approval Method')}</a>
-    {if $status == 'pending' || $status == 'processing'}
-        <form method="POST" style="display:inline;">
-            <input type="hidden" name="mod-action" value="revalidate">
-            <input type="hidden" name="token" value="{$csrfToken}">
-            <button type="submit" class="btn btn-primary" title="{$text->t('validation_page', 'RevalidateDesc')}">{$text->t('validation_page', 'Revalidate')}</button>
-        </form>
-    {/if}
-    {if $hasEmailValidation && ($status == 'pending' || $status == 'processing')}
-        <form method="POST" style="display:inline;">
-            <input type="hidden" name="mod-action" value="resendValidationEmail">
-            <input type="hidden" name="token" value="{$csrfToken}">
-            <button type="submit" class="btn btn-default" title="{$text->t('validation_page', 'ResendDcvEmailDesc')}">{$text->t('validation_page', 'Resend DCV email')}</button>
-        </form>
-    {/if}
-    {/if}
+        <div class="tssggs-card__foot tssggs-actions">
+            <a href="clientarea.php?action=productdetails&id={$serviceid}&mod-action=downloadCSR" class="tssggs-btn">{$text->t('validation_page', 'Download CSR')}</a>
+            {if $serviceOpen}
+                {if $mainDomainMethod == 'http' || $mainDomainMethod == 'https'}
+                    <a href="clientarea.php?action=productdetails&id={$serviceid}&mod-action=downloadAuthFile" class="tssggs-btn">{$text->t('validation_page', 'Download Auth File')}</a>
+                {/if}
+                <a href="clientarea.php?action=productdetails&id={$serviceid}&mod-action=changeApprovalMethod" class="tssggs-btn">{$text->t('validation_page', 'Change Approval Method')}</a>
+                {if $hasEmailValidation && ($status == 'pending' || $status == 'processing')}
+                    <form method="POST">
+                        <input type="hidden" name="mod-action" value="resendValidationEmail">
+                        <input type="hidden" name="token" value="{$csrfToken}">
+                        <button type="submit" class="tssggs-btn" title="{$text->t('validation_page', 'ResendDcvEmailDesc')}">{$text->t('validation_page', 'Resend DCV email')}</button>
+                    </form>
+                {/if}
+                {if $status == 'pending' || $status == 'processing'}
+                    <form method="POST">
+                        <input type="hidden" name="mod-action" value="revalidate">
+                        <input type="hidden" name="token" value="{$csrfToken}">
+                        <button type="submit" class="tssggs-btn tssggs-btn--primary" title="{$text->t('validation_page', 'RevalidateDesc')}">{$text->t('validation_page', 'Revalidate')}</button>
+                    </form>
+                {/if}
+            {/if}
+        </div>
+    </section>
 
     {if $configurableOptions.sans || $configurableOptions.sans_wildcard}
-
-        <table style="margin-top: 30px;" class="table-validation-details">
-            <tbody>
-            <tr class="title-table">
-                <td colspan="2">{$text->t('validation_page', 'Additional domains (SAN Items)')}</td>
-            </tr>
-            {if $configurableOptions.sans}
-                <tr>
-                    <td>{$text->t('validation_page', 'Single SAN items')}</td>
-                    <td>{$configurableOptions.sans} ({$countSAN} {$text->t('validation_page', 'used')})</td>
-                </tr>
-            {/if}
-            {if $configurableOptions.sans_wildcard}
-                <tr>
-                    <td>{$text->t('validation_page', 'Wildcard SAN items')}</td>
-                    <td>{$configurableOptions.sans_wildcard} ({$countSANWildcard} {$text->t('validation_page', 'used')})</td>
-                </tr>
-            {/if}
-            </tbody>
-        </table>
-
-        <a href="{$whmcs_url}/upgrade.php?type=configoptions&id={$serviceid}" style="margin-bottom: 10px;" class="btn btn-default">{$text->t('validation_page', 'Purchase additional SANs')}</a>
-
+        <section class="tssggs-card">
+            <h4 class="tssggs-card__title">
+                <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                {$text->t('validation_page', 'Additional domains (SAN Items)')}
+            </h4>
+            <dl class="tssggs-dl">
+                {if $configurableOptions.sans}
+                    <dt>{$text->t('validation_page', 'Single SAN items')}</dt>
+                    <dd>{$configurableOptions.sans} ({$countSAN} {$text->t('validation_page', 'used')})</dd>
+                {/if}
+                {if $configurableOptions.sans_wildcard}
+                    <dt>{$text->t('validation_page', 'Wildcard SAN items')}</dt>
+                    <dd>{$configurableOptions.sans_wildcard} ({$countSANWildcard} {$text->t('validation_page', 'used')})</dd>
+                {/if}
+            </dl>
+            <div class="tssggs-card__foot tssggs-actions">
+                <a href="{$whmcs_url}/upgrade.php?type=configoptions&id={$serviceid}" class="tssggs-btn">{$text->t('validation_page', 'Purchase additional SANs')}</a>
+            </div>
+        </section>
     {/if}
-
 
     {if $order_details_api.orderData.contacts.organization}
-
-    <table style="margin-top: 30px;" class="table-validation-details">
-        <tbody>
-        <tr class="title-table">
-            <td colspan="2">{$text->t('validation_page', 'Organization Details')}</td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'Name')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.name|default:''|escape}</td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'DUNS Number')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.duns|default:''|escape}</td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'Division')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.division|default:''|escape}</td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'Country')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.country|default:''|escape}</td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'City')}</td>
-            <td>{$order_details_api.orderData.contacts.organization.city|default:''|escape}</td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'Street Address')}</td>
-            <td>{assign var=orgDetails value=$order_details_api.orderData.contacts.organization|default:[]}{$orgDetails.address_line_1|default:$orgDetails.address|default:''|escape}{if $orgDetails.address_line_2|default:''}, {$orgDetails.address_line_2|escape}{/if}</td>
-        </tr>
-        <tr>
-            <td>{$text->t('validation_page', 'Postal Code')}</td>
-            <td>{$orgDetails.postal_code|default:$orgDetails.postalcode|default:''|escape}</td>
-        </tr>
-        </tbody>
-    </table>
-
+        {assign var=orgDetails value=$order_details_api.orderData.contacts.organization|default:[]}
+        <section class="tssggs-card">
+            <h4 class="tssggs-card__title">
+                <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>
+                {$text->t('validation_page', 'Organization Details')}
+            </h4>
+            <dl class="tssggs-dl">
+                <dt>{$text->t('validation_page', 'Name')}</dt><dd>{$orgDetails.name|default:''|escape}</dd>
+                {if $orgDetails.duns|default:''}<dt>{$text->t('validation_page', 'DUNS Number')}</dt><dd>{$orgDetails.duns|escape}</dd>{/if}
+                {if $orgDetails.division|default:''}<dt>{$text->t('validation_page', 'Division')}</dt><dd>{$orgDetails.division|escape}</dd>{/if}
+                <dt>{$text->t('validation_page', 'Street Address')}</dt><dd>{$orgDetails.address_line_1|default:$orgDetails.address|default:''|escape}{if $orgDetails.address_line_2|default:''}, {$orgDetails.address_line_2|escape}{/if}</dd>
+                <dt>{$text->t('validation_page', 'City')}</dt><dd>{$orgDetails.city|default:''|escape}</dd>
+                <dt>{$text->t('validation_page', 'Postal Code')}</dt><dd>{$orgDetails.postal_code|default:$orgDetails.postalcode|default:''|escape}</dd>
+                <dt>{$text->t('validation_page', 'Country')}</dt><dd>{$orgDetails.country|default:''|escape}</dd>
+            </dl>
+        </section>
     {/if}
 
-    <div style="margin-top: 30px;" class="row">
-        <div class="col-md-6 col-sm-12">
-            <table class="table-validation-details">
-                <tbody>
-                <tr class="title-table">
-                    <td colspan="2">{$text->t('validation_page', 'Admin Details')}</td>
-                </tr>
-                <tr>
-                    <td>{$text->t('validation_page', 'First Name')}</td>
-                    <td>{$order_details_api.orderData.contacts.administrator.first_name}</td>
-                </tr>
-                <tr>
-                    <td>{$text->t('validation_page', 'Last Name')}</td>
-                    <td>{$order_details_api.orderData.contacts.administrator.last_name}</td>
-                </tr>
-                <tr>
-                    <td>{$text->t('validation_page', 'Email')}</td>
-                    <td>{$order_details_api.orderData.contacts.administrator.email}</td>
-                </tr>
-                <tr>
-                    <td>{$text->t('validation_page', 'Title')}</td>
-                    <td>{$order_details_api.orderData.contacts.administrator.title}</td>
-                </tr>
-                <tr>
-                    <td>{$text->t('validation_page', 'Phone')}</td>
-                    <td>{$order_details_api.orderData.contacts.administrator.phone}</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="col-md-6 col-sm-12">
-            <table class="table-validation-details">
-                <tbody>
-                <tr class="title-table">
-                    <td colspan="2">{$text->t('validation_page', 'Technical Details')}</td>
-                </tr>
-                <tr>
-                    <td>{$text->t('validation_page', 'First Name')}</td>
-                    <td>{$order_details_api.orderData.contacts.technical.first_name}</td>
-                </tr>
-                <tr>
-                    <td>{$text->t('validation_page', 'Last Name')}</td>
-                    <td>{$order_details_api.orderData.contacts.technical.last_name}</td>
-                </tr>
-                <tr>
-                    <td>{$text->t('validation_page', 'Email')}</td>
-                    <td>{$order_details_api.orderData.contacts.technical.email}</td>
-                </tr>
-                <tr>
-                    <td>{$text->t('validation_page', 'Title')}</td>
-                    <td>{$order_details_api.orderData.contacts.technical.title}</td>
-                </tr>
-                <tr>
-                    <td>{$text->t('validation_page', 'Phone')}</td>
-                    <td>{$order_details_api.orderData.contacts.technical.phone}</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+    {* administrator and technical contact as sent with the order; a contact the order has none of is left out *}
+    <div class="tssggs-grid">
+        {assign var=contactRoles value=['administrator' => 'Admin Details', 'technical' => 'Technical Details']}
+        {foreach $contactRoles as $role => $roleTitle}
+            {assign var=contact value=$order_details_api.orderData.contacts.$role|default:[]}
+            {if $contact.email|default:'' || $contact.first_name|default:''}
+                <section class="tssggs-card">
+                    <h4 class="tssggs-card__title">
+                        <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                        {$text->t('validation_page', $roleTitle)}
+                    </h4>
+                    <dl class="tssggs-dl">
+                        <dt>{$text->t('validation_page', 'First Name')}</dt><dd>{$contact.first_name|default:''|escape}</dd>
+                        <dt>{$text->t('validation_page', 'Last Name')}</dt><dd>{$contact.last_name|default:''|escape}</dd>
+                        <dt>{$text->t('validation_page', 'Email')}</dt><dd>{$contact.email|default:''|escape}</dd>
+                        {if $contact.title|default:''}<dt>{$text->t('validation_page', 'Title')}</dt><dd>{$contact.title|escape}</dd>{/if}
+                        {if $contact.phone|default:''}<dt>{$text->t('validation_page', 'Phone')}</dt><dd>{$contact.phone|escape}</dd>{/if}
+                    </dl>
+                </section>
+            {/if}
+        {/foreach}
     </div>
 
 </div>

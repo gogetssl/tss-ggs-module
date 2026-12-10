@@ -340,10 +340,9 @@
         $('textarea[name="fields[sans_domains]"]').addClass("form-control");
         $('textarea[name="fields[wildcard_san]"]').addClass("form-control");
         $("#inputCsr").parents(".card-body").find(".alert-info").text("{$text->t('csr_details', 'description')}");
-        {if !$ask_webserver}
+        {* the web server is not asked: it changes nothing on the certificate *}
         $("#inputServerType").parent(".form-group").hide();
         $("#inputServerType").val("1000");
-        {/if}
 
         {if $adminFormHidden}
 

@@ -99,10 +99,10 @@
             <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
             {$text->t('acmeDomains')}
         </h4>
-                    <table class="table table-condensed">
+                    <table class="table table-condensed tssggs-table">
                         <thead>
                         <tr>
-                            <th>{$text->t('domain')}</th>
+                            <th>{$text->t('acmeDomainColumn')}</th>
                             <th>{$text->t('acmeDomainType')}</th>
                             <th>{$text->t('acmeDomainStatus')}</th>
                             <th>{$text->t('acmeDateAdded')}</th>
@@ -114,15 +114,15 @@
                             {foreach $domains as $domainRow}
                                 <tr>
                                     <td>{$domainRow->domain|escape}</td>
-                                    <td>{$domainRow->domain_type|escape}</td>
+                                    <td>{$domainRow->domain_type|capitalize|escape}</td>
                                     <td>
                                         {assign var=acmeDomainStatus value=$domainRow->status|lower}
                                         {if $acmeDomainStatus == 'added'}
-                                            <span class="label label-success">{$text->t('acmeStatusActive')}</span>
+                                            <span class="tssggs-badge">{$text->t('acmeStatusActive')}</span>
                                         {elseif $acmeDomainStatus == 'removed'}
-                                            <span class="label label-default">{$text->t('acmeStatusRemoved')}</span>
+                                            <span class="tssggs-badge tssggs-badge--off">{$text->t('acmeStatusRemoved')}</span>
                                         {else}
-                                            <span class="label label-info">{$acmeDomainStatus|capitalize|escape}</span>
+                                            <span class="tssggs-badge tssggs-badge--off">{$acmeDomainStatus|capitalize|escape}</span>
                                         {/if}
                                     </td>
                                     <td>
@@ -145,42 +145,6 @@
                         {/if}
                         </tbody>
                     </table>
-                </td>
-            </tr>
-            <tr>
-                <td class="text-left">{$text->t('acmeTotalSans')}</td>
-                <td class="text-left">
-                    <span class="label label-default">{$text->t('acmeSingleDomainsLabel')}: {$singleSansCurrent|intval} / {$singleSansPurchased|intval}</span>
-                    {if $wildcardSansPurchased}
-                    <span class="label label-info">{$text->t('acmeWildcardDomainsLabel')}: {$wildcardSansCurrent|intval} / {$wildcardSansPurchased|intval}</span>
-                    <span class="label label-success">{$text->t('acmeBothTypesLabel')}: {$totalSansCurrent|intval} / {$totalSansPurchased|intval}</span>
-                    {/if}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-left">{$text->t('Actions')}</td>
-                <td class="text-left">
-                    {if !$subscription || !$subscription->api_order_id}
-                        <button style="margin-bottom: 10px;" class="btn btn-default acme-action" data-action="createSubscription">{$text->t('acmeCreateSubscription')}</button>
-                    {else}
-                        {if $canAddDomains}
-                            <button style="margin-bottom: 10px;" class="btn btn-primary acme-action" data-action="addDomain">{$text->t('acmeAddDomainButton')}</button>
-                        {/if}
-                        <button style="margin-bottom: 10px;" class="btn btn-default acme-action" data-action="openUpgradeDomains">{$text->t('acmeBuyMoreDomains')}</button>
-                        {if !$subscription->status || $subscription->status|lower != 'active'}
-                            <button style="margin-bottom: 10px;" class="btn btn-default acme-action" data-action="checkCertificateDetails">{$text->t('acmeCheckCertificateDetails')}</button>
-                        {/if}
-                        {if $subscription->auto_renew}
-                            <button style="margin-bottom: 10px;" class="btn btn-default acme-action" data-action="stopAutoRenewal">{$text->t('acmeStopAutoRenewal')}</button>
-                        {/if}
-                        {if !$endsAtPeriodEnd}
-                            <button style="margin-bottom: 10px;" class="btn btn-danger acme-action" data-action="cancelSubscription">{$text->t('acmeCancelSubscription')}</button>
-                        {else}
-                            <p>{$endsAtPeriodEndNote}</p>
-                        {/if}
-                    {/if}
-                </td>
-            </tr>
     </section>
 
     <div class="modal fade" id="acmeUpgradeDomainsModal" tabindex="-1" role="dialog" aria-labelledby="acmeUpgradeDomainsModalLabel">

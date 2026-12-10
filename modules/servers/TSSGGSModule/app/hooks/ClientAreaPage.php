@@ -12,6 +12,21 @@ class ClientAreaPage
     {
         $page = basename($_SERVER['PHP_SELF']);
 
+        // WHMCS's own SSL configuration (configuressl.php?cert=md5(SSL order ID)) is not used for this module's
+        // certificates: the module's set-up page of the service opens instead
+        if($page == 'configuressl.php' && !empty($_GET['cert']) && is_string($_GET['cert']) && ctype_xdigit($_GET['cert']))
+        {
+            $order = \WHMCS\Database\Capsule::table('tblsslorders')
+                ->where('module', 'TSSGGSModule')
+                ->whereRaw('MD5(id) = ?', [strtolower($_GET['cert'])])
+                ->first(['id', 'serviceid']);
+            if($order && (int)$order->serviceid > 0)
+            {
+                header('Location: ' . (new \TSSGGSModule\Server\app\repository\whmcs\Config())->getConfigureSSLUrl((int)$order->id, (int)$order->serviceid));
+                exit;
+            }
+        }
+
         // a product addon's certificate is free: an upgrade or more SANs would bypass the addon's billing (M-14)
         if($page == 'upgrade.php' && !empty($_GET['id']) && class_exists('\TSSGGSModule\App\Libs\Certificates\AddonCertificates')
             && \TSSGGSModule\App\Libs\Certificates\AddonCertificates::isCertificateService((int)$_GET['id']))

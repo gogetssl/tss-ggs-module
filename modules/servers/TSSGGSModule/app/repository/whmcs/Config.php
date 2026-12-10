@@ -27,7 +27,7 @@ class Config
         if($service && AisHelpers::isAisWhmcsProduct($service->packageid))
         {
             $WHMCSUrl = $this->getBrandURL($serviceID);
-            return $WHMCSUrl . '/configuressl.php?cert=' . md5($id);
+            return $WHMCSUrl . '/clientarea.php?action=productdetails&id=' . $service->id . '&aisconfig=1';
         }
 
         if($service)

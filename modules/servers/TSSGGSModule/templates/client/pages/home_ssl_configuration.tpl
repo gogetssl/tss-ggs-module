@@ -1042,6 +1042,8 @@
             }
 
             var data = payload.data;
+            // the order went through: an error of an earlier try no longer applies
+            $('#ModAlerts').alerts('clear');
             if (data.install_type === 'autoinstall') {
                 if (data.approver_email) {
                     $('.ssl-ty-email').text(data.approver_email);

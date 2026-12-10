@@ -59,7 +59,6 @@ class GeneralSettings
         'dashboardPeriod'          => 'month',   // App\Libs\Dashboard\SalesSummary::PERIODS
         // Orders
         'defaultWebServer'         => '',     // legacy free text (migrated TSS setting), still sent when set
-        'useDefaultWebServer'      => true,   // true: clients are not asked for their web server
         'dcvScopeChoice'           => false,  // GW-010: clients choose the DCV scope of TheSSLStore DigiCert orders (App\Libs\Certificates\DcvScope)
         // a renewal paid but still "Payment Pending" at the deadline: days to wait for it to clear (0 = treat it as
         // unpaid). Certificates wait by default - the renewal is ordered only once paid; subscriptions do not - the

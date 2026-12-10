@@ -63,83 +63,7 @@
     font-size:15px;
     font-weight: 400;
 }
-.tab-unified-validation-details {
-    text-align: left;
-}
-.table-validation-details {
-    margin-bottom: 30px;
-}
-.table-validation-details, .table-validation-details table {
-    width:100%;
-}
-.table-validation-details td{
-    padding: 10px;
-}
-.table-validation-details td {
-    border-bottom: 1px solid #498295;
-}
-.table-validation-details table tr:last-child td{
-    border-bottom: none;
-}
-.table-validation-details table tr.title-domain td {
-    background: #e4f2f9;
-}
-.table-validation-details table td {
-    border-left: 1px solid #498295;
-}
-.table-validation-details table tr:first-child td {
-    border-top: none;
-}
-.table-validation-details tr.title-table td{
-    background: #e4f2f9;
-    color:#498295;
-    font-weight: 600;
-    font-size: 16px;
-}
-.table-validation-details.active-table tr.title-table td {
-    background: #e5e5e5;
-    color: #333;
-    border-bottom: 1px solid #999;
-}
-
-.table-validation-details.active-table td {
-    border-bottom: 1px solid #999;
-}
-
-.tab-unified-validation-details {
-    width: 100%;
-    overflow-x: auto;
-}
-
-table.table-validation-details {
-    max-width: 100%;
-    table-layout: fixed;
-    width: 100%;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-}
-
-table.table-validation-details td.break-all {
-    word-break: break-all;
-}
-
-.blue-bold {
-    color: #498295!important;
-    font-weight: 600!important;
-    font-size: 16px!important;
-}
-
-.green-bold {
-    color: #32a353!important;
-    font-weight: 600!important;
-    font-size: 16px!important;
-}
-
-.gold-bold {
-    color: #d5b74a!important;
-    font-weight: 600!important;
-    font-size: 16px!important;
-}
+.tab-unified-validation-details { text-align: left; }
 
 /* ===== Issued certificate page (certificate_active.tpl) ===== */
 .tssggs-cert {
@@ -382,3 +306,19 @@ table.table-validation-details td.break-all {
 .tssggs-cert .tssggs-token__row { display: flex; gap: 8px; align-items: stretch; }
 .tssggs-cert .tssggs-token__value { flex: 1 1 auto; min-width: 0; padding: 7px 10px; border: 1px solid #cdd3d8; border-radius: 6px; background: #fff; color: var(--c-text); }
 @media (max-width: 575px) { .tssggs-cert .tssggs-token__row { flex-direction: column; } }
+
+/* a table inside a card (ACME domains, order validation): full width, light rows, no outer border */
+.tssggs-cert .tssggs-table { width: 100%; margin: 0; border-collapse: collapse; font-size: 13.5px; }
+.tssggs-cert .tssggs-table th, .tssggs-cert .tssggs-table td { padding: 9px 20px; border: 0; border-bottom: 1px solid var(--c-border); text-align: left; vertical-align: top; background: none; }
+.tssggs-cert .tssggs-table th { color: var(--c-muted); font-weight: 500; font-size: 12.5px; }
+.tssggs-cert .tssggs-table tr:last-child td { border-bottom: 0; }
+.tssggs-cert .tssggs-table td + td, .tssggs-cert .tssggs-table th + th { padding-left: 0; }
+.tssggs-cert .tssggs-table .tssggs-btn { padding: 3px 10px; font-size: 12.5px; }
+.tssggs-cert .tssggs-scroll { overflow-x: auto; }
+.tssggs-cert .tssggs-card__lead { margin: 0; padding: 14px 20px 4px; color: var(--c-muted); font-size: 13.5px; }
+.tssggs-cert .tssggs-card__foot { padding: 14px 20px 18px; border-top: 1px solid #eef1f3; }
+.tssggs-cert .tssggs-card__foot form { display: inline-flex; margin: 0; }
+.tssggs-cert .tssggs-break { overflow-wrap: anywhere; word-break: break-word; }
+.tssggs-cert .tssggs-table--sans td:first-child { width: 30%; }
+.tssggs-chip--bad { background: var(--c-red-tint); color: var(--c-red); }
+.tssggs-cert .tssggs-previous { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
