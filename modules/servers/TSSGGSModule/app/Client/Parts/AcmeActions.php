@@ -163,6 +163,9 @@ trait AcmeActions
         $vars['productName']            = isset($product->name) ? $product->name : 'Sectigo ACME Certificate-as-a-Service';
         $vars['allowWildcard']          = $wildcardEnabled;
         $vars['subscription']           = $subscription;
+        // the gateway date ("2027-12-10 00:00:00") shown like the other client pages ("December 10, 2027")
+        $renewalTs                      = $subscription && !empty($subscription->renewal_date) ? strtotime((string)$subscription->renewal_date) : false;
+        $vars['acmeRenewalDate']        = $renewalTs ? date('F j, Y', $renewalTs) : '';
         $vars['domains']                = $domains;
         $vars['singleSansCurrent']      = $singleSansCurrent;
         $vars['singleSansPurchased']    = $singleBoughtSans;

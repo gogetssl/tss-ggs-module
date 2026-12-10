@@ -61,7 +61,7 @@
             <dl class="tssggs-dl">
                 <dt>{$text->t('acmeProductName')}</dt><dd>{$productName|escape}</dd>
                 {if $subscription}
-                    <dt>{$text->t('acmeRenewalDate')}</dt><dd>{if $subscription->renewal_date}{$subscription->renewal_date|escape}{else}-{/if}</dd>
+                    <dt>{$text->t('acmeRenewalDate')}</dt><dd>{if $acmeRenewalDate}{$acmeRenewalDate|escape}{elseif $subscription->renewal_date}{$subscription->renewal_date|escape}{else}-{/if}</dd>
                     <dt>{$text->t('acmeAutoRenew')}</dt>
                     <dd>{if $subscription->auto_renew}<span class="tssggs-badge">{$text->t('acmeStatusActive')}</span>{else}<span class="tssggs-badge tssggs-badge--off">{$text->t('acmeStatusRemoved')}</span>{/if}</dd>
                 {/if}
