@@ -130,6 +130,8 @@ class ClientSslSummary
                 'order_status'   => $status,
                 'regdate'        => (string)$row->regdate,
                 'nextduedate'    => (string)$row->nextduedate,
+                // shown like the certificate pages ("December 10, 2027")
+                'nextdue_text'   => ((string)$row->nextduedate !== '' && (string)$row->nextduedate !== '0000-00-00') ? date('F j, Y', (int)strtotime((string)$row->nextduedate)) : '',
                 'unpaid_invoice' => isset($unpaid[$row->id]) ? (int)$unpaid[$row->id] : 0,
                 'status_key'     => $key,
                 'status_text'    => ucfirst(str_replace('_', ' ', $key)),
