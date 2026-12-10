@@ -180,7 +180,7 @@ class CheckoutRedirect
                     . '</li>';
             }
             $html = $style . '<div class="tssggs-after-order" role="status">'
-                . '<p><strong>' . Text::get('checkoutRedirect', $ready ? 'manyTitle' : 'waitingTitle') . '</strong></p>'
+                . '<p><strong>' . Text::get('checkoutRedirect', $ready ? 'mixedTitle' : 'waitingTitle') . '</strong></p>'
                 . '<p>' . Text::get('checkoutRedirect', 'waitingNote') . '</p>'
                 . '<ul>' . $rows . '</ul>'
                 . '</div>';

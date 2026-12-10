@@ -1381,5 +1381,6 @@ $_LANG['checkoutRedirect']['manyTitle'] = 'Sus certificados están listos para c
 $_LANG['checkoutRedirect']['upgradeTitle'] = 'Su actualización se ha completado';
 $_LANG['checkoutRedirect']['openCertificate'] = 'Abrir el certificado';
 $_LANG['checkoutRedirect']['waitingTitle'] = 'Su pedido está en revisión';
+$_LANG['checkoutRedirect']['mixedTitle'] = 'Sus certificados';
 $_LANG['checkoutRedirect']['waitingNote'] = 'Algunos certificados solo se pueden configurar después de que aceptemos el pedido. Recibirá un correo cuando estén listos.';
 $_LANG['checkoutRedirect']['waitingShort'] = 'Pendiente de aceptación';

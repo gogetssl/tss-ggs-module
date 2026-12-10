@@ -1381,5 +1381,6 @@ $_LANG['checkoutRedirect']['manyTitle'] = 'Your certificates are ready to set up
 $_LANG['checkoutRedirect']['upgradeTitle'] = 'Your upgrade is complete';
 $_LANG['checkoutRedirect']['openCertificate'] = 'Open the certificate';
 $_LANG['checkoutRedirect']['waitingTitle'] = 'Your order is being reviewed';
+$_LANG['checkoutRedirect']['mixedTitle'] = 'Your certificates';
 $_LANG['checkoutRedirect']['waitingNote'] = 'Some certificates can be set up only after we accept the order. You will get an e-mail when they are ready.';
 $_LANG['checkoutRedirect']['waitingShort'] = 'Waiting for acceptance';
