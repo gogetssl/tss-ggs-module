@@ -1178,6 +1178,17 @@ $_LANG['admin.settings.index.forms.cron_configuration_form.name_SSLCertificatesP
 $_LANG['admin.settings.index.forms.cron_configuration_form.about_SSLCertificatesProcessing'] = 'Følger de ordrer, der er afgivet og venter på certifikatudstederen. Når et certifikat er udstedt, gemmes det, forfaldsdatoen sættes, og certifikat-e-mailen sendes. Udstedte ordrer kontrolleres ikke igen her. Anbefalet: hvert 5. minut, så kunderne hurtigt får deres certifikat.';
 $_LANG['admin.settings.index.forms.cron_configuration_form.name_SSLCertificates'] = 'Synkronisering af ordrestatus';
 $_LANG['admin.settings.index.forms.cron_configuration_form.about_SSLCertificates'] = 'Den vigtigste synkronisering af ordrestatus. Spørger %%VENDOR%%, hvilke ordrer der er ændret siden sidste kørsel (udstedt, fornyet, genudstedt, udløbet, annulleret, tilbagekaldt), og opdaterer kun de pågældende tjenester. Ordrer, der stadig har det gamle ordre-id, læses én gang for at gemme deres certifikat-id. Anbefalet: hvert 5. minut.';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTitle'] = 'Øjeblikkelige opdateringer fra GoGetSSL';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantAbout'] = 'GoGetSSL giver denne WHMCS besked, så snart et certifikat er udstedt eller et domæne er valideret, og modulet opdaterer ordren med det samme i stedet for ved næste synkronisering af ordrestatus. Lad synkroniseringen af ordrestatus køre videre: den fanger stadig alle ændringer, også dem hvis besked ikke nåede frem. GoGetSSL skal kunne nå adressen nedenfor, så den må ikke have adgangskode eller IP-begrænsning.';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantAddress'] = 'Adresse:';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantSince'] = 'Slået til:';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantOn'] = 'Til';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantOff'] = 'Fra';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantMoved'] = 'WHMCS-adressen er ændret - slå til igen';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnOn'] = 'Slå til';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnOff'] = 'Slå fra';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnedOn'] = 'Øjeblikkelige opdateringer er slået til. GoGetSSL nåede denne WHMCS.';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnedOff'] = 'Øjeblikkelige opdateringer er slået fra.';
 $_LANG['admin.settings.index.forms.cron_configuration_form.name_RenewalNotifyCertificate'] = 'Fornyelser, påmindelser og udløb';
 $_LANG['admin.settings.index.forms.cron_configuration_form.about_RenewalNotifyCertificate'] = 'Én gang om dagen: påmindelses-e-mails om udløb og genudstedelse, automatiske fornyelsesfakturaer, abonnementsfakturaer for ACME / AutoInstall og opsigelse (med annullering hos leverandøren) af tjenester, der ikke var betalt på udløbsdatoen. Deaktiver det ikke, hvis du fakturerer fornyelser automatisk.';
 $_LANG['admin.settings.index.forms.cron_configuration_form.name_OrderDetails'] = 'Valideringsdetaljer';

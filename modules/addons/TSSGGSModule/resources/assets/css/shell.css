@@ -944,3 +944,6 @@
 #mod-root .mod-shell-menu.mod-menubar .mod-menubar-items > ul.mod-nav.mod-nav { padding: 10px 24px !important; align-items: center !important; gap: 6px !important; }
 #mod-root .mod-shell-menu.mod-menubar .mod-menubar-items > ul.mod-nav > li.mod-nav-item { align-self: center !important; height: auto !important; }
 #mod-root .mod-shell-menu.mod-menubar .mod-menubar-items > ul.mod-nav > li.mod-nav-item > a.mod-nav-link { height: 32px !important; min-height: 32px !important; max-height: 32px; }
+
+/* CRON page: instant updates from GoGetSSL (webhooks) */
+#mod-root .tssggs-instant__tools { display: flex; gap: 8px; margin-top: 12px; }

@@ -1176,6 +1176,17 @@ $_LANG['admin.settings.index.forms.cron_configuration_form.name_SSLCertificatesP
 $_LANG['admin.settings.index.forms.cron_configuration_form.about_SSLCertificatesProcessing'] = 'Verfolgt die Bestellungen, die übermittelt wurden und auf die Zertifizierungsstelle warten. Sobald ein Zertifikat ausgestellt ist, wird es gespeichert, das Fälligkeitsdatum gesetzt und die Zertifikats-E-Mail gesendet. Ausgestellte Bestellungen werden hier nicht erneut geprüft. Empfohlen: alle 5 Minuten, damit Kunden ihr Zertifikat schnell erhalten.';
 $_LANG['admin.settings.index.forms.cron_configuration_form.name_SSLCertificates'] = 'Synchronisierung des Bestellstatus';
 $_LANG['admin.settings.index.forms.cron_configuration_form.about_SSLCertificates'] = 'Die wichtigste Synchronisierung des Bestellstatus. Fragt %%VENDOR%%, welche Bestellungen sich seit dem letzten Lauf geändert haben (ausgestellt, verlängert, neu ausgestellt, abgelaufen, storniert, widerrufen), und aktualisiert nur diese Services. Bestellungen, die noch die alte Bestell-ID enthalten, werden einmal gelesen, um ihre Zertifikats-ID zu speichern. Empfohlen: alle 5 Minuten.';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTitle'] = 'Sofortige Updates von GoGetSSL';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantAbout'] = 'GoGetSSL meldet diesem WHMCS sofort, wenn ein Zertifikat ausgestellt oder eine Domain validiert wurde, und das Modul aktualisiert diese Bestellung sofort statt bei der nächsten Synchronisierung des Bestellstatus. Lassen Sie die Synchronisierung des Bestellstatus weiterlaufen: Sie erfasst weiterhin jede Änderung, auch wenn eine Meldung nicht angekommen ist. GoGetSSL muss die Adresse unten erreichen können, sie darf also keinen Passwortschutz und keine IP-Beschränkung haben.';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantAddress'] = 'Adresse:';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantSince'] = 'Eingeschaltet:';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantOn'] = 'Ein';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantOff'] = 'Aus';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantMoved'] = 'WHMCS-Adresse geändert - erneut einschalten';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnOn'] = 'Einschalten';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnOff'] = 'Ausschalten';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnedOn'] = 'Sofortige Updates sind eingeschaltet. GoGetSSL hat dieses WHMCS erreicht.';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnedOff'] = 'Sofortige Updates sind ausgeschaltet.';
 $_LANG['admin.settings.index.forms.cron_configuration_form.name_RenewalNotifyCertificate'] = 'Verlängerungen, Erinnerungen und Ablauf';
 $_LANG['admin.settings.index.forms.cron_configuration_form.about_RenewalNotifyCertificate'] = 'Einmal täglich: Erinnerungs-E-Mails zu Ablauf und Neuausstellung, automatische Verlängerungsrechnungen, Rechnungen für ACME- / AutoInstall-Abonnements sowie die Kündigung (mit Stornierung beim Anbieter) von Services, die bis zu ihrem Ablaufdatum nicht bezahlt wurden. Deaktivieren Sie diesen Job nicht, wenn Sie Verlängerungen automatisch abrechnen.';
 $_LANG['admin.settings.index.forms.cron_configuration_form.name_OrderDetails'] = 'Validierungsdetails';

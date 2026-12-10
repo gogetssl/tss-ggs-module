@@ -1157,6 +1157,17 @@ $_LANG['admin.settings.index.forms.cron_configuration_form.name_SSLCertificatesP
 $_LANG['admin.settings.index.forms.cron_configuration_form.about_SSLCertificatesProcessing'] = 'Follows the orders that were submitted and wait for the certificate authority. When a certificate is issued it is stored, the due date is set and the certificate e-mail is sent. Issued orders are not checked here again. Recommended: every 5 minutes, so clients get their certificate quickly.';
 $_LANG['admin.settings.index.forms.cron_configuration_form.name_SSLCertificates'] = 'Order status sync';
 $_LANG['admin.settings.index.forms.cron_configuration_form.about_SSLCertificates'] = 'The main order status sync. Asks %%VENDOR%% which orders changed since the last run (issued, renewed, reissued, expired, cancelled, revoked) and updates only those services. Orders that still hold the old order ID are read once to store their certificate ID. Recommended: every 5 minutes.';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTitle'] = 'Instant updates from GoGetSSL';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantAbout'] = 'GoGetSSL tells this WHMCS the moment a certificate is issued or a domain is validated, and the module updates that order at once instead of at the next order status sync. Keep the order status sync running: it still catches every change, also one whose message did not arrive. GoGetSSL must be able to reach the address below, so it cannot have a password or an IP restriction.';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantAddress'] = 'Address:';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantSince'] = 'Turned on:';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantOn'] = 'On';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantOff'] = 'Off';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantMoved'] = 'WHMCS address changed - turn on again';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnOn'] = 'Turn on';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnOff'] = 'Turn off';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnedOn'] = 'Instant updates are on. GoGetSSL reached this WHMCS.';
+$_LANG['admin.settings.index.forms.cron_configuration_form.instantTurnedOff'] = 'Instant updates are off.';
 $_LANG['admin.settings.index.forms.cron_configuration_form.name_RenewalNotifyCertificate'] = 'Renewals, reminders and expiry';
 $_LANG['admin.settings.index.forms.cron_configuration_form.about_RenewalNotifyCertificate'] = 'Once a day: expiry and reissue reminder e-mails, automatic renewal invoices, ACME / AutoInstall subscription invoices, and the termination (with vendor cancellation) of services that were not paid by their expiry date. Do not disable it if you bill renewals automatically.';
 $_LANG['admin.settings.index.forms.cron_configuration_form.name_OrderDetails'] = 'Validation details';

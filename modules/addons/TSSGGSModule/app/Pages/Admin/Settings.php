@@ -3,6 +3,7 @@
 namespace TSSGGSModule\App\Pages\Admin;
 
 use TSSGGSModule\App\Kernel\Page;
+use TSSGGSModule\App\Libs\Certificates\InstantUpdates;
 use TSSGGSModule\App\Libs\Settings\ApiScreen;
 use TSSGGSModule\App\Libs\Settings\ApiSettingsProvider;
 use TSSGGSModule\App\Libs\Settings\CronScreen;
@@ -129,6 +130,38 @@ class Settings extends Page
         }
 
         return $this->fragment('admin/settings/test_result', ['flash' => ['text' => $result->message(), 'tone' => $result->isError() ? 'bad' : 'ok']]);
+    }
+
+    /** POST turn=on|off (Settings > CRON): instant updates from GoGetSSL (App\Libs\Certificates\InstantUpdates) */
+    public function postInstant()
+    {
+        $screen = 'cronSettings';
+        try
+        {
+            if($this->request->oneOf('turn', ['on', 'off'], 'off') === 'on')
+            {
+                InstantUpdates::turnOn();
+                $result = (new Result())->setSuccess($this->t('forms.cron_configuration_form.instantTurnedOn'));
+            }
+            else
+            {
+                InstantUpdates::turnOff();
+                $result = (new Result())->setSuccess($this->t('forms.cron_configuration_form.instantTurnedOff'));
+            }
+        }
+        catch(\Throwable $e)
+        {
+            $result = (new Result())->setError(htmlspecialchars($e->getMessage()));
+        }
+
+        if(!$this->request->isHtmx())
+        {
+            $this->flash($result->message(), $result->isError() ? 'bad' : 'ok');
+
+            return $this->redirect('index', ['settings-page' => $screen]);
+        }
+
+        return $this->fragment('admin/settings/screen', $this->screenData($screen, $result));
     }
 
     protected function screen(): string
