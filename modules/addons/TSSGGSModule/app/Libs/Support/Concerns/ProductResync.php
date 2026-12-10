@@ -76,6 +76,21 @@ trait ProductResync
                     ];
                 }
 
+                // an option the product no longer allows (e.g. wildcard names on an IP certificate) leaves the order form
+                foreach(['single' => 'sans', 'wildcard' => 'sans_wildcard'] as $remoteOptionName => $localOptionName)
+                {
+                    if(isset($optionNames[$remoteOptionName]))
+                    {
+                        continue;
+                    }
+                    $unused = (new ConfigurableOptions($whmcsProduct))->getConfigurableOptionByName($localOptionName);
+                    if($unused && !$unused->hidden)
+                    {
+                        $unused->hidden = 1;
+                        $unused->save();
+                    }
+                }
+
                 foreach($optionNames as $remoteOptionName => $localOptionNames)
                 {
                     $localOptionName         = $localOptionNames['name'];
