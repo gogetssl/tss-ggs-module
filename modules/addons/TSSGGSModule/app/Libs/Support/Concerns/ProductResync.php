@@ -86,8 +86,7 @@ trait ProductResync
                     $unused = (new ConfigurableOptions($whmcsProduct))->getConfigurableOptionByName($localOptionName);
                     if($unused && !$unused->hidden)
                     {
-                        $unused->hidden = 1;
-                        $unused->save();
+                        \WHMCS\Database\Capsule::table('tblproductconfigoptions')->where('id', (int)$unused->id)->update(['hidden' => 1]);
                     }
                 }
 
