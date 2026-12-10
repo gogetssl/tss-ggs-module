@@ -16,8 +16,10 @@
             <p class="tssggs-card__lead" style="padding:0 0 12px;">{$text->t('change_approval', 'desc1')}</p>
             <dl class="tssggs-dl tssggs-dl--compact">
                 {if 'email'|in_array:$available_method_validation}<dt>{$text->t('change_approval', 'Email Address')}</dt><dd>{$text->t('change_approval', 'desc2')}</dd>{/if}
-                <dt>{$text->t('change_approval', 'DNS')}</dt><dd>{$text->t('change_approval', 'desc3')}</dd>
+                {if 'dns'|in_array:$available_method_validation || 'dns-cname'|in_array:$available_method_validation}<dt>{$text->t('change_approval', 'DNS')}</dt><dd>{$text->t('change_approval', 'desc3')}</dd>{/if}
+                {if 'dns-txt'|in_array:$available_method_validation}<dt>DNS (TXT)</dt><dd>{$text->t('change_approval', 'descTxt')}</dd>{/if}
                 {if 'http'|in_array:$available_method_validation || 'https'|in_array:$available_method_validation}<dt>{$text->t('change_approval', 'HTTP FILE')}</dt><dd>{$text->t('change_approval', 'desc4')}</dd>{/if}
+                {if 'https'|in_array:$available_method_validation}<dt>HTTPS</dt><dd>{$text->t('change_approval', 'descHttps')}</dd>{/if}
             </dl>
 
             {* one click sets the method of every domain; each row can still be changed on its own *}
@@ -88,9 +90,10 @@
         $('#Primary_Sidebar-Service_Details_Overview-Information').removeClass('active');
         $('#Primary_Sidebar-Service_Details_Actions-ChangeApprovalMethod').addClass('active');
 
-        let clone_element = $('.change-approver-ssl-unified').clone();
+        // the whole page (title and form) leaves the hidden WHMCS tab: moving only the form left the title behind
+        let clone_element = $('.mod-module .validate-ssl-unified').clone();
         $('.product-details').html(clone_element);
-        $('.mod-module .change-approver-ssl-unified').remove();
+        $('.mod-module .validate-ssl-unified').remove();
         $('.product-details-tab-container').hide();
         $('#tabOverview .nav-tabs').hide();
     });
