@@ -613,7 +613,7 @@
                     <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
                     {$text->t('manualPrivateKeyDownload')}
                 </a>
-                <a href="clientarea.php?action=productdetails&id={$serviceid}" class="tssggs-btn">{$text->t('goToCertificateDetails')}</a>
+                <a href="clientarea.php?action=productdetails&id={$serviceid}" class="tssggs-btn" id="ssl-private-key-leave">{$text->t('goToCertificateDetails')}</a>
             </div>
         </div>
     </section>
@@ -662,6 +662,7 @@
         ipNamesRequired:  '{$text->t('sslConfigIpNamesRequired')|escape:'javascript'}',
         approverRequired: '{$text->t('sslConfigApproverEmailRequired')|escape:'javascript'}',
         missingFields:    '{$text->t('sslConfigMissingFields')|escape:'javascript'}',
+        keyNotSaved:      '{$text->t('manualPrivateKeyNotSaved')|escape:'javascript'}',
         agreementRequired: '{$text->t('sslConfigAgreementRequired')|escape:'javascript'}',
         error:            '{$text->t('sslConfigAnErrorOccurred')|escape:'javascript'}',
         dnsFallbackAuto:  '{$text->t('sslConfigDnsFallbackAutoSelect')|escape:'javascript'}'
@@ -1118,7 +1119,21 @@
             } else if (data.private_key) {
                 $('#ssl-private-key').val(data.private_key);
                 var keyHandle = data.private_key_handle;
+                // the key exists only on this page: warn before the client leaves without saving it
+                var keySaved = false;
+                $('#ssl-private-key').on('copy', function () { keySaved = true; });
+                $(window).on('beforeunload.tssggsKey', function () {
+                    return keySaved ? undefined : lang.keyNotSaved;
+                });
+                $('#ssl-private-key-leave').off('click').on('click', function (e) {
+                    if (!keySaved && !window.confirm(lang.keyNotSaved)) {
+                        e.preventDefault();
+                        return;
+                    }
+                    $(window).off('beforeunload.tssggsKey');
+                });
                 $('#ssl-private-key-download').attr('href', '#').off('click').on('click', function (e) {
+                    keySaved = true;
                     e.preventDefault();
                     var f = $('<form></form>').attr({ method: 'post', target: '_blank' }).attr('action', 'clientarea.php?action=productdetails&id={$serviceid}');
                     f.append($('<input type="hidden" name="mod-action" value="downloadKey">'));

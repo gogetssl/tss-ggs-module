@@ -659,6 +659,7 @@ $_LANG['serverCA']['home']['autoinstallOvMsg'] = 'Proveďte validaci organizace.
 $_LANG['serverCA']['home']['autoinstallOutroDomainOrg'] = 'Jakmile certifikační autorita ověří Vaši doménu a organizaci, bude certifikát nainstalován na Váš server. Stav můžete zkontrolovat na stránce s podrobnostmi objednávky.';
 $_LANG['serverCA']['home']['manualPrivateKeyTitle'] = 'Vaše objednávka certifikátu byla odeslána';
 $_LANG['serverCA']['home']['manualPrivateKeyMsg'] = 'Vaše CSR bylo vygenerováno spolu se soukromým klíčem. Soukromý klíč si uložte nyní - je nutný k instalaci certifikátu a lze jej stáhnout pouze na této stránce.';
+$_LANG['serverCA']['home']['manualPrivateKeyNotSaved'] = 'Soukromý klíč jste ještě nestáhli ani nezkopírovali. Nelze jej znovu zobrazit a certifikát bez něj nebude fungovat. Přesto opustit tuto stránku?';
 $_LANG['serverCA']['home']['manualPrivateKeyDownload'] = 'Stáhnout soukromý klíč';
 $_LANG['serverCA']['home']['goToCertificateDetails'] = 'Zobrazit můj certifikát';
 $_LANG['serverCA']['home']['resultSubmitted']                = 'Objednávka odeslána';

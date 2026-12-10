@@ -659,6 +659,7 @@ $_LANG['serverCA']['home']['autoinstallOvMsg']               = 'Perform Organiza
 $_LANG['serverCA']['home']['autoinstallOutroDomainOrg']      = 'Once the CA validates your domain and organization the certificate will be installed on your server. You can check the status on your order detail page.';
 $_LANG['serverCA']['home']['manualPrivateKeyTitle']          = 'Your certificate order has been submitted';
 $_LANG['serverCA']['home']['manualPrivateKeyMsg']            = 'Your CSR was generated together with a private key. Save the private key now - it is required to install the certificate and can be downloaded only from this page.';
+$_LANG['serverCA']['home']['manualPrivateKeyNotSaved'] = 'You have not downloaded or copied the private key yet. It cannot be shown again, and the certificate will not work without it. Leave this page anyway?';
 $_LANG['serverCA']['home']['manualPrivateKeyDownload']       = 'Download Private Key';
 $_LANG['serverCA']['home']['goToCertificateDetails']         = 'View My Certificate';
 $_LANG['serverCA']['home']['resultSubmitted']                = 'Order submitted';

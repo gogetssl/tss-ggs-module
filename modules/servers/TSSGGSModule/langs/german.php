@@ -659,6 +659,7 @@ $_LANG['serverCA']['home']['autoinstallOvMsg'] = 'Führen Sie die Organisationsv
 $_LANG['serverCA']['home']['autoinstallOutroDomainOrg'] = 'Sobald die Zertifizierungsstelle Ihre Domain und Organisation validiert hat, wird das Zertifikat auf Ihrem Server installiert. Den Status können Sie auf der Detailseite Ihrer Bestellung prüfen.';
 $_LANG['serverCA']['home']['manualPrivateKeyTitle'] = 'Ihre Zertifikatsbestellung wurde übermittelt';
 $_LANG['serverCA']['home']['manualPrivateKeyMsg'] = 'Ihre CSR wurde zusammen mit einem privaten Schlüssel erzeugt. Speichern Sie den privaten Schlüssel jetzt - er wird für die Installation des Zertifikats benötigt und kann nur auf dieser Seite heruntergeladen werden.';
+$_LANG['serverCA']['home']['manualPrivateKeyNotSaved'] = 'Sie haben den privaten Schlüssel noch nicht heruntergeladen oder kopiert. Er kann nicht erneut angezeigt werden, und ohne ihn funktioniert das Zertifikat nicht. Seite trotzdem verlassen?';
 $_LANG['serverCA']['home']['manualPrivateKeyDownload'] = 'Privaten Schlüssel herunterladen';
 $_LANG['serverCA']['home']['goToCertificateDetails'] = 'Mein Zertifikat anzeigen';
 $_LANG['serverCA']['home']['resultSubmitted']                = 'Bestellung übermittelt';

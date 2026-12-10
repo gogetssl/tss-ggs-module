@@ -659,6 +659,7 @@ $_LANG['serverCA']['home']['autoinstallOvMsg']               = 'Gennemfør organ
 $_LANG['serverCA']['home']['autoinstallOutroDomainOrg']      = 'Når CA\'en har valideret dit domæne og din organisation, installeres certifikatet på din server. Du kan se status på din ordreside.';
 $_LANG['serverCA']['home']['manualPrivateKeyTitle']          = 'Din certifikatordre er indsendt';
 $_LANG['serverCA']['home']['manualPrivateKeyMsg']            = 'Din CSR er genereret sammen med en privat nøgle. Gem den private nøgle nu - den skal bruges til at installere certifikatet og kan kun downloades fra denne side.';
+$_LANG['serverCA']['home']['manualPrivateKeyNotSaved'] = 'Du har endnu ikke downloadet eller kopieret den private nøgle. Den kan ikke vises igen, og certifikatet virker ikke uden den. Vil du forlade siden alligevel?';
 $_LANG['serverCA']['home']['manualPrivateKeyDownload']       = 'Download privat nøgle';
 $_LANG['serverCA']['home']['goToCertificateDetails']         = 'Se mit certifikat';
 $_LANG['serverCA']['home']['resultSubmitted']                = 'Bestilling sendt';

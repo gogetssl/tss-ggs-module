@@ -659,6 +659,7 @@ $_LANG['serverCA']['home']['autoinstallOvMsg']               = 'Effectuez la val
 $_LANG['serverCA']['home']['autoinstallOutroDomainOrg']      = 'Une fois votre domaine et votre organisation validés par l\'autorité de certification, le certificat sera installé sur votre serveur. Vous pouvez consulter le statut sur la page de détails de votre commande.';
 $_LANG['serverCA']['home']['manualPrivateKeyTitle']          = 'Votre commande de certificat a été envoyée';
 $_LANG['serverCA']['home']['manualPrivateKeyMsg']            = 'Votre CSR a été générée avec une clé privée. Enregistrez dès maintenant la clé privée - elle est indispensable pour installer le certificat et ne peut être téléchargée que depuis cette page.';
+$_LANG['serverCA']['home']['manualPrivateKeyNotSaved'] = 'Vous n\'avez pas encore téléchargé ni copié la clé privée. Elle ne pourra plus être affichée et le certificat ne fonctionnera pas sans elle. Quitter quand même cette page ?';
 $_LANG['serverCA']['home']['manualPrivateKeyDownload']       = 'Télécharger la clé privée';
 $_LANG['serverCA']['home']['goToCertificateDetails']         = 'Voir mon certificat';
 $_LANG['serverCA']['home']['resultSubmitted']                = 'Commande envoyée';
