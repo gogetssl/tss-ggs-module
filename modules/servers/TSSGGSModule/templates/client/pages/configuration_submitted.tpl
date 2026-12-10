@@ -41,6 +41,13 @@
             {* a failed order can not be validated: only cancelled *}
             {if $status != 'failed'}<p>{$product_title}</p>{/if}
             <div class="tssggs-actions">
+                {* the client's next task is proving the domains: lead there first, cancelling stays second *}
+                {if $serviceOpen && ($status == 'pending' || $status == 'processing')}
+                    <a href="#tssggs-domain-validation" class="tssggs-btn tssggs-btn--primary">
+                        <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                        {$text->t('validation_page', 'goToValidation')}
+                    </a>
+                {/if}
                 {if $serviceOpen}
                     <button type="button" data-toggle="modal" data-target="#myModalCancel" class="tssggs-btn">
                         <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
@@ -70,11 +77,11 @@
             </h4>
             <dl class="tssggs-dl">
                 <dt>{$text->t('validation_page', 'DomainName')}</dt><dd>{if $domain}{$domain|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $valid_from}{$valid_from}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $valid_till}{$valid_till}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'SubscribtionStarts')}</dt><dd>{if $subscribtion_starts}{$subscribtion_starts}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'SubscribtionsEnds')}</dt><dd>{if $subscribtion_ends}{$subscribtion_ends}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'NextReissue')}</dt><dd>{if $next_reissue}{$next_reissue}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                {if $valid_from}<dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{$valid_from}</dd>{/if}
+                {if $valid_till}<dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{$valid_till}</dd>{/if}
+                {if $subscribtion_starts}<dt>{$text->t('validation_page', 'SubscribtionStarts')}</dt><dd>{$subscribtion_starts}</dd>{/if}
+                {if $subscribtion_ends}<dt>{$text->t('validation_page', 'SubscribtionsEnds')}</dt><dd>{$subscribtion_ends}</dd>{/if}
+                {if $next_reissue}<dt>{$text->t('validation_page', 'NextReissue')}</dt><dd>{$next_reissue}</dd>{/if}
                 {if $signature_hash|default:''}<dt>{$text->t('validation_page', 'SignatureHash')}</dt><dd>{$signature_hash|escape}</dd>{/if}
                 {if $dcv_scope|default:''}<dt>{$text->t('validation_page', 'DcvScope')}</dt><dd>{if $dcv_scope == 'base_domain'}{$text->t('sslConfigScopeBase')}{elseif $dcv_scope == 'fqdn'}{$text->t('sslConfigScopeFqdn')}{else}{$text->t('sslConfigScopeDefault')}{/if}</dd>{/if}
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$api_order_id}</dd>
@@ -177,7 +184,7 @@
         </div>
     </section>
 
-    <section class="tssggs-card">
+    <section class="tssggs-card" id="tssggs-domain-validation">
         <h4 class="tssggs-card__title">
             <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
             {$text->t('validation_page', 'cardDomainValidation')}
@@ -218,7 +225,7 @@
                     <thead>
                     <tr>
                         <th>{$text->t('validation_page', 'SAN validation')}</th>
-                        <th>{$text->t('validation_page', 'CN validation method')}</th>
+                        <th>{$text->t('validation_page', 'SAN validation method')}</th>
                         <th>{$text->t('validation_page', 'Authentification Status')}</th>
                     </tr>
                     </thead>
