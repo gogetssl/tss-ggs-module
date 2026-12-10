@@ -350,6 +350,7 @@ $_LANG['acme_upgrade_no_value_provided'] = 'Zadejte prosím alespoň jednu hodno
 $_LANG['serverCA']['home']['aisOrderStatus'] = 'Stav objednávky';
 $_LANG['serverCA']['home']['aisProductName'] = 'Název produktu';
 $_LANG['serverCA']['home']['aisAutoinstallStatus'] = 'Stav AutoInstall';
+$_LANG['serverCA']['home']['aisIncompleteHint'] = 'Další krok: klikněte na Začít / Přihlásit se a nainstalujte na server agenta AutoInstall. Ten pak certifikát nainstaluje a automaticky obnovuje.';
 $_LANG['serverCA']['home']['aisRenewalDate'] = 'Datum příštího obnovení';
 $_LANG['serverCA']['home']['aisLoginLink'] = 'Začít / Přihlásit se';
 $_LANG['serverCA']['home']['aisManageLink'] = 'Spravovat AutoInstall SSL';

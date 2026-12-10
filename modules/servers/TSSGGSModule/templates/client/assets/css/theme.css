@@ -339,8 +339,9 @@
 .tssggs-modal .tssggs-btn--primary:hover { background: #0f6330; }
 .tssggs-modal .tssggs-btn--danger { background: #b42318; border-color: #b42318; color: #fff !important; }
 .tssggs-modal .tssggs-btn--danger:hover { background: #912018; }
-.tssggs-btn--danger { background: var(--c-red); border-color: var(--c-red); color: #fff !important; }
-.tssggs-btn--danger:hover { background: #912018; border-color: #912018; }
+/* on the page a destructive action stays secondary (outline); the confirm dialog keeps the solid red */
+.tssggs-btn--danger { background: #fff; border-color: var(--c-red-soft, #f6cfcb); color: var(--c-red) !important; }
+.tssggs-btn--danger:hover { background: var(--c-red-tint, #fdf0ef); border-color: var(--c-red); }
 
 /* "for all domains" method buttons (reissue, change approval method) */
 .tssggs-cert .tssggs-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 14px; }

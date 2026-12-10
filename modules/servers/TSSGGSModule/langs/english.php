@@ -350,6 +350,7 @@ $_LANG['acme_upgrade_no_value_provided']           = 'Please provide at least on
 $_LANG['serverCA']['home']['aisOrderStatus']              = 'Order status';
 $_LANG['serverCA']['home']['aisProductName']              = 'Product name';
 $_LANG['serverCA']['home']['aisAutoinstallStatus']        = 'AutoInstall status';
+$_LANG['serverCA']['home']['aisIncompleteHint'] = 'Next step: click Get started / Login and install the AutoInstall agent on your server. It then installs the certificate and renews it automatically.';
 $_LANG['serverCA']['home']['aisRenewalDate']              = 'Next renewal date';
 $_LANG['serverCA']['home']['aisLoginLink']                = 'Get started / Login';
 $_LANG['serverCA']['home']['aisManageLink']               = 'Manage AutoInstall SSL';

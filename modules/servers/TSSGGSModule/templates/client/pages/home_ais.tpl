@@ -33,6 +33,10 @@
             </div>
         </div>
         <div class="tssggs-hero__foot">
+            {* the agent is not set up yet: say what the client does next *}
+            {if $subscription && $aisInstallMethod != 'acme' && $subscription->autoinstall_status|lower == 'incomplete' && $subscription->login_sso_link}
+                <p>{$text->t('aisIncompleteHint')}</p>
+            {/if}
             <div class="tssggs-actions">
                 {if $subscription && $aisInstallMethod != 'acme' && $subscription->login_sso_link}
                     <a class="tssggs-btn tssggs-btn--primary" href="{$subscription->login_sso_link|escape:'htmlall'}" target="_blank" rel="noopener">
