@@ -17,11 +17,13 @@ use WHMCS\Database\Capsule;
  * order status sync. The events are only a hint - unsigned, sent once, never repeated: the order status sync
  * (GET /services/updates) stays the reliable sync, so a lost event only means the usual wait.
  *
- * Settings > CRON turns them on (the gateway pings the URL, then the module sets one webhook per event) and off
- * (deletes the module's own webhooks). A webhook of the account that points elsewhere - set in the GoGetSSL customer
+ * On by default: the order status sync turns them on while a GoGetSSL order waits (ensure()). Settings > CRON turns
+ * them on (the gateway pings the URL, then the module sets one webhook per event) and off (deletes the module's own
+ * webhooks and keeps them off). A webhook of the account that points elsewhere - set in the GoGetSSL customer
  * portal - is never changed: the administrator removes it there first.
  *
- * Stored in the general settings as "webhooks": [url, ids => [event => webhook ID], at].
+ * Stored in the general settings as "webhooks": [url, ids => [event => webhook ID], at], or [disabled] when the
+ * administrator turned them off, or [tried, error] after a failed automatic try.
  */
 class InstantUpdates
 {
@@ -142,6 +144,53 @@ class InstantUpdates
         GeneralSettings::activity('Instant updates from GoGetSSL turned on (' . $url . ')');
     }
 
+    /**
+     * On by default: called by the order status sync. While a GoGetSSL TLS order waits, the webhooks are set (and set
+     * again for a new WHMCS address) unless the administrator turned them off. A failed try is repeated at most once
+     * an hour and shown on Settings > CRON.
+     * @return bool the webhooks are on
+     */
+    public static function ensure(): bool
+    {
+        $stored = GeneralSettings::get('webhooks');
+        $stored = is_array($stored) ? $stored : [];
+        if(!empty($stored['disabled']) || !self::available())
+        {
+            return false;
+        }
+        $on = !empty($stored['ids']);
+        if($on && (string)($stored['url'] ?? '') === self::url())
+        {
+            return true;
+        }
+        if(!empty($stored['tried']) && (int)$stored['tried'] > time() - 3600)
+        {
+            return $on;
+        }
+        if(!$on && !self::waiting())
+        {
+            return false;
+        }
+
+        try
+        {
+            self::turnOn();
+
+            return true;
+        }
+        catch(\Throwable $e)
+        {
+            self::store(array_merge($stored, ['tried' => time(), 'error' => $e->getMessage()]));
+            throw $e;
+        }
+    }
+
+    /** a GoGetSSL TLS order is waiting for its certificate */
+    public static function waiting(): bool
+    {
+        return CertificateSyncHelpers::getCertificatesQuery()->where('tblproducts.configoption1', 'like', self::VENDOR)->exists();
+    }
+
     /** Deletes the module's own webhooks; one already gone in the GoGetSSL account is no error */
     public static function turnOff(): void
     {
@@ -160,7 +209,8 @@ class InstantUpdates
                 }
             }
         }
-        self::store([]);
+        // kept off: the order status sync does not turn them on again
+        self::store(['disabled' => true]);
         GeneralSettings::activity('Instant updates from GoGetSSL turned off');
     }
 
@@ -170,6 +220,8 @@ class InstantUpdates
     public static function status(): array
     {
         $available = self::available();
+        $raw       = GeneralSettings::get('webhooks');
+        $raw       = is_array($raw) ? $raw : [];
         $stored    = self::stored();
         $url       = $available ? self::url() : '';
 
@@ -179,6 +231,11 @@ class InstantUpdates
             'url'       => $url,
             'moved'     => $stored !== [] && $url !== '' && (string)($stored['url'] ?? '') !== $url,
             'at'        => !empty($stored['at']) ? date('Y-m-d H:i', (int)$stored['at']) : '',
+            // off by the administrator (else the order status sync turns them on while an order waits)
+            'disabled'  => !empty($raw['disabled']),
+            // the last automatic try failed
+            'error'     => $stored === [] ? (string)($raw['error'] ?? '') : '',
+            'errorAt'   => $stored === [] && !empty($raw['tried']) ? date('Y-m-d H:i', (int)$raw['tried']) : '',
         ];
     }
 

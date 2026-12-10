@@ -64,6 +64,12 @@
                         {/if}
                     </div>
                     <p class="tssggs-cronjob__about">{t key="{$f}.instantAbout"}</p>
+                    {if !$extra.instant.on}
+                        <p class="tssggs-cronjob__about">{if $extra.instant.disabled}{t key="{$f}.instantDisabled"}{else}{t key="{$f}.instantAuto"}{/if}</p>
+                    {/if}
+                    {if $extra.instant.error}
+                        <div class="tssggs-cronjob__fail">{t key="{$f}.instantAutoFailed"} {$extra.instant.errorAt} &mdash; {$extra.instant.error|escape}</div>
+                    {/if}
                     <hr class="tssggs-cronjob__sep">
                     <p class="tssggs-cronjob__meta">
                         <span>{icon name='web'}{t key="{$f}.instantAddress"} <code>{$extra.instant.url}</code></span>
