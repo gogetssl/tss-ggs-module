@@ -1380,3 +1380,6 @@ $_LANG['checkoutRedirect']['setUp'] = 'Einrichten';
 $_LANG['checkoutRedirect']['manyTitle'] = 'Ihre Zertifikate sind bereit zur Einrichtung';
 $_LANG['checkoutRedirect']['upgradeTitle'] = 'Ihr Upgrade ist abgeschlossen';
 $_LANG['checkoutRedirect']['openCertificate'] = 'Zertifikat öffnen';
+$_LANG['checkoutRedirect']['waitingTitle'] = 'Ihre Bestellung wird geprüft';
+$_LANG['checkoutRedirect']['waitingNote'] = 'Einige Zertifikate können erst eingerichtet werden, nachdem wir die Bestellung angenommen haben. Sie erhalten eine E-Mail, sobald sie bereit sind.';
+$_LANG['checkoutRedirect']['waitingShort'] = 'Wartet auf Annahme';

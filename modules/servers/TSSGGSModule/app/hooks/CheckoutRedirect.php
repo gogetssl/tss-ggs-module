@@ -127,9 +127,15 @@ class CheckoutRedirect
         $where($query);
 
         $services = [];
-        foreach($query->get(['tblhosting.id', 'tblhosting.domain', 'tblproducts.name']) as $row)
+        foreach($query->get(['tblhosting.id', 'tblhosting.domain', 'tblproducts.name', 'tblhosting.domainstatus']) as $row)
         {
-            $services[] = ['id' => (int)$row->id, 'product' => (string)$row->name, 'domain' => (string)$row->domain];
+            $services[] = [
+                'id'      => (int)$row->id,
+                'product' => (string)$row->name,
+                'domain'  => (string)$row->domain,
+                // WHMCS has set the service up (Active): only then is the certificate's set-up page there
+                'ready'   => (string)$row->domainstatus === 'Active',
+            ];
         }
 
         return $services;
@@ -156,6 +162,34 @@ class CheckoutRedirect
             . '.tssggs-after-order p{margin:0 0 8px}.tssggs-after-order ul{list-style:none;margin:10px 0 0;padding:0}'
             . '.tssggs-after-order li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #d9eee0}'
             . '.tssggs-after-order li span{min-width:0;overflow-wrap:anywhere}.tssggs-after-order .btn{flex:none}</style>';
+
+        // a service WHMCS has not set up yet (the product waits for the order to be accepted by hand) has no set-up
+        // page: it is listed as waiting, without a button, and the page does not open it
+        $ready = array_values(array_filter($services, function($service) use ($upgrade) {
+            return $upgrade || !empty($service['ready']);
+        }));
+        if(count($ready) !== count($services))
+        {
+            $rows = '';
+            foreach($services as $service)
+            {
+                $rows .= '<li><span>' . $name($service) . '</span>'
+                    . (in_array($service, $ready, true)
+                        ? '<a class="btn btn-default btn-sm" href="' . $url($service['id']) . '">' . Text::get('checkoutRedirect', 'setUp') . '</a>'
+                        : '<em style="color:#667085;flex:none;">' . Text::get('checkoutRedirect', 'waitingShort') . '</em>')
+                    . '</li>';
+            }
+            $html = $style . '<div class="tssggs-after-order" role="status">'
+                . '<p><strong>' . Text::get('checkoutRedirect', $ready ? 'manyTitle' : 'waitingTitle') . '</strong></p>'
+                . '<p>' . Text::get('checkoutRedirect', 'waitingNote') . '</p>'
+                . '<ul>' . $rows . '</ul>'
+                . '</div>';
+
+            return $standalone
+                ? '<script>(function () { var box = document.createElement("div"); box.innerHTML = ' . json_encode($html) . ';'
+                    . ' var main = document.querySelector("#main-body .container, .invoice-container, #main-body, body"); main.insertBefore(box, main.firstChild); })();</script>'
+                : $html;
+        }
 
         if(count($services) === 1)
         {

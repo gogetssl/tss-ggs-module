@@ -1380,3 +1380,6 @@ $_LANG['checkoutRedirect']['setUp'] = 'Nastavit';
 $_LANG['checkoutRedirect']['manyTitle'] = 'Vaše certifikáty jsou připraveny k nastavení';
 $_LANG['checkoutRedirect']['upgradeTitle'] = 'Vaše navýšení je dokončeno';
 $_LANG['checkoutRedirect']['openCertificate'] = 'Otevřít certifikát';
+$_LANG['checkoutRedirect']['waitingTitle'] = 'Vaše objednávka se kontroluje';
+$_LANG['checkoutRedirect']['waitingNote'] = 'Některé certifikáty lze nastavit až po přijetí objednávky. Až budou připravené, dostanete e-mail.';
+$_LANG['checkoutRedirect']['waitingShort'] = 'Čeká na přijetí';

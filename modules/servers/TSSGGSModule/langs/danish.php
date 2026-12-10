@@ -1380,3 +1380,6 @@ $_LANG['checkoutRedirect']['setUp'] = 'Opsæt';
 $_LANG['checkoutRedirect']['manyTitle'] = 'Dine certifikater er klar til opsætning';
 $_LANG['checkoutRedirect']['upgradeTitle'] = 'Din opgradering er gennemført';
 $_LANG['checkoutRedirect']['openCertificate'] = 'Åbn certifikatet';
+$_LANG['checkoutRedirect']['waitingTitle'] = 'Din ordre bliver gennemgået';
+$_LANG['checkoutRedirect']['waitingNote'] = 'Nogle certifikater kan først sættes op, når vi har accepteret ordren. Du får en e-mail, når de er klar.';
+$_LANG['checkoutRedirect']['waitingShort'] = 'Afventer accept';

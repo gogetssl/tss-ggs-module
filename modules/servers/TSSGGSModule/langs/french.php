@@ -1380,3 +1380,6 @@ $_LANG['checkoutRedirect']['setUp'] = 'Configurer';
 $_LANG['checkoutRedirect']['manyTitle'] = 'Vos certificats sont prêts à être configurés';
 $_LANG['checkoutRedirect']['upgradeTitle'] = 'Votre mise à niveau est terminée';
 $_LANG['checkoutRedirect']['openCertificate'] = 'Ouvrir le certificat';
+$_LANG['checkoutRedirect']['waitingTitle'] = 'Votre commande est en cours de vérification';
+$_LANG['checkoutRedirect']['waitingNote'] = 'Certains certificats ne peuvent être configurés qu\'après l\'acceptation de la commande. Vous recevrez un e-mail lorsqu\'ils seront prêts.';
+$_LANG['checkoutRedirect']['waitingShort'] = 'En attente d\'acceptation';
