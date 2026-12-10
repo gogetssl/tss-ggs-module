@@ -116,6 +116,16 @@ class Home
 
         }
 
+        // a certificate that is over (expired, cancelled, a migrated finished order): a short page instead of nothing
+        if(!empty($service))
+        {
+            $closed               = strtolower((string)($ssl->status ?? ''));
+            $vars['closedState']  = in_array($closed, ['expired', 'cancelled'], true) ? $closed : 'closed';
+            $vars['product_name'] = (string)(\WHMCS\Product\Product::where('id', $service->packageid)->value('name') ?? '');
+            $vars['domain']       = (string)$service->domain;
+            $vars['orderNewUrl']  = 'cart.php?a=add&pid=' . (int)$service->packageid;
+        }
+
         return ['tpl' => 'home', 'vars' => $vars];
 
     }
