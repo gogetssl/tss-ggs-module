@@ -91,7 +91,7 @@
                 <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $smimeValidTill}{$smimeValidTill}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $smimeOrderedAt}{$smimeOrderedAt}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$smimeItemId|escape}</dd>
-                <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{if $smimeVendorOrderId}{$smimeVendorOrderId|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                {if $smimeVendorOrderId}<dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{$smimeVendorOrderId|escape}</dd>{/if}
             </dl>
         </section>
 
@@ -106,7 +106,8 @@
                 <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount}</dd>
                 <dt>{$text->t('validation_page', 'BillingCycle')}</dt><dd>{$billing.cycle|escape}</dd>
             </dl>
-            <p class="tssggs-note tssggs-note--card">{if $smimeCsrProvided}{$text->t('smimeCollectCsr')}{else}{$text->t('smimeCollectEmail')}{/if}</p>
+            {* once issued the hero already says how the certificate reaches the client *}
+            {if $smimeStatus != 'active'}<p class="tssggs-note tssggs-note--card">{if $smimeCsrProvided}{$text->t('smimeCollectCsr')}{else}{$text->t('smimeCollectEmail')}{/if}</p>{/if}
         </section>
     </div>
     {if $renewOpen}

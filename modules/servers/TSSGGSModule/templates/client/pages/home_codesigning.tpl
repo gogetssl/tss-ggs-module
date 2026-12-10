@@ -76,7 +76,7 @@
                 <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $csValidTill}{$csValidTill}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $csOrderedAt}{$csOrderedAt}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$csItemId|escape}</dd>
-                <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{if $csVendorOrderId}{$csVendorOrderId|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                {if $csVendorOrderId}<dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{$csVendorOrderId|escape}</dd>{/if}
             </dl>
         </section>
 
