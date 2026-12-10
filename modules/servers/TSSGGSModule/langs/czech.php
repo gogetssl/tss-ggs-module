@@ -1378,3 +1378,5 @@ $_LANG['checkoutRedirect']['oneOpening'] = 'Otevírá se...';
 $_LANG['checkoutRedirect']['setUpNow'] = 'Nastavit nyní';
 $_LANG['checkoutRedirect']['setUp'] = 'Nastavit';
 $_LANG['checkoutRedirect']['manyTitle'] = 'Vaše certifikáty jsou připraveny k nastavení';
+$_LANG['checkoutRedirect']['upgradeTitle'] = 'Vaše navýšení je dokončeno';
+$_LANG['checkoutRedirect']['openCertificate'] = 'Otevřít certifikát';

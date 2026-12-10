@@ -1378,3 +1378,5 @@ $_LANG['checkoutRedirect']['oneOpening'] = 'Abriéndolo ahora...';
 $_LANG['checkoutRedirect']['setUpNow'] = 'Configurar ahora';
 $_LANG['checkoutRedirect']['setUp'] = 'Configurar';
 $_LANG['checkoutRedirect']['manyTitle'] = 'Sus certificados están listos para configurar';
+$_LANG['checkoutRedirect']['upgradeTitle'] = 'Su actualización se ha completado';
+$_LANG['checkoutRedirect']['openCertificate'] = 'Abrir el certificado';

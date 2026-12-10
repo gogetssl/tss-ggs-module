@@ -1378,3 +1378,5 @@ $_LANG['checkoutRedirect']['oneOpening'] = 'Det åbnes nu...';
 $_LANG['checkoutRedirect']['setUpNow'] = 'Opsæt nu';
 $_LANG['checkoutRedirect']['setUp'] = 'Opsæt';
 $_LANG['checkoutRedirect']['manyTitle'] = 'Dine certifikater er klar til opsætning';
+$_LANG['checkoutRedirect']['upgradeTitle'] = 'Din opgradering er gennemført';
+$_LANG['checkoutRedirect']['openCertificate'] = 'Åbn certifikatet';

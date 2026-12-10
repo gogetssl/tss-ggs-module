@@ -14,6 +14,8 @@ use WHMCS\Database\Capsule;
  *   one certificate of this module      the page says so and opens the certificate's page after a few seconds
  *   several                             a "Set up" link per certificate
  *   none (other products only)          nothing changes
+ * An upgrade (upgrade.php, e.g. more SAN names) that is paid: the page opens the certificate again, where the
+ * client adds the new names.
  */
 class CheckoutRedirect
 {
@@ -41,11 +43,15 @@ class CheckoutRedirect
         }
     }
 
-    /** ClientAreaFooterOutput: the invoice page after a payment through the gateway's own site */
+    /** ClientAreaFooterOutput: the invoice page after a payment through the gateway's own site, and a paid upgrade */
     public static function invoice($vars)
     {
         try
         {
+            if(($vars['filename'] ?? '') === 'upgrade')
+            {
+                return self::upgrade($vars);
+            }
             if(($vars['filename'] ?? '') !== 'viewinvoice' || empty($_GET['paymentsuccess']) || (int)($_GET['id'] ?? 0) <= 0)
             {
                 return '';
@@ -69,6 +75,39 @@ class CheckoutRedirect
         {
             return '';
         }
+    }
+
+    /** the confirmation page of a paid upgrade: back to the upgraded certificate */
+    protected static function upgrade($vars): string
+    {
+        $orderId = (int)($vars['orderid'] ?? 0);
+        if($orderId <= 0)
+        {
+            return '';
+        }
+        $order = Capsule::table('tblorders')->where('id', $orderId)->where('userid', self::clientId())->first(['id', 'invoiceid']);
+        if(!$order)
+        {
+            return '';
+        }
+        $paid = empty($vars['ispaid']) ? false : true;
+        if(!$paid && (int)$order->invoiceid > 0)
+        {
+            $paid = Capsule::table('tblinvoices')->where('id', (int)$order->invoiceid)->value('status') === 'Paid';
+        }
+        if(!$paid && (int)$order->invoiceid > 0)
+        {
+            return '';
+        }
+        $serviceIds = Capsule::table('tblupgrades')->where('orderid', $orderId)->pluck('relid')->all();
+        if(!$serviceIds)
+        {
+            return '';
+        }
+
+        return self::output(self::services(function($query) use ($serviceIds) {
+            $query->whereIn('tblhosting.id', array_map('intval', $serviceIds));
+        }), true, true);
     }
 
     /** @return array[] [id, product, domain] of the logged in client's services of this module the condition picks */
@@ -97,9 +136,10 @@ class CheckoutRedirect
     }
 
     /**
-     * @param bool $standalone the invoice page has no place for it: the box is put above the invoice by script
+     * @param bool $standalone the invoice / upgrade page has no place for it: the box is put above the page by script
+     * @param bool $upgrade    a paid upgrade of a certificate that is set up already
      */
-    protected static function output(array $services, bool $standalone = false): string
+    protected static function output(array $services, bool $standalone = false, bool $upgrade = false): string
     {
         if(!$services)
         {
@@ -112,14 +152,19 @@ class CheckoutRedirect
             return htmlspecialchars($service['product'] . ($service['domain'] !== '' ? ' - ' . $service['domain'] : ''), ENT_QUOTES, 'UTF-8');
         };
 
+        $style = '<style>.tssggs-after-order{max-width:640px;margin:0 auto 20px;padding:18px 20px;border:1px solid #cfe9d8;border-left:4px solid #17803d;border-radius:10px;background:#f3faf5;color:#1d2939;text-align:left}'
+            . '.tssggs-after-order p{margin:0 0 8px}.tssggs-after-order ul{list-style:none;margin:10px 0 0;padding:0}'
+            . '.tssggs-after-order li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #d9eee0}'
+            . '.tssggs-after-order li span{min-width:0;overflow-wrap:anywhere}.tssggs-after-order .btn{flex:none}</style>';
+
         if(count($services) === 1)
         {
             $service = $services[0];
-            $html    = '<div class="alert alert-success text-center tssggs-after-order" role="status">'
-                . '<p><strong>' . Text::get('checkoutRedirect', 'oneTitle') . '</strong></p>'
+            $html    = $style . '<div class="tssggs-after-order" role="status">'
+                . '<p><strong>' . Text::get('checkoutRedirect', $upgrade ? 'upgradeTitle' : 'oneTitle') . '</strong></p>'
                 . '<p>' . $name($service) . '</p>'
                 . '<p>' . Text::get('checkoutRedirect', 'oneOpening') . '</p>'
-                . '<a class="btn btn-success" href="' . $url($service['id']) . '">' . Text::get('checkoutRedirect', 'setUpNow') . '</a>'
+                . '<a class="btn btn-success" href="' . $url($service['id']) . '">' . Text::get('checkoutRedirect', $upgrade ? 'openCertificate' : 'setUpNow') . '</a>'
                 . '</div>'
                 . '<script>setTimeout(function () { window.location.href = ' . json_encode($url($service['id'])) . '; }, ' . (self::DELAY * 1000) . ');</script>';
         }
@@ -128,11 +173,11 @@ class CheckoutRedirect
             $rows = '';
             foreach($services as $service)
             {
-                $rows .= '<li style="margin:6px 0"><a class="btn btn-default btn-sm" href="' . $url($service['id']) . '">' . Text::get('checkoutRedirect', 'setUp') . '</a> ' . $name($service) . '</li>';
+                $rows .= '<li><span>' . $name($service) . '</span><a class="btn btn-default btn-sm" href="' . $url($service['id']) . '">' . Text::get('checkoutRedirect', $upgrade ? 'openCertificate' : 'setUp') . '</a></li>';
             }
-            $html = '<div class="alert alert-success tssggs-after-order" role="status">'
-                . '<p><strong>' . Text::get('checkoutRedirect', 'manyTitle') . '</strong></p>'
-                . '<ul class="list-unstyled" style="margin:0">' . $rows . '</ul>'
+            $html = $style . '<div class="tssggs-after-order" role="status">'
+                . '<p><strong>' . Text::get('checkoutRedirect', $upgrade ? 'upgradeTitle' : 'manyTitle') . '</strong></p>'
+                . '<ul>' . $rows . '</ul>'
                 . '</div>';
         }
 
@@ -143,7 +188,7 @@ class CheckoutRedirect
 
         // the invoice page: shown on top of the page content
         return '<script>(function () { var box = document.createElement("div"); box.innerHTML = ' . json_encode(preg_replace('#<script>.*</script>#s', '', $html)) . ';'
-            . ' var main = document.querySelector("#main-body .container, .invoice-container, #main-body, body"); main.insertBefore(box, main.firstChild); })();</script>'
+            . ' var main = document.querySelector(' . json_encode($upgrade ? '.primary-content, #main-body .container, body' : '#main-body .container, .invoice-container, #main-body, body') . '); main.insertBefore(box, main.firstChild); })();</script>'
             . (count($services) === 1 ? '<script>setTimeout(function () { window.location.href = ' . json_encode($url($services[0]['id'])) . '; }, ' . (self::DELAY * 1000) . ');</script>' : '');
     }
 
