@@ -43,7 +43,7 @@
             <div class="tssggs-actions">
                 {* the client's next task is proving the domains: lead there first, cancelling stays second *}
                 {if $serviceOpen && ($status == 'pending' || $status == 'processing')}
-                    <a href="#tssggs-domain-validation" class="tssggs-btn tssggs-btn--primary">
+                    <a href="#" class="tssggs-btn tssggs-btn--primary" onclick="var t=document.getElementById('tssggs-domain-validation'); if(t){ t.scrollIntoView({ behavior: 'smooth' }); } return false;">
                         <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
                         {$text->t('validation_page', 'goToValidation')}
                     </a>
