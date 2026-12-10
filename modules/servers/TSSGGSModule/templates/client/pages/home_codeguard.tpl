@@ -102,7 +102,7 @@
     {/if}
 </div>
 
-<div class="modal fade" id="codeGuardContactModal" tabindex="-1" role="dialog" aria-labelledby="codeGuardContactModalLabel">
+<div class="modal fade tssggs-modal" id="codeGuardContactModal" tabindex="-1" role="dialog" aria-labelledby="codeGuardContactModalLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content" style="text-align:left;">
             <div class="modal-header" style="display: block;">
@@ -125,8 +125,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('Close')}</button>
-                <button type="button" class="btn btn-primary" id="codeGuardConfirmContact">{$text->t('codeGuardSaveContact')}</button>
+                <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('Close')}</button>
+                <button type="button" class="tssggs-btn tssggs-btn--primary" id="codeGuardConfirmContact">{$text->t('codeGuardSaveContact')}</button>
             </div>
         </div>
     </div>

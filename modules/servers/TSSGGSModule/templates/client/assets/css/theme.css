@@ -322,3 +322,37 @@
 .tssggs-cert .tssggs-table--sans td:first-child { width: 30%; }
 .tssggs-chip--bad { background: var(--c-red-tint); color: var(--c-red); }
 .tssggs-cert .tssggs-previous { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.tssggs-cert .tssggs-note--bad { border-left-color: var(--c-red); background: var(--c-red-tint); }
+.tssggs-cert .tssggs-red { color: var(--c-red); }
+.tssggs-cert .tssggs-note--warn { border-left-color: var(--c-amber); background: var(--c-amber-tint); }
+
+/* the module's dialogs (outside .tssggs-cert: Bootstrap moves them to the end of the page) */
+.tssggs-modal .modal-content { border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 12px 32px rgba(16, 24, 40, .16); overflow: hidden; font-size: 14px; color: #1d2939; }
+.tssggs-modal .modal-header { padding: 16px 20px; background: #f6f8f9; border-bottom: 1px solid #e4e7ec; }
+.tssggs-modal .modal-title { font-size: 16px; font-weight: 600; }
+.tssggs-modal .modal-body { padding: 18px 20px; line-height: 1.55; }
+.tssggs-modal .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid #eef1f3; }
+.tssggs-modal .modal-footer > * { margin: 0 !important; }
+.tssggs-modal .tssggs-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid #cdd3d8; border-radius: 6px; background: #fff; color: #1d2939 !important; font-size: 14px; font-weight: 500; line-height: 1.4; cursor: pointer; text-decoration: none !important; }
+.tssggs-modal .tssggs-btn:hover { background: #f6f8f9; }
+.tssggs-modal .tssggs-btn--primary { background: #17803d; border-color: #17803d; color: #fff !important; }
+.tssggs-modal .tssggs-btn--primary:hover { background: #0f6330; }
+.tssggs-modal .tssggs-btn--danger { background: #b42318; border-color: #b42318; color: #fff !important; }
+.tssggs-modal .tssggs-btn--danger:hover { background: #912018; }
+.tssggs-btn--danger { background: var(--c-red); border-color: var(--c-red); color: #fff !important; }
+.tssggs-btn--danger:hover { background: #912018; border-color: #912018; }
+
+/* "for all domains" method buttons (reissue, change approval method) */
+.tssggs-cert .tssggs-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 14px; }
+.tssggs-cert .tssggs-bulk__label { font-size: 13px; color: var(--c-muted); }
+.tssggs-cert .tssggs-seg { display: inline-flex; border: 1px solid #cdd3d8; border-radius: 8px; overflow: hidden; }
+.tssggs-cert .tssggs-seg__btn { padding: 6px 14px; border: 0; background: #fff; color: var(--c-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+.tssggs-cert .tssggs-seg__btn + .tssggs-seg__btn { border-left: 1px solid #cdd3d8; }
+.tssggs-cert .tssggs-seg__btn:hover { background: var(--c-subtle); }
+.tssggs-cert .tssggs-seg__btn.is-active { background: var(--c-green); color: #fff; }
+.tssggs-cert .tssggs-seg__btn:focus-visible { outline: 2px solid var(--c-green); outline-offset: -2px; }
+.tssggs-cert .tssggs-dl--compact { padding: 0 0 12px; }
+.tssggs-cert .tssggs-dl--compact dt, .tssggs-cert .tssggs-dl--compact dd { padding: 6px 0; font-size: 13px; }
+.tssggs-cert .tssggs-table--form td { vertical-align: middle; }
+.tssggs-cert .tssggs-table--form .form-control { min-width: 140px; }
+.tssggs-cert .tssggs-muted { color: var(--c-muted); }

@@ -40,7 +40,7 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'Boot.php';
 // a WHMCS module button (those run through AJAX, where a file never reaches the browser). Admin session + CSRF token.
 add_hook('AdminAreaPage', 1, function($vars) { return \TSSGGSModule\Server\app\hooks\AdminDownloads::handle($vars); });
 
-add_hook('ClientAreaPrimarySidebar', 1, function($primarySidebar) { return \TSSGGSModule\Server\app\hooks\ClientPrimarySidebar::handle($primarySidebar); });
+// (no sidebar links of its own: downloads, reissue and the validation actions are buttons on the service page)
 
 
 add_hook('ClientAreaHeadOutput', 1, function($params) { return \TSSGGSModule\Server\app\hooks\AwaitingConfigurationNotice::handle($params); });

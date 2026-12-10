@@ -181,6 +181,8 @@ $_LANG['serverCA']['home']['change_approval']['Domain']                         
 $_LANG['serverCA']['home']['change_approval']['DCV Method']                                      = 'DCV-metode';
 $_LANG['serverCA']['home']['change_approval']['Email Address']                                   = 'E-mailadresse';
 $_LANG['serverCA']['home']['change_approval']['Change']                                          = 'Skift';
+$_LANG['serverCA']['home']['change_approval']['Back'] = 'Tilbage';
+$_LANG['serverCA']['home']['reissue_page']['bulkMethodLabel'] = 'Brug for alle domæner:';
 $_LANG['serverCA']['home']['change_approval']['DNS']                                             = 'DNS';
 $_LANG['serverCA']['home']['change_approval']['HTTP FILE']                                       = 'HTTP-FIL';
 $_LANG['serverCA']['home']['change_approval']['desc1']                                           = 'Certifikatudstederen (CA) kan validere ved at sende instruktioner via e-mail til den adresse, du vælger nedenfor. Du kan også bruge HTTP/DNS-valideringsmetoder.';

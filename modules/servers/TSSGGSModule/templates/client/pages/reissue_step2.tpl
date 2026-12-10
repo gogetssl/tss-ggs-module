@@ -11,7 +11,7 @@
     </section>
     <div class="reissue-ssl-unified">
 
-    <div class="card-body" style="overflow: hidden;">
+    <div class="card-body">
         <form method="post">
 
             <input type="hidden" name="customAction" value="sendReissue">
@@ -23,78 +23,57 @@
             {/foreach}
 
     
-            <div class="pt-3">
-                <div class="step2-validation-certificate">
-                    <div class="alert alert-info" role="alert">
-                        <p>{$text->t('reissue_page', 'desc_validation')}</p>
-                        <p></p>
-                        <p><b>{$text->t('reissue_page', 'Email Address')} </b>{$text->t('reissue_page', 'The email to send the validation to is generated from a default list of addresses.')}</p>
-                        <p></p>
-                        <p><b>{$text->t('reissue_page', 'DNS')}: </b>{$text->t('reissue_page', 'Add a DNS CNAME record using the hash-values provided.')}</p>
-                        <p></p>
-                        <p><b>{$text->t('reissue_page', 'HTTP FILE')}: </b>{$text->t('reissue_page', 'Create a text file to be served from the domain name requested.')}</p>
-                    </div>
-                    <div class="row switch-row" style="margin:20px 0;">
-                        {if in_array('email', $dcv_methods)}<div class="col-md-3 col-sm-6 col-sx-12">
-                            <label class="switch">
-                                <input class="change-dcv-method" value="email" type="checkbox">
-                                <span class="slider round"></span>
-                                <span class="label-text">{$text->t('reissue_page', 'EMAIL for all')}</span>
-                            </label>
-                        </div>{/if}
-                        {if in_array('http', $dcv_methods)}<div class="col-md-3 col-sm-6 col-sx-12">
-                            <label class="switch">
-                                <input class="change-dcv-method" value="http" type="checkbox">
-                                <span class="slider round"></span>
-                                <span class="label-text">{$text->t('reissue_page', 'HTTP for all')}</span>
-                            </label>
-                        </div>{/if}
-                        {if in_array('https', $dcv_methods)}<div class="col-md-3 col-sm-6 col-sx-12">
-                            <label class="switch">
-                                <input class="change-dcv-method" value="https" type="checkbox">
-                                <span class="slider round"></span>
-                                <span class="label-text">{$text->t('reissue_page', 'HTTPs for all')}</span>
-                            </label>
-                        </div>{/if}
-                        {if in_array('dns', $dcv_methods)}<div class="col-md-3 col-sm-6 col-sx-12">
-                            <label class="switch">
-                                <input class="change-dcv-method" value="dns" type="checkbox">
-                                <span class="slider round"></span>
-                                <span class="label-text">{$text->t('reissue_page', 'DNS for all')}</span>
-                            </label>
-                        </div>{/if}
-                    </div>
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>{$text->t('reissue_page', 'Domain')}</th>
-                                <th>{$text->t('reissue_page', 'DCV Method')}</th>
-                                <th>{$text->t('reissue_page', 'Email Address')}</th>
-                            </tr>
-                            </thead>
-                        <tbody>
-                        {foreach $approvers as $domain => $emails}
-                            <tr>
-                                <td>{$domain}</td>
-                                <td>
-                                    <select name="method[{$domain}]" class="select_method form-control">
-                                        {foreach $dcv_methods as $dcvMethod}<option value="{$dcvMethod}">{$dcvMethod|upper}</option>{/foreach}
-                                    </select>
-                                </td>
-                                <td>
-                                    <select name="approver[{$domain}]" class="form-control select_email">
-                                        {$emails}
-                                    </select>
-                                </td>
-                            </tr>
-                        {/foreach}
-                        </tbody>
-                    </table>
+            <p class="tssggs-card__lead" style="padding:0 0 12px;">{$text->t('reissue_page', 'desc_validation')}</p>
+            <dl class="tssggs-dl tssggs-dl--compact">
+                {if in_array('email', $dcv_methods)}<dt>{$text->t('reissue_page', 'Email Address')}</dt><dd>{$text->t('reissue_page', 'The email to send the validation to is generated from a default list of addresses.')}</dd>{/if}
+                {if in_array('dns', $dcv_methods)}<dt>{$text->t('reissue_page', 'DNS')}</dt><dd>{$text->t('reissue_page', 'Add a DNS CNAME record using the hash-values provided.')}</dd>{/if}
+                {if in_array('http', $dcv_methods) || in_array('https', $dcv_methods)}<dt>{$text->t('reissue_page', 'HTTP FILE')}</dt><dd>{$text->t('reissue_page', 'Create a text file to be served from the domain name requested.')}</dd>{/if}
+            </dl>
+
+            {* one click sets the method of every domain; each row can still be changed on its own *}
+            {if count($approvers) > 1}
+            <div class="tssggs-bulk">
+                <span class="tssggs-bulk__label">{$text->t('reissue_page', 'bulkMethodLabel')}</span>
+                <div class="tssggs-seg" role="group">
+                    {foreach $dcv_methods as $dcvMethod}
+                        <button type="button" class="tssggs-seg__btn" data-method="{$dcvMethod|escape}">{$dcvMethod|upper}</button>
+                    {/foreach}
                 </div>
             </div>
+            {/if}
 
-            <div class="text-center">
-                <button type="submit" class="btn btn-primary" id="btnOrderContinue">
+            <div class="tssggs-scroll">
+                <table class="tssggs-table tssggs-table--form">
+                    <thead>
+                    <tr>
+                        <th>{$text->t('reissue_page', 'Domain')}</th>
+                        <th>{$text->t('reissue_page', 'DCV Method')}</th>
+                        <th>{$text->t('reissue_page', 'Email Address')}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {foreach $approvers as $domain => $emails}
+                        <tr>
+                            <td><strong>{$domain|escape}</strong></td>
+                            <td>
+                                <select name="method[{$domain|escape}]" class="select_method form-control">
+                                    {foreach $dcv_methods as $dcvMethod}<option value="{$dcvMethod|escape}">{$dcvMethod|upper}</option>{/foreach}
+                                </select>
+                            </td>
+                            <td>
+                                <select name="approver[{$domain|escape}]" class="form-control select_email">
+                                    {$emails}
+                                </select>
+                                <span class="tssggs-muted select_email_none">-</span>
+                            </td>
+                        </tr>
+                    {/foreach}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="tssggs-actions" style="margin-top:16px;">
+                <button type="submit" class="tssggs-btn tssggs-btn--primary" id="btnOrderContinue">
                     {$text->t('reissue_page', 'Click to Continue')}
                 </button>
             </div>
@@ -102,9 +81,7 @@
         </form>
     </div>
 </div>
-{literal}
-<style>.label-text{position: absolute;width: 200px;left: 70px;top: 5px;cursor: pointer;}.switch{position:relative;display:block;width:60px;height:34px}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;-webkit-transition:.4s;transition:.4s}.slider:before{position:absolute;content:"";height:26px;width:26px;left:4px;bottom:4px;background-color:#fff;-webkit-transition:.4s;transition:.4s}input:checked+.slider{background-color:#369}input:focus+.slider{box-shadow:0 0 1px #2196f3}input:checked+.slider:before{-webkit-transform:translateX(26px);-ms-transform:translateX(26px);transform:translateX(26px)}.slider.round{border-radius:34px}.slider.round:before{border-radius:50%}</style>
-{/literal}
+
 <script>
     $(document).ready(function (){
         let clone_element = $('.mod-module').clone();
@@ -115,57 +92,25 @@
         $('#Primary_Sidebar-Service_Details_Actions-ReissueSSL').addClass('active');
 
 
-        $('body').on('change','.change-dcv-method', function (){
-
-            if($(this).is(':checked'))
-            {
-                if($(this).val() == 'email')
-                {
-                    $('.select_method').val('email').trigger("change");
-                    $('input.change-dcv-method[value="http"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="https"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="dns"]').prop('checked', false).trigger("change");
-                }
-                else if($(this).val() == 'http')
-                {
-                    $('.select_method').val('http').trigger("change");
-                    $('input.change-dcv-method[value="email"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="https"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="dns"]').prop('checked', false).trigger("change");
-                }
-                else if($(this).val() == 'https')
-                {
-                    $('.select_method').val('https').trigger("change");
-                    $('input.change-dcv-method[value="email"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="http"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="dns"]').prop('checked', false).trigger("change");
-                }
-                else if($(this).val() == 'dns')
-                {
-                    $('.select_method').val('dns').trigger("change");
-                    $('input.change-dcv-method[value="email"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="http"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="https"]').prop('checked', false).trigger("change");
-                }
-            }
-
+        // "for all domains": every row gets the method, the button shows which one is in use
+        function markBulk() {
+            var used = $('.select_method').map(function () { return $(this).val(); }).get();
+            var same = used.length && used.every(function (m) { return m === used[0]; }) ? used[0] : '';
+            $('.tssggs-seg__btn').each(function () { $(this).toggleClass('is-active', $(this).data('method') === same); });
+        }
+        $('body').on('click', '.tssggs-seg__btn', function () {
+            $('.select_method').val($(this).data('method')).trigger('change');
         });
 
-        $('body').on('change', '.select_method', function (){
-
-            let method = $(this).val();
-            if(method == 'email')
-            {
-                $(this).parents('tr').find('select.select_email').show();
-            }
-            else
-            {
-                $(this).parents('tr').find('select.select_email').hide();
-            }
-
+        $('body').on('change', '.select_method', function () {
+            var email = $(this).val() === 'email';
+            var row = $(this).closest('tr');
+            row.find('select.select_email').toggle(email);
+            row.find('.select_email_none').toggle(!email);
+            markBulk();
         });
 
-        $('.switch-row input.change-dcv-method').first().prop('checked', true).trigger("change");
+        $('.select_method').trigger('change');
 
     });
 </script>

@@ -9,56 +9,34 @@
             </div>
         </div>
     </section>
-    <div class="change-approver-ssl-unified">
+    <div class="change-approver-ssl-unified tssggs-cert">
     <form method="post">
+        <section class="tssggs-card">
+            <div style="padding:16px 20px 18px;">
+            <p class="tssggs-card__lead" style="padding:0 0 12px;">{$text->t('change_approval', 'desc1')}</p>
+            <dl class="tssggs-dl tssggs-dl--compact">
+                {if 'email'|in_array:$available_method_validation}<dt>{$text->t('change_approval', 'Email Address')}</dt><dd>{$text->t('change_approval', 'desc2')}</dd>{/if}
+                <dt>{$text->t('change_approval', 'DNS')}</dt><dd>{$text->t('change_approval', 'desc3')}</dd>
+                {if 'http'|in_array:$available_method_validation || 'https'|in_array:$available_method_validation}<dt>{$text->t('change_approval', 'HTTP FILE')}</dt><dd>{$text->t('change_approval', 'desc4')}</dd>{/if}
+            </dl>
 
-        <div class="tab-content pt-3">
-            <div class="step2-validation-certificate">
-                <div class="alert alert-info" role="alert">
-                    <p>{$text->t('change_approval', 'desc1')}</p>
-                    <p></p>
-                    <p><b>{$text->t('change_approval', 'Email Address')}: </b>{$text->t('change_approval', 'desc2')}</p>
-                    <p></p>
-                    <p><b>{$text->t('change_approval', 'DNS')}: </b>{$text->t('change_approval', 'desc3')}</p>
-                    <p></p>
-                    <p><b>{$text->t('change_approval', 'HTTP FILE')}: </b>{$text->t('change_approval', 'desc4')}</p>
+            {* one click sets the method of every domain; each row can still be changed on its own *}
+            {if count($domains) > 1}
+            <div class="tssggs-bulk">
+                <span class="tssggs-bulk__label">{$text->t('reissue_page', 'bulkMethodLabel')}</span>
+                <div class="tssggs-seg" role="group">
+                    {if 'email'|in_array:$available_method_validation}<button type="button" class="tssggs-seg__btn" data-method="email">EMAIL</button>{/if}
+                    {if 'dns'|in_array:$available_method_validation}<button type="button" class="tssggs-seg__btn" data-method="dns">DNS</button>{/if}
+                    {if 'dns-cname'|in_array:$available_method_validation}<button type="button" class="tssggs-seg__btn" data-method="dns-cname">DNS (CNAME)</button>{/if}
+                    {if 'dns-txt'|in_array:$available_method_validation}<button type="button" class="tssggs-seg__btn" data-method="dns-txt">DNS (TXT)</button>{/if}
+                    {if 'http'|in_array:$available_method_validation}<button type="button" class="tssggs-seg__btn" data-method="http">HTTP</button>{/if}
+                    {if 'https'|in_array:$available_method_validation}<button type="button" class="tssggs-seg__btn" data-method="https">HTTPS</button>{/if}
                 </div>
-                <div class="row switch-row" style="margin:20px 0;">
-                    {if 'email'|in_array:$available_method_validation}
-                    <div class="col-md-3 col-sm-6 col-sx-12">
-                        <label class="switch"><input class="change-dcv-method" value="email" type="checkbox">
-                            <span class="slider round"></span>
-                            <span class="label-text">{$text->t('change_approval', 'EMAIL for all')}</span>
-                        </label>
-                    </div>
-                    {/if}
-                    {if 'http'|in_array:$available_method_validation}
-                    <div class="col-md-3 col-sm-6 col-sx-12">
-                        <label class="switch"><input class="change-dcv-method" value="http" type="checkbox">
-                            <span class="slider round"></span>
-                            <span class="label-text">{$text->t('change_approval', 'HTTP for all')}</span>
-                        </label>
-                    </div>
-                    {/if}
-                    {if 'https'|in_array:$available_method_validation}
-                    <div class="col-md-3 col-sm-6 col-sx-12">
-                        <label class="switch"><input class="change-dcv-method" value="https" type="checkbox">
-                            <span class="slider round"></span>
-                            <span class="label-text">{$text->t('change_approval', 'HTTPs for all')}</span>
-                        </label>
-                    </div>
-                    {/if}
-                    {if 'dns'|in_array:$available_method_validation}
-                    <div class="col-md-3 col-sm-6 col-sx-12">
-                        <label class="switch"><input class="change-dcv-method" value="dns" type="checkbox">
-                            <span class="slider round"></span>
-                            <span class="label-text">{$text->t('change_approval', 'DNS for all')}</span>
-                        </label>
-                    </div>
-                    {/if}
-                </div>
+            </div>
+            {/if}
 
-                <table class="table">
+            <div class="tssggs-scroll">
+                <table class="tssggs-table tssggs-table--form">
                     <thead>
                         <tr>
                             <th>{$text->t('change_approval', 'Domain')}</th>
@@ -69,9 +47,9 @@
                     <tbody>
                     {foreach $domains as $domain}
                         <tr>
-                            <td>{$domain}</td>
+                            <td><strong>{$domain|escape}</strong></td>
                             <td>
-                                <select name="method[{$domain}]" class="select_method form-control">
+                                <select name="method[{$domain|escape}]" class="select_method form-control">
                                     {assign var=currentMethod value=$currentMethods[$domain]|default:''}
                                     {if 'email'|in_array:$available_method_validation}<option value="email"{if $currentMethod == 'email'} selected{/if}>EMAIL</option>{/if}
                                     {if 'dns'|in_array:$available_method_validation}<option value="dns"{if $currentMethod == 'dns'} selected{/if}>DNS</option>{/if}
@@ -82,27 +60,26 @@
                                 </select>
                             </td>
                             <td>
-                                <select name="approver[{$domain}]" class="form-control select_email">
+                                <select name="approver[{$domain|escape}]" class="form-control select_email">
                                     {$approvers[$domain]}
                                 </select>
+                                <span class="tssggs-muted select_email_none">-</span>
                             </td>
                         </tr>
                     {/foreach}
                     </tbody>
                 </table>
             </div>
-        </div>
-        <button type="submit" class="btn btn-primary">{$text->t('change_approval', 'Change')}</button>
+            <div class="tssggs-actions" style="margin-top:16px;">
+                <a href="clientarea.php?action=productdetails&id={$serviceid}" class="tssggs-btn">{$text->t('change_approval', 'Back')}</a>
+                <button type="submit" class="tssggs-btn tssggs-btn--primary">{$text->t('change_approval', 'Change')}</button>
+            </div>
+            </div>
+        </section>
     </form>
 </div>
 
-{literal}
-<style>
-    .card-body {
-        overflow: hidden!important;
-    }
-    .label-text{position: absolute;width: 200px;left: 70px;top: 5px;cursor: pointer;}.switch{position:relative;display:block;width:60px;height:34px}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;-webkit-transition:.4s;transition:.4s}.slider:before{position:absolute;content:"";height:26px;width:26px;left:4px;bottom:4px;background-color:#fff;-webkit-transition:.4s;transition:.4s}input:checked+.slider{background-color:#369}input:focus+.slider{box-shadow:0 0 1px #2196f3}input:checked+.slider:before{-webkit-transform:translateX(26px);-ms-transform:translateX(26px);transform:translateX(26px)}.slider.round{border-radius:34px}.slider.round:before{border-radius:50%}</style>
-{/literal}
+
 
 <script>
 
@@ -124,66 +101,26 @@
 
     $(document).ready(function (){
 
-        $('body').on('change','.change-dcv-method', function (){
-
-            if($(this).is(':checked'))
-            {
-                if($(this).val() == 'email')
-                {
-                    $('.select_method').val('email').trigger("change");
-                    $('input.change-dcv-method[value="http"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="https"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="dns"]').prop('checked', false).trigger("change");
-                }
-                else if($(this).val() == 'http')
-                {
-                    $('.select_method').val('http').trigger("change");
-                    $('input.change-dcv-method[value="email"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="https"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="dns"]').prop('checked', false).trigger("change");
-                }
-                else if($(this).val() == 'https')
-                {
-                    $('.select_method').val('https').trigger("change");
-                    $('input.change-dcv-method[value="email"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="http"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="dns"]').prop('checked', false).trigger("change");
-                }
-                else if($(this).val() == 'dns')
-                {
-                    $('.select_method').val('dns').trigger("change");
-                    $('input.change-dcv-method[value="email"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="http"]').prop('checked', false).trigger("change");
-                    $('input.change-dcv-method[value="https"]').prop('checked', false).trigger("change");
-                }
-            }
-
-        });
-
-        $('body').on('change', '.select_method', function (){
-
-            let method = $(this).val();
-            if(method == 'email')
-            {
-                $(this).parents('tr').find('select.select_email').show();
-            }
-            else
-            {
-                $(this).parents('tr').find('select.select_email').hide();
-            }
-
-        });
-
-
-        // start on the current methods: the "... for all" switch is on only when every domain uses the same one
-        var current = $('.select_method').map(function () { return $(this).val(); }).get();
-        var same    = current.length && current.every(function (m) { return m === current[0]; }) ? current[0] : '';
-        var sw      = same ? $('input.change-dcv-method[value="' + same + '"]') : $();
-        if (sw.length) {
-            sw.prop('checked', true).trigger("change");
-        } else {
-            $('.select_method').trigger("change");
+        // "for all domains": every row gets the method, the button shows which one is in use
+        function markBulk() {
+            var used = $('.product-details .select_method').map(function () { return $(this).val(); }).get();
+            var same = used.length && used.every(function (m) { return m === used[0]; }) ? used[0] : '';
+            $('.tssggs-seg__btn').each(function () { $(this).toggleClass('is-active', $(this).data('method') === same); });
         }
+        $('body').on('click', '.tssggs-seg__btn', function () {
+            $('.select_method').val($(this).data('method')).trigger('change');
+        });
+
+        $('body').on('change', '.select_method', function () {
+            var email = $(this).val() === 'email';
+            var row = $(this).closest('tr');
+            row.find('select.select_email').toggle(email);
+            row.find('.select_email_none').toggle(!email);
+            markBulk();
+        });
+
+        // start on the current methods
+        $('.select_method').trigger('change');
 
     });
 

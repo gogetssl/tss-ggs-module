@@ -181,6 +181,8 @@ $_LANG['serverCA']['home']['change_approval']['Domain']                         
 $_LANG['serverCA']['home']['change_approval']['DCV Method']                                      = 'Méthode DCV';
 $_LANG['serverCA']['home']['change_approval']['Email Address']                                   = 'Adresse e-mail';
 $_LANG['serverCA']['home']['change_approval']['Change']                                          = 'Modifier';
+$_LANG['serverCA']['home']['change_approval']['Back'] = 'Retour';
+$_LANG['serverCA']['home']['reissue_page']['bulkMethodLabel'] = 'Utiliser pour tous les domaines :';
 $_LANG['serverCA']['home']['change_approval']['DNS']                                             = 'DNS';
 $_LANG['serverCA']['home']['change_approval']['HTTP FILE']                                       = 'FICHIER HTTP';
 $_LANG['serverCA']['home']['change_approval']['desc1']                                           = 'L\'autorité de certification peut effectuer la validation en envoyant des instructions par e-mail à l\'adresse que vous choisissez ci-dessous. Vous pouvez également utiliser les méthodes de validation HTTP/DNS.';

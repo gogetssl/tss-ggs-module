@@ -1,10 +1,10 @@
 <div class="validate-ssl-unified tssggs-cert">
     {if $processing_guide}
-        <div class="alert alert-info tssggs-processing-guide" role="alert">{$processing_guide}</div>
+        <div class="tssggs-note tssggs-note--block tssggs-processing-guide" role="status">{$processing_guide}</div>
     {/if}
     {if $autoinstall}
         {assign var=aiDomain value=$autoinstall.domain|escape}
-        <div class="alert {if $autoinstall.status == 'installed'}alert-success{elseif $autoinstall.status == 'failed'}alert-danger{elseif $autoinstall.status == 'disabled'}alert-warning{else}alert-info{/if}" role="alert">
+        <div class="tssggs-note tssggs-note--block{if $autoinstall.status == 'failed'} tssggs-note--bad{elseif $autoinstall.status == 'disabled'} tssggs-note--warn{/if}" role="status">
             <strong>{$text->t('autoinstallBoxTitle')}:</strong>
             {if $autoinstall.status == 'installed'}{$text->t('autoinstallBoxInstalled')|sprintf:$aiDomain}{elseif $autoinstall.status == 'failed'}{$text->t('autoinstallBoxFailed')|sprintf:$aiDomain}{elseif $autoinstall.status == 'disabled'}{$text->t('autoinstallBoxDisabled')}{else}{$text->t('autoinstallBoxAwaiting')|sprintf:$aiDomain}{/if}
             {if $autoinstall.status != 'installed' && $autoinstall.status != 'disabled' && $autoinstall.last_error}<br><small>{$text->t('autoinstallBoxLastError')} {$autoinstall.last_error|escape}</small>{/if}
@@ -13,7 +13,7 @@
                     <summary style="cursor:pointer;">{$text->t('autoinstallBoxLogs')}</summary>
                     <ul style="margin:6px 0 0;padding-left:18px;font-size:12px;">
                         {foreach $autoinstall.logs as $aiLog}
-                            <li{if $aiLog.type == 'error'} style="color:#c0392b;"{/if}>{$aiLog.date|escape} - {$aiLog.message|escape}</li>
+                            <li{if $aiLog.type == 'error'} class="tssggs-red"{/if}>{$aiLog.date|escape} - {$aiLog.message|escape}</li>
                         {/foreach}
                     </ul>
                 </details>
@@ -56,7 +56,7 @@
 
     {* the order waits at the vendor side: failed, unpaid or not sent yet (CertificateSyncHelpers::NOTICE_STATUSES) *}
     {if $vendorNotice}
-        <div class="alert alert-warning tssggs-vendor-notice" role="alert">{$vendorNotice|escape}</div>
+        <div class="tssggs-note tssggs-note--block tssggs-note--warn tssggs-vendor-notice" role="alert">{$vendorNotice|escape}</div>
     {/if}
 
     {* a CAA DNS record keeps the certificate authority from issuing (App\Libs\Certificates\CaaCheck) *}
@@ -338,7 +338,7 @@
 </div>
 
 
-<div class="modal fade" id="myModalCancel" tabindex="-1" role="dialog" aria-labelledby="myModalCancelLabel">
+<div class="modal fade tssggs-modal" id="myModalCancel" tabindex="-1" role="dialog" aria-labelledby="myModalCancelLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <form method="POST">
@@ -353,8 +353,8 @@
                     {$text->t('validation_page', 'cancelDialogBody')}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('validation_page', 'cancelDialogKeep')}</button>
-                    <button type="submit" class="btn btn-danger">{$text->t('validation_page', 'cancelDialogConfirm')}</button>
+                    <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('validation_page', 'cancelDialogKeep')}</button>
+                    <button type="submit" class="tssggs-btn tssggs-btn--danger">{$text->t('validation_page', 'cancelDialogConfirm')}</button>
                 </div>
             </form>
         </div>

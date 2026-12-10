@@ -243,6 +243,8 @@ trait SslValidationActions
             : $api->getDomainEmails($domains);
         $vars['approvers'] = $this->approversToOptions($approvers);
 
+        $vars['serviceid'] = (int)$input['id'];
+
         return ['tpl' => 'change_approval_method', 'vars' => $vars];
     }
 }

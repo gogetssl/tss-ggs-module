@@ -15,16 +15,14 @@
     <div class="card-body">
 
         {if $errors}
-            <div class="alert alert-danger">
-                {$errors|escape}
-            </div>
+            <div class="tssggs-note tssggs-note--block tssggs-note--bad" role="alert">{$errors|escape}</div>
         {/if}
 
         <form method="post" action="clientarea.php?action=productdetails&id={$serviceid}&mod-action=reissueSSL&step=two">
 
     
-            <div class="alert alert-info">{$text->t('reissue_page', 'desc_page')}</div>
-            {if $ipProduct}<div class="alert alert-warning">{$ip_csr_hint|escape}</div>{/if}
+            <p class="tssggs-card__lead" style="padding:0 0 14px;">{$text->t('reissue_page', 'desc_page')}</p>
+            {if $ipProduct}<p class="tssggs-note tssggs-note--block tssggs-note--warn">{$ip_csr_hint|escape}</p>{/if}
 
             <div class="form-group">
                 <label for="inputCsr" class="text-md-right">{$text->t('reissue_page', 'Certificate Signing Request')}</label>
@@ -38,11 +36,11 @@
                 {/if}
 
                 {if $enable_csr}
-                    <button type="button" data-toggle="modal" data-target="#csrGeneration" class="btn btn-primary" style="margin-top:10px;">{$text->t('reissue_page', 'Generate CSR')}</button>
-                    <button type="button" id="downloadPkey" class="btn btn-default" style="margin-left:10px;margin-top:10px;display:none;">{$text->t('reissue_page', 'Download Private Key')}</button>
+                    <button type="button" data-toggle="modal" data-target="#csrGeneration" class="tssggs-btn" style="margin-top:10px;">{$text->t('reissue_page', 'Generate CSR')}</button>
+                    <button type="button" id="downloadPkey" class="tssggs-btn" style="margin-left:8px;margin-top:10px;display:none;">{$text->t('reissue_page', 'Download Private Key')}</button>
                     <input type="hidden" id="pkeyField" value="">
 
-                    <div class="modal fade" id="csrGeneration" tabindex="-1" role="dialog">
+                    <div class="modal fade tssggs-modal" id="csrGeneration" tabindex="-1" role="dialog">
                         <div class="modal-dialog" role="document">
                             <div class="modal-content">
                                 <div class="modal-header" style="display:block;">
@@ -84,8 +82,8 @@
                                     </div>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('reissue_page', 'Close')}</button>
-                                    <button type="button" id="generateCSRFunc" class="btn btn-primary">{$text->t('reissue_page', 'Generate')}</button>
+                                    <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('reissue_page', 'Close')}</button>
+                                    <button type="button" id="generateCSRFunc" class="tssggs-btn tssggs-btn--primary">{$text->t('reissue_page', 'Generate')}</button>
                                 </div>
                             </div>
                         </div>
@@ -93,7 +91,7 @@
 
                 {/if}
 
-                <div class="alert alert-warning csr_validation_error" style="margin-top:10px;display:none">{$text->t('reissue_page', 'CSR is invalid. Please check your CSR and try again')}</div>
+                <div class="tssggs-note tssggs-note--warn csr_validation_error" style="margin-top:10px;display:none">{$text->t('reissue_page', 'CSR is invalid. Please check your CSR and try again')}</div>
                 <div class="csr_details_validation" style="display:none">
                     <h4>{$text->t('reissue_page', 'CSR Details')}</h4>
                     <div class="row">
@@ -126,37 +124,36 @@
             {/if}
 
             {if $buy_sans_url}
-                <p style="margin:10px 0 20px;">{$text->t('reissue_page', 'reissue_buy_sans_desc')} <a href="{$buy_sans_url}" class="btn btn-default btn-sm">{$text->t('reissue_page', 'reissue_buy_sans')}</a></p>
+                <p style="margin:10px 0 20px;">{$text->t('reissue_page', 'reissue_buy_sans_desc')} <a href="{$buy_sans_url}" class="tssggs-btn" style="margin-left:6px;">{$text->t('reissue_page', 'reissue_buy_sans')}</a></p>
             {/if}
 
             {if $sans || $sans_wildcard}
-                <div><strong>{$text->t('reissue_page', 'Subject Alternative Names (SANs)')}</strong></div>
+                <h4 class="tssggs-subhead">{$text->t('reissue_page', 'Subject Alternative Names (SANs)')}</h4>
             {/if}
 
             {if $sans}
                 <fieldset>
-                    <div class="form-group row">
-                        <label class="col-md-4 col-form-label text-md-right" for="inputAdditionalField">{$lang_san}</label>
-                        <div class="col-md-8">
-                            <textarea name="fields[sans_domains]" cols="60" rows="" class="form-control">{$post_san|escape}</textarea> {$text->t('reissue_page', 'desc_san')}
-                        </div>
+                    <div class="form-group">
+                        <label for="input_sans_domains">{$lang_san}</label>
+                        <textarea id="input_sans_domains" name="fields[sans_domains]" rows="5" class="form-control">{$post_san|escape}</textarea>
+                        <small class="tssggs-muted">{$text->t('reissue_page', 'desc_san')}</small>
                     </div>
                 </fieldset>
             {/if}
 
             {if $sans_wildcard}
                 <fieldset>
-                    <div class="form-group row">
-                        <label class="col-md-4 col-form-label text-md-right" for="inputAdditionalField">{$lang_san_wildcard}</label>
-                        <div class="col-md-8">
-                            <textarea name="fields[sans_domains_wildcard]" cols="60" rows="" class="form-control">{$post_san_wildcard|escape}</textarea> {$text->t('reissue_page', 'desc_san_wildcard')}
-                        </div>
+                    <div class="form-group">
+                        <label for="input_sans_domains_wildcard">{$lang_san_wildcard}</label>
+                        <textarea id="input_sans_domains_wildcard" name="fields[sans_domains_wildcard]" rows="5" class="form-control">{$post_san_wildcard|escape}</textarea>
+                        <small class="tssggs-muted">{$text->t('reissue_page', 'desc_san_wildcard')}</small>
                     </div>
                 </fieldset>
             {/if}
 
-            <div class="text-center">
-                <button type="submit" class="btn btn-primary">
+            <div class="tssggs-actions" style="margin-top:16px;">
+                <a href="clientarea.php?action=productdetails&id={$serviceid}" class="tssggs-btn">{$text->t('change_approval', 'Back')}</a>
+                <button type="submit" class="tssggs-btn tssggs-btn--primary">
                     {$text->t('reissue_page', 'Click to Continue')}
                 </button>
             </div>
@@ -168,30 +165,11 @@
 </div>
 
 <style>
-    .csr_details_validation {
-        border: 1px solid #ddd;
-        padding:20px;
-        margin-top:20px;
-        background-color: #f9f9f9;
-        border-radius: 6px;
-        margin-bottom: 20px;
-    }
-    .csr_details_validation h4 {
-        font-weight: 600;
-        font-size:19px;
-        margin-bottom: 15px;
-    }
-    .csr_details_validation p {
-        padding-bottom:5px;
-        margin-bottom:5px;
-        letter-spacing: 0.1px;
-        border-bottom: 1px solid #ddd;
-        font-size:15px;
-        font-weight: 700;
-    }
-    .csr_details_validation p span{
-        font-weight: 500;
-    }
+    .csr_details_validation { border: 1px solid #e6e8eb; padding: 14px 18px; margin: 14px 0 18px; background: #f8fafb; border-radius: 8px; }
+    .csr_details_validation h4 { font-weight: 600; font-size: 14px; margin: 0 0 10px; }
+    .csr_details_validation p { padding: 5px 0; margin: 0; border-bottom: 1px solid #eef1f3; font-size: 13px; color: #667085; }
+    .csr_details_validation p span { color: #1d2939; font-weight: 500; }
+    .tssggs-subhead { margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid #eef0f2; font-size: 14px; font-weight: 600; }
     .has-error label {
         color: #a94442;
     }

@@ -21,6 +21,12 @@ class ClientSecondarySidebar
 
             global $smarty;
             $template = is_object($smarty) && isset($smarty->tpl_vars['templatefile']) ? (string)$smarty->tpl_vars['templatefile']->value : '';
+            // the order form and the upgrade pages show the secondary sidebar a second time in their own column
+            $script = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+            if(in_array($script, ['cart.php', 'upgrade.php'], true))
+            {
+                return;
+            }
             $allowed  = array_filter(array_map('trim', explode(',', (string)\TSSGGSModule\App\Libs\Support\GeneralSettings::get('sidebarTemplates'))));
             if($allowed ? !in_array($template, $allowed, true) : $template === 'clientareahome')
             {

@@ -147,7 +147,7 @@
                     </table>
     </section>
 
-    <div class="modal fade" id="acmeUpgradeDomainsModal" tabindex="-1" role="dialog" aria-labelledby="acmeUpgradeDomainsModalLabel">
+    <div class="modal fade tssggs-modal" id="acmeUpgradeDomainsModal" tabindex="-1" role="dialog" aria-labelledby="acmeUpgradeDomainsModalLabel">
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="text-align: left;">
                 <div class="modal-header" style="display: block;">
@@ -176,14 +176,14 @@
                     {/if}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('Close')}</button>
-                    <button type="button" class="btn btn-primary" id="acmeConfirmUpgradeDomains">{$text->t('acmeConfirmUpgrade')}</button>
+                    <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('Close')}</button>
+                    <button type="button" class="tssggs-btn tssggs-btn--primary" id="acmeConfirmUpgradeDomains">{$text->t('acmeConfirmUpgrade')}</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="acmeRemoveDomainModal" tabindex="-1" role="dialog" aria-labelledby="acmeRemoveDomainModalLabel">
+    <div class="modal fade tssggs-modal" id="acmeRemoveDomainModal" tabindex="-1" role="dialog" aria-labelledby="acmeRemoveDomainModalLabel">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header" style="display: block;">
@@ -194,14 +194,14 @@
                     {$text->t('acmeRemoveDomainConfirm')} <strong id="acmeRemoveDomainName"></strong>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('Close')}</button>
-                    <button type="button" class="btn btn-danger" id="acmeConfirmRemoveDomain">{$text->t('acmeRemoveDomain')}</button>
+                    <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('Close')}</button>
+                    <button type="button" class="tssggs-btn tssggs-btn--danger" id="acmeConfirmRemoveDomain">{$text->t('acmeRemoveDomain')}</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="acmeAddDomainModal" tabindex="-1" role="dialog" aria-labelledby="acmeAddDomainModalLabel">
+    <div class="modal fade tssggs-modal" id="acmeAddDomainModal" tabindex="-1" role="dialog" aria-labelledby="acmeAddDomainModalLabel">
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="text-align: left;">
                 <div class="modal-header" style="display: block;">
@@ -231,8 +231,8 @@
                     {/if}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('Close')}</button>
-                    <button type="button" class="btn btn-primary" id="acmeConfirmAddDomain">{$text->t('acmeAddDomainButton')}</button>
+                    <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('Close')}</button>
+                    <button type="button" class="tssggs-btn tssggs-btn--primary" id="acmeConfirmAddDomain">{$text->t('acmeAddDomainButton')}</button>
                 </div>
             </div>
         </div>

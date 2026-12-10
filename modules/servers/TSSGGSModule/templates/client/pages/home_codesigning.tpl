@@ -94,7 +94,7 @@
         </section>
     </div>
     {if $renewOpen}
-    <div class="modal fade" id="tssggsRenewModal" tabindex="-1" role="dialog" aria-labelledby="tssggsRenewLabel">
+    <div class="modal fade tssggs-modal" id="tssggsRenewModal" tabindex="-1" role="dialog" aria-labelledby="tssggsRenewLabel">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <form method="post" action="clientarea.php?action=productdetails&id={$serviceid}">
@@ -136,8 +136,8 @@
                         {/if}
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('validation_page', 'Close')}</button>
-                        <button type="submit" class="btn btn-success">{$text->t('renewCreateInvoice')}</button>
+                        <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('validation_page', 'Close')}</button>
+                        <button type="submit" class="tssggs-btn tssggs-btn--primary">{$text->t('renewCreateInvoice')}</button>
                     </div>
                 </form>
             </div>

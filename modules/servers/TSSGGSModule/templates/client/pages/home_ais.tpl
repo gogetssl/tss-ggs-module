@@ -106,7 +106,7 @@
         {/if}
     </div>
 
-<div class="modal fade" id="aisStopAutoRenewalModal" tabindex="-1" role="dialog" aria-labelledby="aisStopAutoRenewalModalLabel">
+<div class="modal fade tssggs-modal" id="aisStopAutoRenewalModal" tabindex="-1" role="dialog" aria-labelledby="aisStopAutoRenewalModalLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header" style="display: block;">
@@ -117,14 +117,14 @@
                 {$text->t('aisStopAutoRenewalConfirm')}
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('Close')}</button>
+                <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('Close')}</button>
                 <button type="button" class="btn btn-warning" id="aisConfirmStopAutoRenewal">{$text->t('aisStopAutoRenewal')}</button>
             </div>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="aisCancelSubscriptionModal" tabindex="-1" role="dialog" aria-labelledby="aisCancelSubscriptionModalLabel">
+<div class="modal fade tssggs-modal" id="aisCancelSubscriptionModal" tabindex="-1" role="dialog" aria-labelledby="aisCancelSubscriptionModalLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header" style="display: block;">
@@ -135,8 +135,8 @@
                 {$text->t('aisCancelSubscriptionConfirm')}
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('Close')}</button>
-                <button type="button" class="btn btn-danger" id="aisConfirmCancelSubscription">{$text->t('aisCancelSubscription')}</button>
+                <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('Close')}</button>
+                <button type="button" class="tssggs-btn tssggs-btn--danger" id="aisConfirmCancelSubscription">{$text->t('aisCancelSubscription')}</button>
             </div>
         </div>
     </div>

@@ -5,18 +5,18 @@
         <div class="alert alert-danger" role="alert">{$errors|escape}</div>
     {/if}
     {if $issued_message}
-        <div class="alert alert-info tssggs-issued-message" role="alert">{$issued_message}</div>
+        <div class="tssggs-note tssggs-note--block tssggs-issued-message" role="status">{$issued_message}</div>
     {/if}
 
     {if $sendEmail}
-        <div class="alert alert-success" role="alert">
+        <div class="tssggs-note tssggs-note--block" role="status">
             {$text->t('validation_page', 'send_email')}
         </div>
     {/if}
 
     {if $autoinstall}
         {assign var=aiDomain value=$autoinstall.domain|escape}
-        <div class="alert {if $autoinstall.status == 'installed'}alert-success{elseif $autoinstall.status == 'failed'}alert-danger{elseif $autoinstall.status == 'disabled'}alert-warning{else}alert-info{/if}" role="alert">
+        <div class="tssggs-note tssggs-note--block{if $autoinstall.status == 'failed'} tssggs-note--bad{elseif $autoinstall.status == 'disabled'} tssggs-note--warn{/if}" role="status">
             <strong>{$text->t('autoinstallBoxTitle')}:</strong>
             {if $autoinstall.status == 'installed'}{$text->t('autoinstallBoxInstalled')|sprintf:$aiDomain}{elseif $autoinstall.status == 'failed'}{$text->t('autoinstallBoxFailed')|sprintf:$aiDomain}{elseif $autoinstall.status == 'disabled'}{$text->t('autoinstallBoxDisabled')}{else}{$text->t('autoinstallBoxAwaiting')|sprintf:$aiDomain}{/if}
             {if $autoinstall.status != 'installed' && $autoinstall.status != 'disabled' && $autoinstall.last_error}<br><small>{$text->t('autoinstallBoxLastError')} {$autoinstall.last_error|escape}</small>{/if}
@@ -25,7 +25,7 @@
                     <summary style="cursor:pointer;">{$text->t('autoinstallBoxLogs')}</summary>
                     <ul style="margin:6px 0 0;padding-left:18px;font-size:12px;">
                         {foreach $autoinstall.logs as $aiLog}
-                            <li{if $aiLog.type == 'error'} style="color:#c0392b;"{/if}>{$aiLog.date|escape} - {$aiLog.message|escape}</li>
+                            <li{if $aiLog.type == 'error'} class="tssggs-red"{/if}>{$aiLog.date|escape} - {$aiLog.message|escape}</li>
                         {/foreach}
                     </ul>
                 </details>
@@ -86,7 +86,7 @@
 
         {if !$certificateUsable}
             <div class="tssggs-hero__foot">
-                <div class="alert alert-warning" style="margin:0;">{$text->t('validation_page', 'Certificate not available')}</div>
+                <p class="tssggs-note tssggs-note--warn" style="margin:0;">{$text->t('validation_page', 'Certificate not available')}</p>
             </div>
         {else}
             <div class="tssggs-hero__foot">
@@ -287,7 +287,7 @@
     </div>
 </div>
 
-<div class="modal fade" id="tssggsViewCertificate" tabindex="-1" role="dialog" aria-labelledby="tssggsViewCertificateLabel">
+<div class="modal fade tssggs-modal" id="tssggsViewCertificate" tabindex="-1" role="dialog" aria-labelledby="tssggsViewCertificateLabel">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header" style="display: block;">
@@ -303,14 +303,14 @@
                 {/if}
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('validation_page', 'Close')}</button>
+                <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('validation_page', 'Close')}</button>
             </div>
         </div>
     </div>
 </div>
 
 {if $install_available}
-<div class="modal fade" id="tssggsInstallCertificate" tabindex="-1" role="dialog" aria-labelledby="tssggsInstallCertificateLabel">
+<div class="modal fade tssggs-modal" id="tssggsInstallCertificate" tabindex="-1" role="dialog" aria-labelledby="tssggsInstallCertificateLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <form method="POST" action="{$whmcs_url}/clientarea.php?action=productdetails&id={$serviceid}">
@@ -335,8 +335,8 @@
                     {/if}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('validation_page', 'Close')}</button>
-                    <button type="submit" class="btn btn-primary">{$text->t('validation_page', 'Install')}</button>
+                    <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('validation_page', 'Close')}</button>
+                    <button type="submit" class="tssggs-btn tssggs-btn--primary">{$text->t('validation_page', 'Install')}</button>
                 </div>
             </form>
         </div>
@@ -344,7 +344,7 @@
 </div>
 {/if}
 
-<div class="modal fade" id="myModalCancel" tabindex="-1" role="dialog" aria-labelledby="myModalCancelLabel">
+<div class="modal fade tssggs-modal" id="myModalCancel" tabindex="-1" role="dialog" aria-labelledby="myModalCancelLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <form method="POST">
@@ -359,15 +359,15 @@
                     {$text->t('validation_page', 'cancelDialogBody')}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('validation_page', 'cancelDialogKeep')}</button>
-                    <button type="submit" class="btn btn-danger">{$text->t('validation_page', 'cancelDialogConfirm')}</button>
+                    <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('validation_page', 'cancelDialogKeep')}</button>
+                    <button type="submit" class="tssggs-btn tssggs-btn--danger">{$text->t('validation_page', 'cancelDialogConfirm')}</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="myModalRenew" tabindex="-1" role="dialog" aria-labelledby="myModalRenewLabel">
+<div class="modal fade tssggs-modal" id="myModalRenew" tabindex="-1" role="dialog" aria-labelledby="myModalRenewLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <form method="POST">
@@ -382,8 +382,8 @@
                     {$text->t('validation_page', 'Are you sure you want to renew the certificate?')}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">{$text->t('validation_page', 'Close')}</button>
-                    <button type="submit" class="btn btn-success">{$text->t('validation_page', 'Renew')}</button>
+                    <button type="button" class="tssggs-btn" data-dismiss="modal">{$text->t('validation_page', 'Close')}</button>
+                    <button type="submit" class="tssggs-btn tssggs-btn--primary">{$text->t('validation_page', 'Renew')}</button>
                 </div>
             </form>
         </div>
