@@ -65,9 +65,7 @@
                     {$text->t('smimeAwaitingOrder')}
                 </span>
                 <h3>{$productName|escape}</h3>
-                {if $productGroup || $serviceState}
-                    <p class="tssggs-hero__domain">{if $productGroup}{$productGroup|escape}{/if}{if $productGroup && $serviceState} &middot; {/if}{if $serviceState}{$serviceState|escape}{/if}</p>
-                {/if}
+                {* no WHMCS group name or service status ("Active") here: it only confused next to "Waiting for your order details" *}
             </div>
         </div>
         {* where the order stands: paid, the client's details, then the certificate authority's part *}
@@ -555,7 +553,6 @@
 {/capture}
 {capture name=tssggsResultTitle}
                 <h3>{$productName|escape}</h3>
-                {if $productGroup}<p class="tssggs-hero__domain">{$productGroup|escape}</p>{/if}
 {/capture}
 <div id="ssl-result-wrap" class="tssggs-cert tssggs-smime">
 
