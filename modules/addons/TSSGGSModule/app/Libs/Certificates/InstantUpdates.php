@@ -3,6 +3,7 @@
 namespace TSSGGSModule\App\Libs\Certificates;
 
 use TSSGGSModule\App\Kernel\Kernel;
+use TSSGGSModule\App\Libs\Gateway\GatewayException;
 use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
 use TSSGGSModule\App\Libs\Logs\Logger;
 use TSSGGSModule\App\Libs\Support\Edition;
@@ -76,9 +77,20 @@ class InstantUpdates
             throw new \RuntimeException('The WHMCS System URL must start with https:// for GoGetSSL to post to it: ' . $url);
         }
 
-        if(!$api->pingWebhook($url, bin2hex(random_bytes(16))))
+        // the gateway refuses a ping that got no right answer (e.g. "Webhook ping failed: HTTP 401.")
+        try
         {
-            throw new \RuntimeException('GoGetSSL could not reach ' . $url . ' - the address must be public (no password or IP restriction on it).');
+            $reached = $api->pingWebhook($url, bin2hex(random_bytes(16)));
+            $reason  = '';
+        }
+        catch(GatewayException $e)
+        {
+            $reached = false;
+            $reason  = ' (' . $e->getMessage() . ')';
+        }
+        if(!$reached)
+        {
+            throw new \RuntimeException('GoGetSSL could not reach ' . $url . $reason . '. The address must be public: no password or IP restriction on it.');
         }
 
         $ours    = array_map('intval', (array)(self::stored()['ids'] ?? []));
