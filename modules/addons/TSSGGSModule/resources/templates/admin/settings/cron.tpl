@@ -72,11 +72,11 @@
                     <div class="tssggs-instant__tools">
                         {* inside the screen's form: the action reads only "turn" *}
                         {if !$extra.instant.on || $extra.instant.moved}
-                            <button type="submit" name="turn" value="on" class="mod-btn mod-btn--primary" formaction="{$extra.instantUrl}"
+                            <button type="submit" name="turn" value="on" class="mod-btn mod-btn--primary" formaction="{$extra.instantUrl}" data-own-action
                                     hx-post="{$extra.instantUrl}" hx-target="#tssggs-settings-screen" hx-swap="innerHTML"><span class="mod-btn-text">{t key="{$f}.instantTurnOn"}</span></button>
                         {/if}
                         {if $extra.instant.on}
-                            <button type="submit" name="turn" value="off" class="mod-btn mod-btn--default" formaction="{$extra.instantUrl}"
+                            <button type="submit" name="turn" value="off" class="mod-btn mod-btn--default" formaction="{$extra.instantUrl}" data-own-action
                                     hx-post="{$extra.instantUrl}" hx-target="#tssggs-settings-screen" hx-swap="innerHTML"><span class="mod-btn-text">{t key="{$f}.instantTurnOff"}</span></button>
                         {/if}
                     </div>
