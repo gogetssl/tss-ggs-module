@@ -4,10 +4,13 @@
     {if $success}<div class="alert alert-success">{$success}</div>{/if}
 
     <div class="panel panel-default">
-        {* WHMCS shows the page title; the explanation and the add button share one row (no Bootstrap 3 floats:
+        {* the title with its explanation and the add button share one row (no Bootstrap 3 floats:
            the Twenty-One theme is Bootstrap 4 and does not clear them) *}
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 12px;">
-            <p class="text-muted" style="margin:0;max-width:640px;">{$t.intro}</p>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 12px;">
+            <div style="max-width:640px;">
+                <h2 style="margin:0 0 6px;">{$t.title}</h2>
+                <p class="text-muted" style="margin:0;">{$t.intro}</p>
+            </div>
             {if !$showForm}<a class="btn btn-primary btn-sm" style="flex:none;" href="{$moduleUrl}&amp;page=organizations&amp;add=1">{$t.add}</a>{/if}
         </div>
         {if $organizations}
