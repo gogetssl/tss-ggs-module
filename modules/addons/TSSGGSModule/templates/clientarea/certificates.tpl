@@ -34,7 +34,7 @@
                         {assign var=statusKey value="status_`$service.status_key`"}
                         <span class="label {$service.status_class}">{$t.$statusKey|default:$service.status_text|escape}</span>
                     </td>
-                    <td>{if $service.nextdue_text}{$service.nextdue_text|escape}{else}-{/if}</td>
+                    <td style="white-space:nowrap;">{if $service.nextdue_text}{$service.nextdue_text|escape}{else}-{/if}</td>
                     <td class="text-right">
                         {if $service.unpaid_invoice}
                             <a class="btn btn-sm btn-success" href="viewinvoice.php?id={$service.unpaid_invoice}">{$t.payInvoice}</a>
