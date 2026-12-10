@@ -724,7 +724,7 @@ $_LANG['clientPages']['summaryTitle'] = 'SSL certifikáty';
 $_LANG['clientPages']['viewAll'] = 'Zobrazit vše';
 $_LANG['clientPages']['total'] = 'Vše';
 $_LANG['clientPages']['unpaid'] = 'Neuhrazeno';
-$_LANG['clientPages']['awaiting'] = 'Čeká na konfiguraci';
+$_LANG['clientPages']['awaiting'] = 'Připraven k nastavení';
 $_LANG['clientPages']['processing'] = 'Zpracovává se';
 $_LANG['clientPages']['expires_soon'] = 'Brzy vyprší';
 $_LANG['clientPages']['domain'] = 'Doména';
@@ -755,7 +755,7 @@ $_LANG['clientPages']['status_terminated'] = 'Ukončeno';
 $_LANG['clientPages']['status_expired'] = 'Vypršelo';
 $_LANG['clientPages']['status_rejected'] = 'Zamítnuto';
 $_LANG['clientPages']['status_revoked'] = 'Odvoláno';
-$_LANG['clientPages']['status_awaiting'] = 'Čeká na konfiguraci';
+$_LANG['clientPages']['status_awaiting'] = 'Připraven k nastavení';
 
 // Reissue: keep AutoInstall, buy more SANs (1.3.0)
 $_LANG['serverCA']['home']['reissue_page']['reissue_autoinstall_key'] = 'Zachovat automatickou instalaci (vygenerovat CSR z klíče nainstalovaného certifikátu)';

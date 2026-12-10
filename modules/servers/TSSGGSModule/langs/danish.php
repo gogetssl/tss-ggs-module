@@ -724,7 +724,7 @@ $_LANG['clientPages']['summaryTitle']       = 'SSL-certifikater';
 $_LANG['clientPages']['viewAll']            = 'Vis alle';
 $_LANG['clientPages']['total']              = 'Alle';
 $_LANG['clientPages']['unpaid']             = 'Ubetalt';
-$_LANG['clientPages']['awaiting'] = 'Afventer konfiguration';
+$_LANG['clientPages']['awaiting'] = 'Klar til opsætning';
 $_LANG['clientPages']['processing']         = 'Behandles';
 $_LANG['clientPages']['expires_soon']       = 'Udløber snart';
 $_LANG['clientPages']['domain']             = 'Domæne';
@@ -755,7 +755,7 @@ $_LANG['clientPages']['status_terminated'] = 'Opsagt';
 $_LANG['clientPages']['status_expired']     = 'Udløbet';
 $_LANG['clientPages']['status_rejected']    = 'Afvist';
 $_LANG['clientPages']['status_revoked']     = 'Tilbagekaldt';
-$_LANG['clientPages']['status_awaiting']    = 'Afventer konfiguration';
+$_LANG['clientPages']['status_awaiting']    = 'Klar til opsætning';
 
 // Reissue: keep AutoInstall, buy more SANs (1.3.0)
 $_LANG['serverCA']['home']['reissue_page']['reissue_autoinstall_key']      = 'Behold den automatiske installation (generer CSR ud fra nøglen til det installerede certifikat)';

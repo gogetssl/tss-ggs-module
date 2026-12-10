@@ -724,7 +724,7 @@ $_LANG['clientPages']['summaryTitle']       = 'Certificats SSL';
 $_LANG['clientPages']['viewAll']            = 'Tout afficher';
 $_LANG['clientPages']['total']              = 'Tous';
 $_LANG['clientPages']['unpaid']             = 'Impayés';
-$_LANG['clientPages']['awaiting'] = 'En attente de configuration';
+$_LANG['clientPages']['awaiting'] = 'Prêt à être configuré';
 $_LANG['clientPages']['processing']         = 'En cours de traitement';
 $_LANG['clientPages']['expires_soon']       = 'Expire bientôt';
 $_LANG['clientPages']['domain']             = 'Domaine';
@@ -755,7 +755,7 @@ $_LANG['clientPages']['status_terminated'] = 'Résilié';
 $_LANG['clientPages']['status_expired']     = 'Expiré';
 $_LANG['clientPages']['status_rejected']    = 'Rejeté';
 $_LANG['clientPages']['status_revoked']     = 'Révoqué';
-$_LANG['clientPages']['status_awaiting']    = 'En attente de configuration';
+$_LANG['clientPages']['status_awaiting']    = 'Prêt à être configuré';
 
 // Reissue: keep AutoInstall, buy more SANs (1.3.0)
 $_LANG['serverCA']['home']['reissue_page']['reissue_autoinstall_key']      = 'Conserver l\'installation automatique (générer la CSR à partir de la clé du certificat installé)';
