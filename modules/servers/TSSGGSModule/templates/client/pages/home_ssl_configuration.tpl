@@ -26,6 +26,8 @@
 #ssl-config-wrap .tssggs-org__contact { margin: 10px 0 14px; padding-top: 16px; border-top: 1px solid #eef0f2; font-size: 14px; font-weight: 600; }
 #ssl-config-wrap .ssl-agreement-section label { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 0; }
 #ssl-config-wrap .ssl-agreement-section label input { margin-top: 3px; }
+#ssl-config-wrap .ssl-two-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; }
+@media (max-width: 600px) { #ssl-config-wrap .ssl-two-cols { grid-template-columns: minmax(0, 1fr); } }
 #ssl-config-wrap .ssl-submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 8px; }
 #ssl-config-wrap .ssl-csr-section .csr-sub { font-size: 13px; color: #555; margin-bottom: 15px; }
 #ssl-config-wrap select optgroup { font-weight: 700; font-style: normal; }
@@ -459,7 +461,7 @@
                 <h4 class="tssggs-org__contact">{$text->t('sslConfigOrgContact')}</h4>
             </div>
             {/if}
-            <div class="col-md-6">
+            <div class="{if $certTypeConfig == 'OV'}col-md-12 ssl-two-cols{else}col-md-6{/if}">
                 <div class="form-group">
                     <label>{$text->t('sslConfigFirstname')} <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="admin_firstname" value="{if $client}{$client->firstname|escape}{/if}">
