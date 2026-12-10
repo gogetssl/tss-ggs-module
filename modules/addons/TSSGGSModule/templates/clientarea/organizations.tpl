@@ -4,12 +4,12 @@
     {if $success}<div class="alert alert-success">{$success}</div>{/if}
 
     <div class="panel panel-default">
-        <div class="panel-heading clearfix">
-            <h3 class="panel-title pull-left" style="padding-top:7px;">{$t.title}</h3>
-            {if !$showForm}<a class="btn btn-primary btn-sm pull-right" href="{$moduleUrl}&amp;page=organizations&amp;add=1">{$t.add}</a>{/if}
+        {* WHMCS shows the page title; the explanation and the add button share one row (no Bootstrap 3 floats:
+           the Twenty-One theme is Bootstrap 4 and does not clear them) *}
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 12px;">
+            <p class="text-muted" style="margin:0;max-width:640px;">{$t.intro}</p>
+            {if !$showForm}<a class="btn btn-primary btn-sm" style="flex:none;" href="{$moduleUrl}&amp;page=organizations&amp;add=1">{$t.add}</a>{/if}
         </div>
-        {* the explanation belongs under the title, not above it *}
-        <div class="panel-body" style="padding-bottom:0;"><p class="text-muted">{$t.intro}</p></div>
         {if $organizations}
             <table class="table table-striped" style="margin-bottom:0;">
                 <thead>
