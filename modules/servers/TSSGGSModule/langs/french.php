@@ -759,6 +759,7 @@ $_LANG['serverCA']['home']['reissue_page']['reissue_buy_sans']             = 'Ac
 // Subscriber agreement (1.3.0)
 $_LANG['serverCA']['home']['sslConfigAgreement']         = 'J\'ai lu et j\'accepte le';
 $_LANG['serverCA']['home']['sslConfigAgreementRequired'] = 'Veuillez accepter le contrat d\'abonné de l\'autorité de certification.';
+$_LANG['serverCA']['home']['sslConfigMissingFields'] = 'Veuillez remplir :';
 $_LANG['serverCA']['home']['sslConfigValidationDnsCname'] = 'DNS - enregistrement CNAME';
 $_LANG['serverCA']['home']['sslConfigValidationDnsTxt']   = 'DNS - enregistrement TXT';
 $_LANG['private_key_expired'] = 'La clé privée n\'est plus disponible (elle est conservée une heure dans votre session). Veuillez générer à nouveau la clé.';

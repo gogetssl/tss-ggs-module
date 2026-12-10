@@ -759,6 +759,7 @@ $_LANG['serverCA']['home']['reissue_page']['reissue_buy_sans'] = 'Koupit další
 // Subscriber agreement (1.3.0)
 $_LANG['serverCA']['home']['sslConfigAgreement'] = 'Přečetl(a) jsem si a souhlasím s dokumentem';
 $_LANG['serverCA']['home']['sslConfigAgreementRequired'] = 'Přijměte prosím smlouvu s odběratelem (subscriber agreement) certifikační autority.';
+$_LANG['serverCA']['home']['sslConfigMissingFields'] = 'Vyplňte prosím:';
 $_LANG['serverCA']['home']['sslConfigValidationDnsCname'] = 'DNS - záznam CNAME';
 $_LANG['serverCA']['home']['sslConfigValidationDnsTxt'] = 'DNS - záznam TXT';
 $_LANG['private_key_expired'] = 'Soukromý klíč již není k dispozici (v relaci se uchovává jednu hodinu). Vygenerujte klíč prosím znovu.';

@@ -759,6 +759,7 @@ $_LANG['serverCA']['home']['reissue_page']['reissue_buy_sans'] = 'Comprar SAN ad
 // Subscriber agreement (1.3.0)
 $_LANG['serverCA']['home']['sslConfigAgreement'] = 'He leído y acepto el';
 $_LANG['serverCA']['home']['sslConfigAgreementRequired'] = 'Acepte el acuerdo de suscriptor de la autoridad de certificación.';
+$_LANG['serverCA']['home']['sslConfigMissingFields'] = 'Por favor, complete:';
 $_LANG['serverCA']['home']['sslConfigValidationDnsCname'] = 'DNS - registro CNAME';
 $_LANG['serverCA']['home']['sslConfigValidationDnsTxt'] = 'DNS - registro TXT';
 $_LANG['private_key_expired'] = 'La clave privada ya no está disponible (se conserva una hora en su sesión). Genere la clave de nuevo.';

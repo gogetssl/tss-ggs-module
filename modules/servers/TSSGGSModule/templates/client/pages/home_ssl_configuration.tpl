@@ -28,6 +28,8 @@
 #ssl-config-wrap .ssl-agreement-section label input { margin-top: 3px; }
 #ssl-config-wrap .ssl-two-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; }
 @media (max-width: 600px) { #ssl-config-wrap .ssl-two-cols { grid-template-columns: minmax(0, 1fr); } }
+#ssl-config-wrap .is-invalid { border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12); }
+#ssl-config-wrap #ssl-submit-error { margin: 0 0 10px; }
 #ssl-config-wrap .ssl-submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 8px; }
 #ssl-config-wrap .ssl-csr-section .csr-sub { font-size: 13px; color: #555; margin-bottom: 15px; }
 #ssl-config-wrap select optgroup { font-weight: 700; font-style: normal; }
@@ -525,6 +527,7 @@
     </div>
     {/if}
 
+    <div class="tssggs-note tssggs-note--bad" id="ssl-submit-error" style="display:none;"></div>
     <div class="ssl-submit-row">
         <button type="button" class="tssggs-btn tssggs-btn--primary" id="btn-submit-ssl-config">{$text->t('sslConfigSubmit')}</button>
         <span class="tssggs-required">
@@ -658,6 +661,8 @@
         domainRequired:   '{$text->t('sslConfigDomainRequired')|escape:'javascript'}',
         ipNamesRequired:  '{$text->t('sslConfigIpNamesRequired')|escape:'javascript'}',
         approverRequired: '{$text->t('sslConfigApproverEmailRequired')|escape:'javascript'}',
+        missingFields:    '{$text->t('sslConfigMissingFields')|escape:'javascript'}',
+        agreementRequired: '{$text->t('sslConfigAgreementRequired')|escape:'javascript'}',
         error:            '{$text->t('sslConfigAnErrorOccurred')|escape:'javascript'}',
         dnsFallbackAuto:  '{$text->t('sslConfigDnsFallbackAutoSelect')|escape:'javascript'}'
     };
@@ -918,12 +923,43 @@
     });
 
     // ---- Submit ----
-    function showError(message) {
-        // only the current problem: earlier messages no longer apply after the client changed the form
+    function showError(message, field) {
+        // only the current problem: earlier messages no longer apply after the client changed the form.
+        // The message stays next to the Submit button, and the page moves to the first field to fix,
+        // not to the top of the page, away from the form
         $('#ModAlerts').alerts('clear');
-        $('#ModAlerts').alerts('error', message || lang.error);
-        $('html, body').animate({ scrollTop: 0 }, 300);
+        var note = $('#ssl-submit-error');
+        note.text(message || lang.error).show();
+        var target = field && field.length ? field : note;
+        $('html, body').animate({ scrollTop: Math.max(0, target.offset().top - 120) }, 300);
+        if (field && field.length && field.is('input, select, textarea')) {
+            field.trigger('focus');
+        }
     }
+
+    // every visible required field (label with the red star) that is still empty
+    function missingFields() {
+        var names = [], first = null;
+        $('#ssl-config-wrap .is-invalid').removeClass('is-invalid');
+        $('#ssl-config-wrap .form-group > label').each(function () {
+            if (!$(this).find('.text-danger').length) {
+                return;
+            }
+            var field = $(this).parent().find('input, select, textarea').not('[type=checkbox], [type=radio], [type=hidden]').first();
+            if (!field.length || !field.is(':visible') || $.trim(field.val() || '') !== '') {
+                return;
+            }
+            field.addClass('is-invalid');
+            names.push($.trim($(this).clone().children().remove().end().text()));
+            first = first || field;
+        });
+        return { names: names, first: first };
+    }
+    $('#ssl-config-wrap').on('input change', '.is-invalid', function () {
+        if ($.trim($(this).val() || '') !== '') {
+            $(this).removeClass('is-invalid');
+        }
+    });
 
     $('#org_choice').on('change', function () {
         $('#org_new_fields').toggle($(this).val() === 'new');
@@ -941,13 +977,20 @@
             dcvMethod     = $('#dcv_method_manual').val();
             approverEmail = dcvMethod === 'email' ? ($('#approver_email_manual').val() || '') : '';
         }
-        if (dcvMethod === 'email' && !approverEmail) {
-            showError(lang.approverRequired);
-            return;
+        $('#ssl-submit-error').hide();
+        var missing  = missingFields();
+        var problems = [];
+        if (missing.names.length) {
+            problems.push(lang.missingFields + ' ' + missing.names.join(', ') + '.');
+        } else if (dcvMethod === 'email' && !approverEmail) {
+            problems.push(lang.approverRequired);
         }
-
-        if ($('#tssggs_agreement').length && !$('#tssggs_agreement').is(':checked')) {
-            showError('{$text->t('sslConfigAgreementRequired')|escape:'javascript'}');
+        var noAgreement = $('#tssggs_agreement').length && !$('#tssggs_agreement').is(':checked');
+        if (noAgreement) {
+            problems.push(lang.agreementRequired);
+        }
+        if (problems.length) {
+            showError(problems.join(' '), missing.first || (noAgreement ? $('#tssggs_agreement') : null));
             return;
         }
 
@@ -1063,6 +1106,7 @@
             var data = payload.data;
             // the order went through: an error of an earlier try no longer applies
             $('#ModAlerts').alerts('clear');
+            $('#ssl-submit-error').hide();
             if (data.install_type === 'autoinstall') {
                 if (data.approver_email) {
                     $('.ssl-ty-email').text(data.approver_email);

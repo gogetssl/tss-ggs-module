@@ -759,6 +759,7 @@ $_LANG['serverCA']['home']['reissue_page']['reissue_buy_sans']             = 'K�
 // Subscriber agreement (1.3.0)
 $_LANG['serverCA']['home']['sslConfigAgreement']         = 'Jeg har læst og accepterer';
 $_LANG['serverCA']['home']['sslConfigAgreementRequired'] = 'Accepter certifikatudstederens abonnentaftale.';
+$_LANG['serverCA']['home']['sslConfigMissingFields'] = 'Udfyld venligst:';
 $_LANG['serverCA']['home']['sslConfigValidationDnsCname'] = 'DNS - CNAME-record';
 $_LANG['serverCA']['home']['sslConfigValidationDnsTxt']   = 'DNS - TXT-record';
 $_LANG['private_key_expired'] = 'Den private nøgle er ikke længere tilgængelig (den gemmes i en time i din session). Generér nøglen igen.';

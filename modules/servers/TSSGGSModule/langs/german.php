@@ -759,6 +759,7 @@ $_LANG['serverCA']['home']['reissue_page']['reissue_buy_sans'] = 'Zusätzliche S
 // Subscriber agreement (1.3.0)
 $_LANG['serverCA']['home']['sslConfigAgreement'] = 'Ich habe Folgendes gelesen und akzeptiere es:';
 $_LANG['serverCA']['home']['sslConfigAgreementRequired'] = 'Bitte akzeptieren Sie die Teilnehmervereinbarung der Zertifizierungsstelle.';
+$_LANG['serverCA']['home']['sslConfigMissingFields'] = 'Bitte ausfüllen:';
 $_LANG['serverCA']['home']['sslConfigValidationDnsCname'] = 'DNS - CNAME-Eintrag';
 $_LANG['serverCA']['home']['sslConfigValidationDnsTxt'] = 'DNS - TXT-Eintrag';
 $_LANG['private_key_expired'] = 'Der private Schlüssel ist nicht mehr verfügbar (er wird eine Stunde in Ihrer Sitzung aufbewahrt). Bitte erzeugen Sie den Schlüssel erneut.';
