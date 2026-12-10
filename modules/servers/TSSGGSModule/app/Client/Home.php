@@ -121,7 +121,7 @@ class Home
         {
             $closed               = strtolower((string)($ssl->status ?? ''));
             $vars['closedState']  = in_array($closed, ['expired', 'cancelled'], true) ? $closed : 'closed';
-            $vars['product_name'] = (string)(\WHMCS\Product\Product::where('id', $service->packageid)->value('name') ?? '');
+            $vars['product_name'] = (string)(\WHMCS\Database\Capsule::table('tblproducts')->where('id', (int)$service->packageid)->value('name') ?? '');
             $vars['domain']       = (string)$service->domain;
             $vars['orderNewUrl']  = 'cart.php?a=add&pid=' . (int)$service->packageid;
         }
