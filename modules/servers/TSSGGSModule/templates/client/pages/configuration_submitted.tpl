@@ -240,7 +240,9 @@
                                     {$text->t('validation_page', 'DNS Host')}: <span class="tssggs-mono">{$san.dns.host|escape}</span><br>
                                     {$text->t('validation_page', 'DNS Content')}: <span class="tssggs-mono">{if $san.dns.value}{$san.dns.value|escape}{else}<i>{$text->t('validation_page', 'DNS value pending')}</i>{/if}</span>
                                 {elseif $san.method == 'http' || $san.method == 'https'}
-                                    {$san.method|upper}<br><span class="tssggs-mono">{$san.validation.file_name|escape}<br>{$san.validation.value|escape}</span>
+                                    {* where the file goes on this name; the content is written out only when it differs from the main domain's *}
+                                    {$san.method|upper}<br><span class="tssggs-mono">{$san.method}://{$san.name|replace:'*.':''|escape}/.well-known/pki-validation/{$san.validation.file_name|escape}</span>
+                                    {if $mainDomainValidation.value|default:'' && $san.validation.value == $mainDomainValidation.value}<br><small class="text-muted">{$text->t('validation_page', 'sameFileContent')}</small>{else}<br><span class="tssggs-mono">{$san.validation.value|escape}</span>{/if}
                                 {else}
                                     {$san.method|upper}<br>{$san.validation.value|escape}
                                 {/if}

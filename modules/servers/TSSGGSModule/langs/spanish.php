@@ -119,6 +119,7 @@ $_LANG['serverCA']['home']['validation_page']['File Content'] = 'Contenido del a
 $_LANG['serverCA']['home']['validation_page']['SAN validation'] = 'Validación de SAN';
 $_LANG['serverCA']['home']['validation_page']['goToValidation'] = 'Cómo validar';
 $_LANG['serverCA']['home']['validation_page']['SAN validation method'] = 'Método de validación';
+$_LANG['serverCA']['home']['validation_page']['sameFileContent'] = 'Mismo contenido de archivo que el dominio principal';
 $_LANG['serverCA']['home']['validation_page']['EMAIL Validation'] = 'Validación por correo electrónico';
 $_LANG['serverCA']['home']['validation_page']['HTTP Validation'] = 'Validación HTTP';
 $_LANG['serverCA']['home']['validation_page']['Download CSR'] = 'Descargar CSR';

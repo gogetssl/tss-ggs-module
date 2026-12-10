@@ -119,6 +119,7 @@ $_LANG['serverCA']['home']['validation_page']['File Content'] = 'Obsah souboru';
 $_LANG['serverCA']['home']['validation_page']['SAN validation'] = 'Validace SAN';
 $_LANG['serverCA']['home']['validation_page']['goToValidation'] = 'Jak ověřit';
 $_LANG['serverCA']['home']['validation_page']['SAN validation method'] = 'Metoda ověření';
+$_LANG['serverCA']['home']['validation_page']['sameFileContent'] = 'Stejný obsah souboru jako u hlavní domény';
 $_LANG['serverCA']['home']['validation_page']['EMAIL Validation'] = 'E-mailová validace';
 $_LANG['serverCA']['home']['validation_page']['HTTP Validation'] = 'HTTP validace';
 $_LANG['serverCA']['home']['validation_page']['Download CSR'] = 'Stáhnout CSR';

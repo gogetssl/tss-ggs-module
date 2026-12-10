@@ -119,6 +119,7 @@ $_LANG['serverCA']['home']['validation_page']['File Content']                   
 $_LANG['serverCA']['home']['validation_page']['SAN validation']                 = 'SAN-validering';
 $_LANG['serverCA']['home']['validation_page']['goToValidation'] = 'Sådan validerer du';
 $_LANG['serverCA']['home']['validation_page']['SAN validation method'] = 'Valideringsmetode';
+$_LANG['serverCA']['home']['validation_page']['sameFileContent'] = 'Samme filindhold som hoveddomænet';
 $_LANG['serverCA']['home']['validation_page']['EMAIL Validation']               = 'E-mailvalidering';
 $_LANG['serverCA']['home']['validation_page']['HTTP Validation']                = 'HTTP-validering';
 $_LANG['serverCA']['home']['validation_page']['Download CSR']                   = 'Download CSR';
