@@ -7,6 +7,7 @@ use TSSGGSModule\App\Repositories\Whmcs\AddonModuleRepository;
 use WHMCS\Database\Capsule;
 use TSSGGSModule\App\Libs\Certificates\MainDomain;
 use TSSGGSModule\App\Libs\Products\ProductSettings;
+use TSSGGSModule\App\Libs\Products\SyncIgnore;
 use TSSGGSModule\App\Libs\Support\Edition;
 use TSSGGSModule\App\Libs\Support\GeneralSettings;
 
@@ -373,6 +374,14 @@ class PricingService
 
     // ---- Sync: keep margin, below-cost notification ---- //
 
+    /** belowCost() without the products set to "Ignore in sync" (the sync neither raises nor reports them) */
+    public function belowCostSynced()
+    {
+        return array_values(array_filter($this->belowCost(), function($row) {
+            return !SyncIgnore::ignored($row['pid']);
+        }));
+    }
+
     const SNAPSHOT_SETTING = 'pricingCostSnapshot';
     const NOTIFIED_SETTING = 'pricingBelowCostNotified';
 
@@ -389,6 +398,11 @@ class PricingService
 
         foreach($this->products() as $product)
         {
+            // "Ignore in sync": its prices stay as the admin set them
+            if(SyncIgnore::ignored($product['id']))
+            {
+                continue;
+            }
             foreach(self::ITEMS as $item)
             {
                 foreach(array_keys(self::TERMS) as $term)
@@ -428,7 +442,7 @@ class PricingService
      */
     public function raiseBelowCost($globalMargin, $email = true)
     {
-        $list     = $this->belowCost();
+        $list     = $this->belowCostSynced();
         $products = $this->products();
         $ids      = [];
         foreach(self::currencies() as $currency)
@@ -476,7 +490,7 @@ class PricingService
      */
     public function notifyBelowCost()
     {
-        $list = $this->belowCost();
+        $list = $this->belowCostSynced();
         $hash = $list ? sha1(json_encode($list)) : '';
         if($hash === (string)$this->setting(self::NOTIFIED_SETTING))
         {

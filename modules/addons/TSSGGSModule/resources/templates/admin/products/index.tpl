@@ -44,6 +44,7 @@
                                     <li><b>{t key='about_retire_name'}</b>: {t key='about_retire'}</li>
                                     <li><b>{t key='about_fix_name'}</b>: {t key=$aboutFix}</li>
                                     <li><b>{t key='about_cancel_name'}</b>: {t key='about_cancel'}</li>
+                                    <li><b>{t key='about_ignore_name'}</b>: {t key='about_ignore'}</li>
                                 </ul>
                             </div>
                         </div>

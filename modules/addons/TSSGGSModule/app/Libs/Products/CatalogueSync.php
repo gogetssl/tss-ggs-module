@@ -119,6 +119,11 @@ class CatalogueSync
         {
             $pid  = self::whmcsProductId($vendor, $model->remoteId);
             $name = (string)($new['label'] ?? $model->name);
+            // "Ignore in sync": the admin set this product up on purpose, nothing is reported about it
+            if($pid && SyncIgnore::ignored($pid))
+            {
+                return;
+            }
 
             if($old === null)
             {
@@ -196,6 +201,10 @@ class CatalogueSync
         try
         {
             $pid = self::whmcsProductId($vendor, $remoteId);
+            if($pid && SyncIgnore::ignored($pid))
+            {
+                return;
+            }
             self::record($vendor, $remoteId, (string)($raw['label'] ?? ''), $pid, self::DISCONTINUED, '', 'offered', 'no longer in the provider\'s list',
                 !$pid ? 'Not imported: no action needed'
                     : (self::removes() ? 'To be retired by the catalogue sync if still missing tomorrow (only hidden while it has active services)' : 'Review it on the Products page: hide or retire it'));
@@ -370,7 +379,7 @@ class CatalogueSync
                 continue; // present, or missing only since today: wait for the next day
             }
             $product = Capsule::table('tblproducts')->where('servertype', 'TSSGGSModule')->where('configoption1', $row->vendor)->where('configoption2', $row->remoteId)->first(['id', 'name', 'hidden', 'retired']);
-            if(!$product || (int)$product->retired)
+            if(!$product || (int)$product->retired || SyncIgnore::ignored($product->id))
             {
                 continue;
             }
@@ -415,7 +424,7 @@ class CatalogueSync
                 continue;
             }
             $raw = json_decode((string)Capsule::table(Edition::table('RemoteProducts'))->where('vendor', $product->configoption1)->where('remoteId', $product->configoption2)->value('rawData'), true);
-            if(!is_array($raw) || !empty($raw['missing_since']))
+            if(!is_array($raw) || !empty($raw['missing_since']) || SyncIgnore::ignored($pid))
             {
                 $keep[] = (int)$pid;
                 continue;

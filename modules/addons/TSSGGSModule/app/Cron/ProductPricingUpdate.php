@@ -118,7 +118,8 @@ class ProductPricingUpdate extends Command
                 $remoteProductData = $remoteProduct->rawData;
                 $whmcsProduct      = $remoteProduct->getWhmcsProduct();
 
-                if(!$whmcsProduct)
+                // "Ignore in sync": no price or option change for this product
+                if(!$whmcsProduct || \TSSGGSModule\App\Libs\Products\SyncIgnore::ignored($whmcsProduct->id))
                 {
                     continue;
                 }

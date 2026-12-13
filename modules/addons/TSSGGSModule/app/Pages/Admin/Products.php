@@ -12,6 +12,7 @@ use TSSGGSModule\App\Libs\Products\ProductAddons;
 use TSSGGSModule\App\Libs\Products\ProductCatalog;
 use TSSGGSModule\App\Libs\Products\ProductEditor;
 use TSSGGSModule\App\Libs\Products\ProductImport;
+use TSSGGSModule\App\Libs\Products\SyncIgnore;
 use TSSGGSModule\App\Libs\Support\Edition;
 use TSSGGSModule\App\Libs\Support\GeneralSettings;
 use TSSGGSModule\App\Libs\Support\Helpers;
@@ -30,10 +31,10 @@ class Products extends Page
     const TABLE = 'index.data_tables.products.array_data_provider.data_table.';
     const FORMS = 'index.data_tables.products.forms.';
 
-    const BADGE_TONES = ['imported' => 'success', 'not_imported' => 'default', 'hidden' => 'warning', 'retired' => 'danger', 'removed' => 'danger', 'options' => 'warning'];
+    const BADGE_TONES = ['imported' => 'success', 'not_imported' => 'default', 'hidden' => 'warning', 'retired' => 'danger', 'removed' => 'danger', 'options' => 'warning', 'ignored' => 'default'];
 
     /** actions of the Manage column that ask first: action => text of the question */
-    const CONFIRM = ['retire' => 'confirm_retire', 'cancelRenewals' => 'confirm_cancel_renewals', 'sellAsAddon' => 'confirm_sell_as_addon'];
+    const CONFIRM = ['ignoreSync' => 'confirm_ignore_sync', 'resumeSync' => 'confirm_resume_sync', 'retire' => 'confirm_retire', 'cancelRenewals' => 'confirm_cancel_renewals', 'sellAsAddon' => 'confirm_sell_as_addon'];
 
     public function index()
     {
@@ -217,6 +218,10 @@ class Products extends Page
     public function postFixOptions()
     {
         return $this->manage('options_fixed', function($pid) {
+            if(SyncIgnore::ignored($pid))
+            {
+                throw new \RuntimeException($this->t(self::TABLE . 'fix_refused_ignored'));
+            }
             $product = Capsule::table('tblproducts')->where('id', $pid)->first(['configoption1', 'configoption2']);
             $remote  = $product ? Capsule::table(Edition::table('RemoteProducts'))->where('vendor', $product->configoption1)->where('remoteId', $product->configoption2)->value('rawData') : null;
             if(!$remote)
@@ -225,6 +230,21 @@ class Products extends Page
             }
 
             return ProductCatalog::fixConfigurableOptions($pid, json_decode($remote, true) ?: []);
+        });
+    }
+
+    /** "Ignore in sync": the catalogue sync leaves the product exactly as configured (App\Libs\Products\SyncIgnore) */
+    public function postIgnoreSync()
+    {
+        return $this->manage('sync_ignored', function($pid) {
+            SyncIgnore::set($pid, true);
+        });
+    }
+
+    public function postResumeSync()
+    {
+        return $this->manage('sync_resumed', function($pid) {
+            SyncIgnore::set($pid, false);
         });
     }
 
@@ -413,11 +433,13 @@ class Products extends Page
             $names[] = $whmcsProduct->hidden ? 'show' : 'hide';
         }
         $names[] = $whmcsProduct->retired ? 'unretire' : 'retire';
-        if($optionsNeedFix)
+        $ignored = SyncIgnore::ignored((int)$whmcsProduct->id);
+        if($optionsNeedFix && !$ignored)
         {
             // the "Check options" badge: only then is there something to fix
             $names[] = 'fixOptions';
         }
+        $names[] = $ignored ? 'resumeSync' : 'ignoreSync';
         $names[] = 'cancelRenewals';
         // sold as a WHMCS product addon: a link per such addon (row.tpl), or the action that creates one
         if(!ProductAddons::addonsOf((int)$whmcsProduct->id) && !$whmcsProduct->retired && ProductAddons::refusal((int)$whmcsProduct->id) === '')

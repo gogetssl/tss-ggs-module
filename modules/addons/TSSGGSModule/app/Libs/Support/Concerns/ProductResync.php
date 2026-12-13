@@ -6,6 +6,7 @@ use TSSGGSModule\App\Libs\Billing\FinancePolicy;
 use TSSGGSModule\App\Libs\Products\CatalogueSync;
 use TSSGGSModule\App\Libs\Products\ProductCatalog;
 use TSSGGSModule\App\Libs\Products\ProductSettings;
+use TSSGGSModule\App\Libs\Products\SyncIgnore;
 use TSSGGSModule\App\Libs\Subscriptions\SubscriptionBilling;
 use TSSGGSModule\App\Libs\Support\Helpers;
 use TSSGGSModule\App\Models\RemoteProduct;
@@ -41,7 +42,8 @@ trait ProductResync
         {
             $whmcsProduct = $remoteProduct->getWhmcsProduct();
 
-            if($whmcsProduct)
+            // "Ignore in sync": the product keeps its settings and options as the admin set them
+            if($whmcsProduct && !SyncIgnore::ignored($whmcsProduct->id))
             {
                 $remoteProductData = $remoteProduct->rawData;
 

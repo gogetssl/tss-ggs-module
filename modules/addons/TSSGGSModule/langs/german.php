@@ -887,6 +887,14 @@ $_LANG['admin.products.index.products_container.notice_retired'] = ':product ist
 $_LANG['admin.products.index.products_container.notice_unretired'] = ':product ist wieder aktiv (weiterhin ausgeblendet - verwenden Sie Einblenden, um es anzubieten).';
 $_LANG['admin.products.index.products_container.notice_options_fixed'] = 'Konfigurierbare Optionen von :product geprüft. Änderungen: :detail';
 $_LANG['admin.products.index.products_container.notice_renewals_cancelled'] = 'Kündigungsanfragen für :detail Services von :product erstellt.';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.badge_ignored'] = 'Bei Sync ignoriert';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.action_ignoreSync'] = 'Bei Sync ignorieren';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.action_resumeSync'] = 'Wieder synchronisieren';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.confirm_ignore_sync'] = 'Dieses Produkt bei der Katalog-Synchronisierung ignorieren? Preise, konfigurierbare Optionen und Einstellungen bleiben genau so, wie Sie sie festgelegt haben; die Synchronisierung blendet es nie aus, stellt es nie ein und meldet nichts dazu. Bestellungen funktionieren weiter.';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.confirm_resume_sync'] = 'Dieses Produkt wieder synchronisieren? Die nächste Katalog-Synchronisierung aktualisiert Optionen und Einstellungen und, bei automatischen Preisen, auch die Preise.';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.fix_refused_ignored'] = 'Dieses Produkt ist auf "Bei Sync ignorieren" gesetzt. Verwenden Sie zuerst "Wieder synchronisieren".';
+$_LANG['admin.products.index.products_container.notice_sync_ignored'] = ':product wird bei der Katalog-Synchronisierung ignoriert.';
+$_LANG['admin.products.index.products_container.notice_sync_resumed'] = ':product wird ab der nächsten Katalog-Synchronisierung wieder synchronisiert.';
 
 //markups
 $_LANG['admin.menu.markups'] = 'Aufschläge';
@@ -1065,6 +1073,8 @@ $_LANG['admin.products.about_intro_connected'] = 'Die Produkte Ihres %%VENDOR%%-
 $_LANG['admin.products.about_fix_connected'] = 'Wird nur angezeigt, wenn der Status "Optionen prüfen" lautet: Aktualisiert die konfigurierbaren Optionen des Produkts so, dass sie dem entsprechen, was sein Anbieter zulässt.';
 $_LANG['admin.products.about_cancel_name'] = 'Alle Verlängerungen stornieren';
 $_LANG['admin.products.about_cancel'] = 'Erstellt für jeden aktiven Service des Produkts eine Kündigungsanfrage zum Ende des Abrechnungszeitraums, sodass keiner verlängert wird.';
+$_LANG['admin.products.about_ignore_name'] = 'Bei Sync ignorieren';
+$_LANG['admin.products.about_ignore'] = 'Für ein Produkt, das Sie bewusst anders eingerichtet haben: Die tägliche Synchronisierung ändert weder Preise noch konfigurierbare Optionen oder Einstellungen, blendet es nie aus, stellt es nie ein und lässt es in den E-Mails zu Katalogänderungen und zu Preisen unter dem Einkaufspreis weg. "Wieder synchronisieren" hebt das auf.';
 $_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.billing'] = 'Abrechnungsart';
 $_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.billing_recurring'] = 'Wiederkehrend';
 $_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.billing_onetime'] = 'Einmalig';

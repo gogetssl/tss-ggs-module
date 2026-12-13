@@ -693,6 +693,8 @@ $_LANG['admin.products.about_intro_connected'] = 'The products of your %%VENDOR%
 $_LANG['admin.products.about_fix_connected'] = 'Shown only when the status says "Check options": updates the configurable options of the product to match what its provider allows.';
 $_LANG['admin.products.about_cancel_name'] = 'Cancel all renewals';
 $_LANG['admin.products.about_cancel'] = 'Sends a cancellation request at the end of the billing period for every active service of the product, so none renews.';
+$_LANG['admin.products.about_ignore_name'] = 'Ignore in sync';
+$_LANG['admin.products.about_ignore'] = 'For a product you set up differently on purpose: the daily sync no longer changes its prices, configurable options or settings, never hides or retires it and leaves it out of the catalogue changes and below-cost e-mails. Sync again reverses it.';
 $_LANG['admin.configuration.content.step5.productsInfo']       = 'To import a product, please select it and click the Import button.';
 
 //Datatable
@@ -929,6 +931,14 @@ $_LANG['admin.products.index.products_container.notice_retired']            = ':
 $_LANG['admin.products.index.products_container.notice_unretired']          = ':product is active again (still hidden - use Show to offer it).';
 $_LANG['admin.products.index.products_container.notice_options_fixed']      = 'Configurable options of :product checked. Changes: :detail';
 $_LANG['admin.products.index.products_container.notice_renewals_cancelled'] = 'Cancellation requests created for :detail services of :product.';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.badge_ignored'] = 'Ignored in sync';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.action_ignoreSync'] = 'Ignore in sync';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.action_resumeSync'] = 'Sync again';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.confirm_ignore_sync'] = 'Ignore this product in the catalogue sync? Its prices, configurable options and settings stay exactly as you set them, the sync never hides or retires it and reports nothing about it. Orders keep working.';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.confirm_resume_sync'] = 'Sync this product again? The next catalogue sync updates its options and settings and, with automatic pricing on, its prices.';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.fix_refused_ignored'] = 'This product is set to "Ignore in sync". Use Sync again first.';
+$_LANG['admin.products.index.products_container.notice_sync_ignored'] = ':product is ignored by the catalogue sync.';
+$_LANG['admin.products.index.products_container.notice_sync_resumed'] = ':product is synced again from the next catalogue sync.';
 
 //markups
 $_LANG['admin.menu.markups']                = 'Markups';

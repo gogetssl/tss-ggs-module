@@ -162,7 +162,12 @@ class ProductCatalog
         {
             $badges[] = 'hidden';
         }
-        if(self::optionProblems((int)$whmcsProduct->id, $remoteRaw))
+        // "Ignore in sync": the options are as the admin wants them, nothing to check
+        if(SyncIgnore::ignored((int)$whmcsProduct->id))
+        {
+            $badges[] = 'ignored';
+        }
+        elseif(self::optionProblems((int)$whmcsProduct->id, $remoteRaw))
         {
             $badges[] = 'options';
         }

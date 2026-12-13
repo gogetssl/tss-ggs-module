@@ -889,6 +889,14 @@ $_LANG['admin.products.index.products_container.notice_retired']            = ':
 $_LANG['admin.products.index.products_container.notice_unretired']          = ':product er aktivt igen (stadig skjult - brug Vis for at tilbyde det).';
 $_LANG['admin.products.index.products_container.notice_options_fixed']      = 'Konfigurerbare indstillinger for :product kontrolleret. Ændringer: :detail';
 $_LANG['admin.products.index.products_container.notice_renewals_cancelled'] = 'Annulleringsanmodninger oprettet for :detail tjenester for :product.';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.badge_ignored'] = 'Ignoreret ved synkronisering';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.action_ignoreSync'] = 'Ignorer ved synkronisering';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.action_resumeSync'] = 'Synkroniser igen';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.confirm_ignore_sync'] = 'Ignorer dette produkt ved katalogsynkroniseringen? Priser, konfigurerbare indstillinger og produktindstillinger forbliver præcis, som du har sat dem; synkroniseringen skjuler det aldrig eller lader det udgå, og intet om det rapporteres. Bestillinger fungerer fortsat.';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.confirm_resume_sync'] = 'Synkroniser dette produkt igen? Den næste katalogsynkronisering opdaterer dets indstillinger og, med automatiske priser, dets priser.';
+$_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.fix_refused_ignored'] = 'Dette produkt er sat til "Ignorer ved synkronisering". Brug "Synkroniser igen" først.';
+$_LANG['admin.products.index.products_container.notice_sync_ignored'] = ':product ignoreres af katalogsynkroniseringen.';
+$_LANG['admin.products.index.products_container.notice_sync_resumed'] = ':product synkroniseres igen fra den næste katalogsynkronisering.';
 
 //markups
 $_LANG['admin.menu.markups']                = 'Tillæg';
@@ -1067,6 +1075,8 @@ $_LANG['admin.products.about_intro_connected'] = 'Produkterne på din %%VENDOR%%
 $_LANG['admin.products.about_fix_connected'] = 'Vises kun, når status er "Kontroller indstillinger": opdaterer produktets konfigurerbare indstillinger, så de svarer til det, dets udbyder tillader.';
 $_LANG['admin.products.about_cancel_name'] = 'Annuller alle fornyelser';
 $_LANG['admin.products.about_cancel'] = 'Sender en anmodning om annullering ved udgangen af faktureringsperioden for hver aktiv tjeneste med produktet, så ingen fornyes.';
+$_LANG['admin.products.about_ignore_name'] = 'Ignorer ved synkronisering';
+$_LANG['admin.products.about_ignore'] = 'Til et produkt, du bevidst har sat anderledes op: den daglige synkronisering ændrer ikke længere dets priser, konfigurerbare indstillinger eller produktindstillinger, skjuler det aldrig eller lader det udgå og udelader det fra e-mails om katalogændringer og priser under kostpris. "Synkroniser igen" fortryder det.';
 $_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.billing'] = 'Faktureringstype';
 $_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.billing_recurring'] = 'Tilbagevendende';
 $_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.billing_onetime'] = 'Engangs';
