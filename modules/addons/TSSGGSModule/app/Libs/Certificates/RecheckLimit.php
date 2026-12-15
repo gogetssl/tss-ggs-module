@@ -2,7 +2,7 @@
 
 namespace TSSGGSModule\App\Libs\Certificates;
 
-use WHMCS\Database\Capsule;
+use TSSGGSModule\App\Models\Request;
 
 /**
  * How often the certificate authority may be asked to check the domain validation again.
@@ -42,7 +42,7 @@ class RecheckLimit
     /** the time of the last request for this vendor order, 0 when none */
     public static function last(int $serviceId, $remoteId): int
     {
-        $row = Capsule::table('Requests')->where('serviceid', $serviceId)->where('name', self::NAME)->orderBy('id', 'desc')->first();
+        $row = Request::where('serviceid', $serviceId)->where('name', self::NAME)->orderBy('id', 'desc')->first();
         if(!$row || empty($row->request))
         {
             return 0;
@@ -60,15 +60,15 @@ class RecheckLimit
     {
         $now  = $now ?: time();
         $data = json_encode(['order' => (string)$remoteId, 'at' => $now]);
-        $date = date('Y-m-d H:i:s', $now);
-        $set  = Capsule::table('Requests')->where('serviceid', $serviceId)->where('name', self::NAME);
-        if($set->exists())
+        $row  = Request::where('serviceid', $serviceId)->where('name', self::NAME)->orderBy('id', 'desc')->first();
+        if(!$row)
         {
-            $set->update(['request' => $data, 'updated_at' => $date]);
-
-            return;
+            $row            = new Request();
+            $row->serviceid = $serviceId;
+            $row->name      = self::NAME;
         }
-        Capsule::table('Requests')->insert(['serviceid' => $serviceId, 'name' => self::NAME, 'request' => $data, 'created_at' => $date, 'updated_at' => $date]);
+        $row->request = $data;
+        $row->save();
     }
 
     /** [minutes left, minutes ago] of this order: [0, 0] when a request may be sent now */
