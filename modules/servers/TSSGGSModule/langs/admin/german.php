@@ -137,6 +137,7 @@ $_LANG['installed_at']                  = 'installiert: :date:';
 $_LANG['last_error']                    = 'Letzter Fehler: :error:';
 $_LANG['button_sync_certificate']       = 'Zertifikat synchronisieren';
 $_LANG['button_recheck_validation']     = 'Validierung erneut prüfen';
+$_LANG['recheck_too_soon']              = 'Die Zertifizierungsstelle wurde vor :ago: Min. gebeten, diese Bestellung zu prüfen. Nach einer Prüfung sieht sie etwa eine Stunde lang nicht erneut nach: Versuchen Sie es in :left: Min. erneut.';
 $_LANG['button_resend_approver_email']  = 'Genehmiger-E-Mail erneut senden';
 $_LANG['button_resend_certificate']     = 'Zertifikat erneut senden';
 $_LANG['button_cancel_order']           = 'Bestellung stornieren';

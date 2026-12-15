@@ -137,6 +137,7 @@ $_LANG['installed_at']                  = 'installed: :date:';
 $_LANG['last_error']                    = 'Last error: :error:';
 $_LANG['button_sync_certificate']       = 'Sync Certificate';
 $_LANG['button_recheck_validation']     = 'Recheck Validation';
+$_LANG['recheck_too_soon']              = 'The certificate authority was asked to check this order :ago: min ago. After a check it does not look again for about an hour: try again in :left: min.';
 $_LANG['button_resend_approver_email']  = 'Resend Approver Email';
 $_LANG['button_resend_certificate']     = 'Resend Certificate';
 $_LANG['button_cancel_order']           = 'Cancel Order';

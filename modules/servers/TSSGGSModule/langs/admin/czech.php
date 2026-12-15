@@ -137,6 +137,7 @@ $_LANG['installed_at']                  = 'nainstalováno: :date:';
 $_LANG['last_error']                    = 'Poslední chyba: :error:';
 $_LANG['button_sync_certificate']       = 'Synchronizovat certifikát';
 $_LANG['button_recheck_validation']     = 'Znovu zkontrolovat ověření';
+$_LANG['recheck_too_soon']              = 'Certifikační autorita byla o kontrolu této objednávky požádána před :ago: min. Po kontrole se přibližně hodinu znovu nedívá: zkuste to znovu za :left: min.';
 $_LANG['button_resend_approver_email']  = 'Znovu odeslat e-mail schvalovateli';
 $_LANG['button_resend_certificate']     = 'Znovu odeslat certifikát';
 $_LANG['button_cancel_order']           = 'Zrušit objednávku';

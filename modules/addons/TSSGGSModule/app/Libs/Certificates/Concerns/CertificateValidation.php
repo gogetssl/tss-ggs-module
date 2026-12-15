@@ -86,7 +86,13 @@ trait CertificateValidation
     public static function revalidate($serviceId)
     {
         $ssl = self::requireOrder($serviceId);
+        list($left, $ago) = \TSSGGSModule\App\Libs\Certificates\RecheckLimit::state((int)$serviceId, $ssl->remoteid);
+        if($left > 0)
+        {
+            throw new \Exception(\TSSGGSModule\App\Libs\Support\AdminText::get('recheck_too_soon', 'The certificate authority was asked to check this order :ago: min ago. After a check it does not look again for about an hour: try again in :left: min.', ['ago' => $ago, 'left' => $left]));
+        }
         self::api($serviceId)->recheckValidation((int)$ssl->remoteid);
+        \TSSGGSModule\App\Libs\Certificates\RecheckLimit::mark((int)$serviceId, $ssl->remoteid);
         self::event($serviceId, 'info', 'Domain validation recheck requested');
 
         return self::refresh($serviceId);

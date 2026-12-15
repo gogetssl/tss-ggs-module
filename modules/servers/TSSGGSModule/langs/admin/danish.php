@@ -137,6 +137,7 @@ $_LANG['installed_at']                  = 'installeret: :date:';
 $_LANG['last_error']                    = 'Seneste fejl: :error:';
 $_LANG['button_sync_certificate']       = 'Synkroniser certifikat';
 $_LANG['button_recheck_validation']     = 'Kontroller validering igen';
+$_LANG['recheck_too_soon']              = 'Certifikatudstederen blev bedt om at kontrollere denne ordre for :ago: min. siden. Efter en kontrol ser den ikke igen i cirka en time: prøv igen om :left: min.';
 $_LANG['button_resend_approver_email']  = 'Send godkender-e-mail igen';
 $_LANG['button_resend_certificate']     = 'Send certifikat igen';
 $_LANG['button_cancel_order']           = 'Annuller ordre';

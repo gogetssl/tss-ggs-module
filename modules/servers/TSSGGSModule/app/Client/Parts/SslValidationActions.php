@@ -37,7 +37,18 @@ trait SslValidationActions
                 throw new \Exception(Text::get('revalidate_not_available'));
             }
 
+            // one check per order and hour: the certificate authority does not look again sooner
+            list($left, $ago) = \TSSGGSModule\App\Libs\Certificates\RecheckLimit::state($serviceId, $ssl->remoteid);
+            if($left > 0)
+            {
+                $_SESSION['mod-error'] = str_replace([':ago:', ':left:'], [$ago, $left], Text::get('revalidate_too_soon'));
+                redir('action=productdetails&id=' . $serviceId, 'clientarea.php');
+
+                return;
+            }
+
             $this->getSslApiForProduct($service->packageid)->recheckValidation($ssl->remoteid);
+            \TSSGGSModule\App\Libs\Certificates\RecheckLimit::mark($serviceId, $ssl->remoteid);
 
             // Same flow as the SSLCertificates cron - fetch the order details right away
             $status      = '';
