@@ -14,6 +14,7 @@ use TSSGGSModule\App\Libs\Support\LogPolicy;
 use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
 use TSSGGSModule\App\Libs\Support\SecretValue;
 use TSSGGSModule\App\Libs\Support\TraceId;
+use TSSGGSModule\App\Kernel\Layout;
 use TSSGGSModule\App\Models\Request;
 use TSSGGSModule\App\Libs\Logs\Logger;
 
@@ -158,9 +159,13 @@ trait Transport
 
         global $CONFIG;
 
-        // what this client has always called itself to the vendor
-        $versionModule = '1.0.0';
-        $moduleName    = 'TSSGGSModule';
+        // the edition name (the build renames it) and the version of the files that run now
+        static $versionModule = null;
+        if($versionModule === null)
+        {
+            $versionModule = Layout::version();
+        }
+        $moduleName = 'TSSGGSModule';
 
         $url = $this->apiUrl . $uri;
 
