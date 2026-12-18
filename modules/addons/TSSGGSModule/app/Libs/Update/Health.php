@@ -156,13 +156,18 @@ class Health
         return $answer;
     }
 
+    /** The address the web check opens (without its one-time token) */
+    public static function url()
+    {
+        return rtrim((string)\WHMCS\Config\Setting::getValue('SystemURL'), '/') . '/modules/addons/' . rawurlencode(Edition::folder()) . '/update-health.php';
+    }
+
     protected static function callWeb($mode, array $params)
     {
         $token = self::token($mode, $params);
         try
         {
-            $base = rtrim((string)\WHMCS\Config\Setting::getValue('SystemURL'), '/');
-            $url  = $base . '/modules/addons/' . rawurlencode(Edition::folder()) . '/update-health.php?token=' . $token;
+            $url = self::url() . '?token=' . $token;
 
             $curl = curl_init($url);
             curl_setopt_array($curl, [
