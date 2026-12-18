@@ -1,3 +1,29 @@
+2.14.0 (2026-12-18)
+Setup wizard and migration
+- Step 5 of the setup wizard: if you ticked products but did not import
+  them, Next Step now asks first. Import them with a product group and
+  prices, or continue without them.
+- The migration start message now says that the module saves a copy of
+  everything it changes before it starts, so you do not need to make a
+  backup yourself. You can roll back with one click for 14 days.
+- The Migration page reloads itself when a run finishes.
+- Cron after a migration: in most cases there is nothing to add, because
+  the module runs its jobs from the WHMCS cron. Only when that cron cannot
+  start them does the page ask for one line (cron.php RunAll). The old
+  module's cron scripts stop by themselves once no service is left on
+  the old module, so their lines can be removed at any time.
+- The last wizard step has a new, clearer finish card.
+
+Module updates
+- When the update self-check is refused (for example a site password or
+  a firewall in front of WHMCS), the update page says what to allow and
+  points to the command-line update.
+
+Fixes
+- API requests now send the real WHMCS and module versions in the
+  User-Agent header (WHMCS/<version>/v<module version>) instead of a
+  fixed 1.0.0.
+
 2.13.0 (2026-12-18)
 A clearer Migration page
 - The Migration page now starts with what the move means for your
