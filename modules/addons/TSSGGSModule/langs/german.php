@@ -105,7 +105,7 @@ $_LANG['admin.migration.credentials_missing'] = 'API-Zugangsdaten: Weder in dies
 $_LANG['admin.migration.start_defaults'] = 'Migration starten: Zuerst werden Backup-Tabellen erstellt; private AutoInstall-Schlüssel werden von cPanel abgerufen (TheSSLStore); das alte Addon wird nach dem Wechsel deaktiviert; alte Protokolltabellen sind im Backup enthalten.';
 $_LANG['admin.migration.btn_start_nokeys'] = 'Starten, ohne cPanel-Schlüssel abzurufen';
 $_LANG['admin.migration.btn_start_keeplegacy'] = 'Starten und das alte Addon aktiv lassen';
-$_LANG['admin.migration.confirm_start'] = 'Migration jetzt starten? Zuerst werden Backup-Tabellen erstellt. Konfigurieren Sie während des Laufs keine SSL-Services.';
+$_LANG['admin.migration.confirm_start'] = 'Migration jetzt starten? Bevor etwas geändert wird, sichert das Modul selbst alles, was es ändern wird: Produkte, Bestellungen und Einstellungen. Sie müssen selbst kein Backup erstellen; 14 Tage lang können Sie mit einem Klick zurücksetzen. Konfigurieren Sie während des Laufs keine SSL-Services.';
 $_LANG['admin.migration.unsupported_version_hint'] = 'Aktualisieren Sie das Altmodul auf die neueste Version und laden Sie diese Seite neu, oder belassen Sie es als eigenständiges Modul.';
 $_LANG['admin.migration.run_title'] = 'Migration #:id (:source)';
 $_LANG['admin.migration.run_stale'] = 'Seit mehr als 10 Minuten kein Fortschritt. Der Lauf wird fortgesetzt, solange diese Seite geöffnet bleibt; oder setzen Sie ihn zurück.';
@@ -663,6 +663,11 @@ $_LANG['admin.automation_queue.index.data_tables.queue.forms.reset_task_form.upd
 //info
 $_LANG['admin.products.index.products_container.productsInfo'] = 'Um ein Produkt zu importieren, wählen Sie es aus und klicken Sie auf die Schaltfläche Importieren.';
 $_LANG['admin.configuration.content.step5.productsInfo'] = 'Um ein Produkt zu importieren, wählen Sie es aus und klicken Sie auf die Schaltfläche Importieren.';
+$_LANG['admin.configuration.content.step5.migrationInfo'] = 'Sie wechseln vom alten Modul? Ihre vorhandenen Produkte werden bei der Migration unverändert übernommen, mit Preisen, Gruppen und Bestellungen. Importieren Sie nur die Zertifikate, die Sie noch nicht verkaufen.';
+$_LANG['admin.configuration.content.step5.pending_title'] = 'Produkte noch nicht importiert';
+$_LANG['admin.configuration.content.step5.pending_text'] = ':count ausgewählte Produkte sind noch nicht importiert. Importieren Sie sie jetzt, mit Produktgruppe und Preisen, oder fahren Sie ohne sie fort.';
+$_LANG['admin.configuration.content.step5.pending_import'] = 'Jetzt importieren';
+$_LANG['admin.configuration.content.step5.pending_skip'] = 'Ohne Import fortfahren';
 
 //Datatable
 $_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.id'] = 'Nr.';

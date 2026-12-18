@@ -5,6 +5,7 @@
 {$f = 'index.data_tables.products.forms.import_form'}
 {include file='admin/partials/dialog_start.tpl' title={t key='index.data_tables.products.modals.import_modal.title'} action={url action='import'} target='#tssggs-products' size='xlg'}
     <input type="hidden" name="ids" value="{$ids}">
+    {if $then|default:'' !== ''}<input type="hidden" name="then" value="{$then}">{/if}
 
     <div class="mod-wrap mod-w-full" x-data="{ percent: {if $percent}true{else}false{/if}, group: {$group|json_encode} }">
         <div class="mod-row">

@@ -99,7 +99,7 @@ $_LANG['admin.migration.credentials_missing']     = 'API credentials: none in th
 $_LANG['admin.migration.start_defaults']        = 'Start migration: backup tables first; AutoInstall private keys are fetched from cPanel; the legacy addon is deactivated after the switch; legacy log tables are included in the backup.';
 $_LANG['admin.migration.btn_start_nokeys']      = 'Start without fetching cPanel keys';
 $_LANG['admin.migration.btn_start_keeplegacy']  = 'Start and keep the legacy addon active';
-$_LANG['admin.migration.confirm_start']         = 'Start the migration now? Backup tables are created first. Do not configure SSL services while it runs.';
+$_LANG['admin.migration.confirm_start']         = 'Start the migration now? Before it changes anything, the module itself saves a copy of everything it will change: products, orders and settings. You do not need to make a backup yourself; for 14 days you can roll back with one click. Do not configure SSL services while it runs.';
 $_LANG['admin.migration.unsupported_version_hint'] = 'Update the legacy module to its latest version and reload this page, or keep it as a standalone module.';
 $_LANG['admin.migration.run_title']             = 'Migration #:id (:source)';
 $_LANG['admin.migration.run_stale']             = 'No progress for more than 10 minutes. The run continues while this page stays open; or roll it back.';
@@ -694,6 +694,11 @@ $_LANG['admin.products.about_fix_connected'] = 'Shown only when the status says 
 $_LANG['admin.products.about_cancel_name'] = 'Cancel all renewals';
 $_LANG['admin.products.about_cancel'] = 'Sends a cancellation request at the end of the billing period for every active service of the product, so none renews.';
 $_LANG['admin.configuration.content.step5.productsInfo']       = 'To import a product, please select it and click the Import button.';
+$_LANG['admin.configuration.content.step5.migrationInfo'] = 'Moving from the old module? Your existing products move with the migration as they are, with their prices, groups and orders. Import only the certificates you do not sell yet.';
+$_LANG['admin.configuration.content.step5.pending_title'] = 'Products not imported yet';
+$_LANG['admin.configuration.content.step5.pending_text'] = ':count selected products are not imported yet. Import them now, with a product group and prices, or continue without them.';
+$_LANG['admin.configuration.content.step5.pending_import'] = 'Import them';
+$_LANG['admin.configuration.content.step5.pending_skip'] = 'Continue without importing';
 
 //Datatable
 $_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.id']          = 'No';

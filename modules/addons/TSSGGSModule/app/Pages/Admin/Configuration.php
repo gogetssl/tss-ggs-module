@@ -201,6 +201,33 @@ class Configuration extends Page
     {
         return $this->step(5, [
             'next'        => $this->url('step' . Wizard::nextPage(5)),
+            'nextCheck'   => $this->url('step5next'),
+            // existing products move with the migration: only products not sold yet need an import
+            'migrating'   => Wizard::migrationPlanned(),
+        ]);
+    }
+
+    /**
+     * Next Step of page 5 (htmx, with the ticked products of the list): straight on when none is ticked, else a
+     * question first - products ticked but never imported would be dropped without a word, and with them the import
+     * settings (product group, prices). "Import them" opens the list's own import dialog, which goes on to the next
+     * page once the import is done (Products::postImport, then=wizard).
+     */
+    public function step5next()
+    {
+        $next = $this->url('step' . Wizard::nextPage(5));
+        $ids  = $this->request->input('ids', []);
+        $ids  = array_values(array_unique(array_filter(array_map('intval', is_array($ids) ? $ids : explode(',', (string)$ids)))));
+        if(!$ids || !$this->request->isHtmx() || $this->finalized())
+        {
+            return Response::redirect($next);
+        }
+
+        return $this->fragment('admin/configuration/step5_pending', [
+            'count'     => count($ids),
+            'ids'       => implode(',', $ids),
+            'next'      => $next,
+            'importUrl' => Products::pageUrl('products', 'import', ['then' => Products::THEN_WIZARD]),
         ]);
     }
 

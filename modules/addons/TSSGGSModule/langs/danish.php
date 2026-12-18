@@ -105,7 +105,7 @@ $_LANG['admin.migration.credentials_missing']     = 'API-legitimationsoplysninge
 $_LANG['admin.migration.start_defaults']        = 'Start migrering: der oprettes først sikkerhedskopier af tabeller; AutoInstall private nøgler hentes fra cPanel (TheSSLStore); det ældre addon deaktiveres efter skiftet; ældre logtabeller indgår i sikkerhedskopien.';
 $_LANG['admin.migration.btn_start_nokeys']      = 'Start uden at hente cPanel-nøgler';
 $_LANG['admin.migration.btn_start_keeplegacy']  = 'Start og behold det ældre addon aktivt';
-$_LANG['admin.migration.confirm_start']         = 'Start migreringen nu? Der oprettes først sikkerhedskopier af tabeller. Konfigurer ikke SSL-tjenester, mens den kører.';
+$_LANG['admin.migration.confirm_start']         = 'Start migreringen nu? Før noget ændres, gemmer modulet selv en kopi af alt, hvad det vil ændre: produkter, ordrer og indstillinger. Du behøver ikke selv at tage en sikkerhedskopi; i 14 dage kan du rulle tilbage med ét klik. Konfigurer ikke SSL-tjenester, mens den kører.';
 $_LANG['admin.migration.unsupported_version_hint'] = 'Opdater det ældre modul til den nyeste version og genindlæs siden, eller behold det som et selvstændigt modul.';
 $_LANG['admin.migration.run_title']             = 'Migrering #:id (:source)';
 $_LANG['admin.migration.run_stale']             = 'Ingen fremdrift i mere end 10 minutter. Kørslen fortsætter, mens denne side er åben; eller rul den tilbage.';
@@ -665,6 +665,11 @@ $_LANG['admin.automation_queue.index.data_tables.queue.forms.reset_task_form.upd
 //info
 $_LANG['admin.products.index.products_container.productsInfo'] = 'Vælg et produkt og klik på knappen Importer for at importere det.';
 $_LANG['admin.configuration.content.step5.productsInfo']       = 'Vælg et produkt og klik på knappen Importer for at importere det.';
+$_LANG['admin.configuration.content.step5.migrationInfo'] = 'Skifter du fra det gamle modul? Dine eksisterende produkter flyttes uændret med migreringen, med priser, grupper og ordrer. Importer kun de certifikater, du ikke sælger endnu.';
+$_LANG['admin.configuration.content.step5.pending_title'] = 'Produkter er ikke importeret endnu';
+$_LANG['admin.configuration.content.step5.pending_text'] = ':count valgte produkter er ikke importeret endnu. Importer dem nu, med en produktgruppe og priser, eller fortsæt uden dem.';
+$_LANG['admin.configuration.content.step5.pending_import'] = 'Importer dem';
+$_LANG['admin.configuration.content.step5.pending_skip'] = 'Fortsæt uden import';
 
 //Datatable
 $_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.id']          = 'Nr.';
