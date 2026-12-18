@@ -1,3 +1,22 @@
+2.13.0 (2026-12-18)
+A clearer Migration page
+- The Migration page now starts with what the move means for your
+  clients: their certificates are kept, nothing is ordered or charged
+  again, and you can undo the move for 14 days. Start migration is the
+  main button at the top; a product that still needs your choice is
+  linked from there.
+- Five steps show what a run does: pause the old module, back up, move
+  the services, switch and check, turn the old module off. The same
+  steps light up while the migration runs.
+- Two short lists show what stays the same and what happens if
+  something goes wrong.
+- The rare variants (start without fetching cPanel keys, keep the old
+  addon active, skip and run both modules side by side) are under
+  More options. The counters and technical details are folded under
+  What will be moved, and older runs under Earlier runs.
+- After a completed migration the cron lines to change on your server
+  are shown as the one thing left to do.
+
 2.12.0 (2026-12-18)
 Instant updates from GoGetSSL
 - GoGetSSL can now tell WHMCS the moment a certificate is issued, so the
