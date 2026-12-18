@@ -581,3 +581,43 @@ a.tssggs-wizard__item:focus-visible {
 
 /* API connection page: the account card keeps its width when the result of the connection test appears above it */
 .tssggs-wizard .tssggs-wizard__api { width: 366px; max-width: 100%; }
+
+/* ---- page 6 "Finalization": the done card, what is in place, the next steps ---- */
+.tssggs-wizard .tssggs-done { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+.tssggs-wizard .tssggs-done__hero {
+    display: flex; align-items: center; gap: 18px; padding: 22px 24px;
+    background: linear-gradient(135deg, var(--tw-primary-soft) 0%, #f3fbf5 100%);
+    border: 1px solid #c7ebd1; border-radius: var(--tw-radius);
+}
+.tssggs-wizard .tssggs-done__badge {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--tw-primary); color: #fff;
+    box-shadow: 0 0 0 6px rgba(0, 113, 54, .12);
+}
+.tssggs-wizard .tssggs-done__badge svg { width: 28px; height: 28px; fill: currentColor; }
+.tssggs-wizard .tssggs-done__title { margin: 0 0 4px; font-size: 22px; font-weight: 700; line-height: 1.25; color: var(--tw-primary); }
+.tssggs-wizard .tssggs-done__lead { margin: 0; font-size: 15px; color: var(--tw-fg-soft); }
+.tssggs-wizard .tssggs-done__checks,
+.tssggs-wizard .tssggs-done__next { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tssggs-wizard .tssggs-done__checks li {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    background: var(--tw-surface); border: 1px solid var(--tw-border); border-radius: var(--tw-radius);
+    font-size: 14px; color: var(--tw-fg-soft);
+}
+.tssggs-wizard .tssggs-done__checks b { color: var(--tw-fg); }
+.tssggs-wizard .tssggs-done__tick { display: inline-flex; color: var(--tw-primary); }
+.tssggs-wizard .tssggs-done__tick svg { width: 20px; height: 20px; fill: currentColor; }
+.tssggs-wizard .tssggs-done__subtitle { margin: 10px 0 0; font-size: 16px; font-weight: 600; color: var(--tw-fg); }
+.tssggs-wizard .tssggs-done__next { counter-reset: tssggs-next; }
+.tssggs-wizard .tssggs-done__next li {
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+    background: var(--tw-surface-alt); border-radius: var(--tw-radius); font-size: 14px; color: var(--tw-fg-soft); line-height: 1.5;
+}
+.tssggs-wizard .tssggs-done__icon {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 8px; background: var(--tw-primary-soft); color: var(--tw-primary);
+}
+.tssggs-wizard .tssggs-done__icon svg { width: 18px; height: 18px; fill: currentColor; }
+.tssggs-wizard .tssggs-done__next li > span:last-child { padding-top: 5px; }
+.tssggs-wizard .tssggs-done__next b { color: var(--tw-fg); }

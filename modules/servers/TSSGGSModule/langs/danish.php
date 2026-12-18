@@ -960,6 +960,7 @@ $_LANG['migrationPause']['admin_failed'] = 'Migrering #:id stoppede med en fejl.
 $_LANG['migrationPause']['held_list'] = 'Holdt tilbage til efter migreringen: :commands';
 $_LANG['migrationPause']['tab_title'] = 'Migrering';
 $_LANG['migrationPause']['paused_script'] = 'Det gamle SSL-modul er sat på pause, mens migrering #:id flytter dets tjenester til :module.';
+$_LANG['migrationPause']['retired_script'] = 'Ikke kørt: migrering #:id har flyttet alle tjenester fra dette gamle SSL-modul til :module. Denne cron-linje kan fjernes.';
 $_LANG['migrationPause']['open_migration'] = 'Åbn migreringen';
 
 // certificates kept as a record of the legacy module (1.7.0)

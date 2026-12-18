@@ -59,11 +59,13 @@
                         </table>
                     </details>
                 {/if}
-                {if $run.cronRemove !== ''}
-                    <div class="tssggs-note is-warn tssggs-mig__cron">
-                        <b>{t key="{$m}.cron_todo"}</b>
-                        <p>{t key="{$m}.cron_remove"}</p><pre>{$run.cronRemove}</pre>
-                        <p>{t key="{$m}.cron_add"}</p><pre>{$run.cronAdd}</pre>
+                {if $run.cron}
+                    {* cron after a completed run: nothing to add when the WHMCS cron starts the jobs (green), else one line (yellow) *}
+                    <div class="tssggs-note is-{$run.cron.tone} tssggs-mig__cron">
+                        <b>{$run.cron.title}</b>
+                        <p>{$run.cron.own}</p>
+                        {if $run.cron.ownLine !== ''}<pre>{$run.cron.ownLine}</pre>{/if}
+                        {if $run.cron.legacy !== ''}<p>{$run.cron.legacy}</p><pre>{$run.cron.legacyLines}</pre>{/if}
                     </div>
                 {/if}
                 {if $run.deactivated !== ''}<p class="tssggs-muted">{$run.deactivated}</p>{/if}

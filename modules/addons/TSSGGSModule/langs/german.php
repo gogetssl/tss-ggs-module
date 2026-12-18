@@ -115,8 +115,6 @@ $_LANG['admin.migration.col_object'] = 'Objekt';
 $_LANG['admin.migration.col_status'] = 'Status';
 $_LANG['admin.migration.col_reason'] = 'Grund';
 $_LANG['admin.migration.cron_title'] = 'Cron-Jobs';
-$_LANG['admin.migration.cron_remove'] = 'Entfernen Sie diese alten Cron-Zeilen vom Server:';
-$_LANG['admin.migration.cron_add'] = 'Stellen Sie sicher, dass diese Cron-Zeilen dieses Moduls vorhanden sind:';
 $_LANG['admin.migration.legacy_deactivated'] = 'Altes Addon deaktiviert: :result';
 $_LANG['admin.migration.yes'] = 'ja';
 $_LANG['admin.migration.no'] = 'nein (deaktivieren Sie es manuell unter Setup > Addon-Module)';
@@ -252,6 +250,8 @@ $_LANG['admin.configuration.content.step6.item_list1'] = '1. Öffnen Sie den Ber
 $_LANG['admin.configuration.content.step6.item_list2'] = '2. Richten Sie die <b>Verlängerungen</b> unter Einstellungen > SSL-Einstellungen (Verlängerungen) und Einstellungen > Automatisiertes SSL (Abonnements) ein';
 
 $_LANG['admin.configuration.content.step6.title_alert'] = '<b>Glückwunsch!</b> Sie haben die Modulinstallation erfolgreich abgeschlossen';
+$_LANG['admin.configuration.content.step6.done_title'] = 'Herzlichen Glückwunsch!';
+$_LANG['admin.configuration.content.step6.done_text'] = 'Das Modul ist eingerichtet und bereit. Klicken Sie auf Abschließen, um die Einrichtung zu beenden.';
 $_LANG['admin.configuration.content.step6.step6_api'] = '<b>API-Konfiguration</b> abgeschlossen und in Betrieb';
 $_LANG['admin.configuration.content.step6.step6_products'] = '<b>%s Produkte importiert</b> und bereit für die finale Einrichtung';
 
@@ -1628,7 +1628,12 @@ $_LANG['admin.migration.undo_2'] = ':days Tage lang mit einem Klick zurücksetze
 $_LANG['admin.migration.undo_3'] = 'Protokoll und Fehlerbericht zum Herunterladen';
 $_LANG['admin.migration.details_title'] = 'Was übernommen wird';
 $_LANG['admin.migration.history_title'] = 'Frühere Läufe (:n)';
-$_LANG['admin.migration.cron_todo'] = 'Ein Schritt bleibt: die Cronjobs auf Ihrem Server anpassen';
+$_LANG['admin.migration.cron_todo'] = 'Ein Schritt bleibt: eine Cron-Zeile auf Ihrem Server hinzufügen';
+$_LANG['admin.migration.cron_ok_title'] = 'Cron-Jobs: nichts hinzuzufügen';
+$_LANG['admin.migration.cron_own_whmcs'] = 'Die Aufgaben des Moduls laufen über den bereits eingerichteten WHMCS-Cron. Eine eigene Cron-Zeile ist nicht nötig.';
+$_LANG['admin.migration.cron_own_line'] = 'Der WHMCS-Cron kann die Aufgaben des Moduls auf diesem Server nicht alle 5 Minuten starten. Fügen Sie diese eine Zeile hinzu; sie führt alle aus:';
+$_LANG['admin.migration.cron_legacy_retired'] = 'Die Cron-Zeile des alten Moduls bewirkt nichts mehr: Alle Dienste wurden übertragen, daher stoppt das Modul sie. Entfernen Sie sie bei Gelegenheit:';
+$_LANG['admin.migration.cron_legacy_kept'] = 'Behalten Sie die Cron-Zeile des alten Moduls: Einige Dienste sind noch im alten Modul und benötigen sie:';
 
 // main domain choice of FLEX products
 $_LANG['admin.pricing_grid.item_main_wildcard'] = 'Wildcard-Hauptdomain (Aufpreis)';

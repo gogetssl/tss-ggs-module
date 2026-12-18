@@ -960,6 +960,7 @@ $_LANG['migrationPause']['admin_failed'] = 'Migrace #:id skončila chybou. Star�
 $_LANG['migrationPause']['held_list'] = 'Podrženo na dobu po migraci: :commands';
 $_LANG['migrationPause']['tab_title'] = 'Migrace';
 $_LANG['migrationPause']['paused_script'] = 'Starý SSL modul je pozastaven, zatímco migrace #:id přesouvá jeho služby do :module.';
+$_LANG['migrationPause']['retired_script'] = 'Nespuštěno: migrace #:id přesunula všechny služby tohoto starého SSL modulu do :module. Tento řádek cronu lze odstranit.';
 $_LANG['migrationPause']['open_migration'] = 'Otevřít migraci';
 
 // certificates kept as a record of the legacy module (1.7.0)

@@ -109,8 +109,6 @@ $_LANG['admin.migration.col_object']            = 'Object';
 $_LANG['admin.migration.col_status']            = 'Status';
 $_LANG['admin.migration.col_reason']            = 'Reason';
 $_LANG['admin.migration.cron_title']            = 'Cron jobs';
-$_LANG['admin.migration.cron_remove']           = 'Remove these legacy cron lines from the server:';
-$_LANG['admin.migration.cron_add']              = 'Make sure these cron lines of this module exist:';
 $_LANG['admin.migration.legacy_deactivated']    = 'Legacy addon deactivated: :result';
 $_LANG['admin.migration.yes']                   = 'yes';
 $_LANG['admin.migration.no']                    = 'no (deactivate it manually under Setup > Addon Modules)';
@@ -245,6 +243,8 @@ $_LANG['admin.configuration.content.step6.item_list1'] = '1. Please visit <b>Pri
 $_LANG['admin.configuration.content.step6.item_list2'] = '2. Set up the <b>renewals</b> in Settings > SSL Certificates (Renewals) and Settings > Automated SSL (subscriptions)';
 
 $_LANG['admin.configuration.content.step6.title_alert']    = '<b>Congratulations!</b> You have successfully finalized the module installation';
+$_LANG['admin.configuration.content.step6.done_title'] = 'Congratulations!';
+$_LANG['admin.configuration.content.step6.done_text'] = 'The module is set up and ready. Click Finalize to finish.';
 $_LANG['admin.configuration.content.step6.step6_api']      = '<b>API Configuration</b> completed and operating';
 $_LANG['admin.configuration.content.step6.step6_products'] = '<b>%s Products imported</b> and ready to final setup';
 
@@ -1637,7 +1637,12 @@ $_LANG['admin.migration.undo_2'] = 'Roll back with one click for :days days';
 $_LANG['admin.migration.undo_3'] = 'Log and error report to download';
 $_LANG['admin.migration.details_title'] = 'What will be moved';
 $_LANG['admin.migration.history_title'] = 'Earlier runs (:n)';
-$_LANG['admin.migration.cron_todo'] = 'One thing left: update the cron jobs on your server';
+$_LANG['admin.migration.cron_todo'] = 'One thing left: add one cron line on your server';
+$_LANG['admin.migration.cron_ok_title'] = 'Cron jobs: nothing to add';
+$_LANG['admin.migration.cron_own_whmcs'] = 'The module\'s jobs run from the WHMCS cron that is already set up. They need no cron line of their own.';
+$_LANG['admin.migration.cron_own_line'] = 'The WHMCS cron cannot start the module\'s jobs every 5 minutes on this server. Add this one line; it runs all of them:';
+$_LANG['admin.migration.cron_legacy_retired'] = 'The old module\'s cron line no longer does anything: every service has moved, so the module stops it. Remove it when convenient:';
+$_LANG['admin.migration.cron_legacy_kept'] = 'Keep the old module\'s cron line: some services are still on the old module and need it:';
 
 // main domain choice of FLEX products
 $_LANG['admin.pricing_grid.item_main_wildcard'] = 'Wildcard main domain (extra)';

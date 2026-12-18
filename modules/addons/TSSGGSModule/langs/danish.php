@@ -115,8 +115,6 @@ $_LANG['admin.migration.col_object']            = 'Objekt';
 $_LANG['admin.migration.col_status']            = 'Status';
 $_LANG['admin.migration.col_reason']            = 'Årsag';
 $_LANG['admin.migration.cron_title']            = 'Cron-job';
-$_LANG['admin.migration.cron_remove']           = 'Fjern disse ældre cron-linjer fra serveren:';
-$_LANG['admin.migration.cron_add']              = 'Sørg for, at disse cron-linjer til dette modul findes:';
 $_LANG['admin.migration.legacy_deactivated']    = 'Ældre addon deaktiveret: :result';
 $_LANG['admin.migration.yes']                   = 'ja';
 $_LANG['admin.migration.no']                    = 'nej (deaktiver det manuelt under Setup > Addon Modules)';
@@ -252,6 +250,8 @@ $_LANG['admin.configuration.content.step6.item_list1'] = '1. Gå til sektionen <
 $_LANG['admin.configuration.content.step6.item_list2'] = '2. Opsæt <b>fornyelser</b> under Indstillinger > SSL-indstillinger (Fornyelser) og Indstillinger > Automatiseret SSL (abonnementer)';
 
 $_LANG['admin.configuration.content.step6.title_alert']    = '<b>Tillykke!</b> Du har gennemført modulinstallationen';
+$_LANG['admin.configuration.content.step6.done_title'] = 'Tillykke!';
+$_LANG['admin.configuration.content.step6.done_text'] = 'Modulet er sat op og klar. Klik på Afslut for at gøre opsætningen færdig.';
 $_LANG['admin.configuration.content.step6.step6_api']      = '<b>API-konfiguration</b> gennemført og i drift';
 $_LANG['admin.configuration.content.step6.step6_products'] = '<b>%s produkter importeret</b> og klar til endelig opsætning';
 
@@ -1630,7 +1630,12 @@ $_LANG['admin.migration.undo_2'] = 'Rul tilbage med ét klik i :days dage';
 $_LANG['admin.migration.undo_3'] = 'Log og fejlrapport til download';
 $_LANG['admin.migration.details_title'] = 'Hvad der flyttes';
 $_LANG['admin.migration.history_title'] = 'Tidligere kørsler (:n)';
-$_LANG['admin.migration.cron_todo'] = 'Én ting mangler: opdater cronjobs på din server';
+$_LANG['admin.migration.cron_todo'] = 'Én ting mangler: tilføj én cron-linje på din server';
+$_LANG['admin.migration.cron_ok_title'] = 'Cronjobs: intet at tilføje';
+$_LANG['admin.migration.cron_own_whmcs'] = 'Modulets opgaver kører via den WHMCS-cron, der allerede er sat op. De behøver ingen egen cron-linje.';
+$_LANG['admin.migration.cron_own_line'] = 'WHMCS-cron kan ikke starte modulets opgaver hvert 5. minut på denne server. Tilføj denne ene linje; den kører dem alle:';
+$_LANG['admin.migration.cron_legacy_retired'] = 'Det gamle moduls cron-linje gør ikke længere noget: alle tjenester er flyttet, så modulet stopper den. Fjern den, når det passer:';
+$_LANG['admin.migration.cron_legacy_kept'] = 'Behold det gamle moduls cron-linje: nogle tjenester er stadig i det gamle modul og har brug for den:';
 
 // main domain choice of FLEX products
 $_LANG['admin.pricing_grid.item_main_wildcard'] = 'Wildcard-hoveddomæne (tillæg)';

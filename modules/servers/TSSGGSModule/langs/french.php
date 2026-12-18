@@ -960,6 +960,7 @@ $_LANG['migrationPause']['admin_failed'] = 'La migration #:id s\'est arrêtée s
 $_LANG['migrationPause']['held_list'] = 'Retenu pour après la migration : :commands';
 $_LANG['migrationPause']['tab_title'] = 'Migration';
 $_LANG['migrationPause']['paused_script'] = 'L\'ancien module SSL est suspendu pendant que la migration #:id transfère ses services vers :module.';
+$_LANG['migrationPause']['retired_script'] = 'Non exécuté : la migration #:id a transféré tous les services de cet ancien module SSL vers :module. Cette ligne cron peut être supprimée.';
 $_LANG['migrationPause']['open_migration'] = 'Ouvrir la migration';
 
 // certificates kept as a record of the legacy module (1.7.0)
