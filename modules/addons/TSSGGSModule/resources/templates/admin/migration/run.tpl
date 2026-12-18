@@ -1,10 +1,11 @@
 {*
-    One migration run ($run): the progress (the runner of resources/assets/js/pages/migration.js keeps posting
-    batches until the run is finished), the result of the check after it, what was left out, the cron lines to
-    change, and the run's log, backups and rollback.
+    One migration run ($run): the five steps of the run lit up as it goes (the runner of
+    resources/assets/js/pages/migration.js keeps posting batches until the run is finished and marks the steps from
+    the run's status), the result of the check after it, the cron lines still to change on the server, what was left
+    out, and the run's log, backups and rollback.
 *}
 {$m = 'admin.migration'}
-<div class="mod-box tssggs-migration__run is-{$run.status}">
+<div class="mod-box tssggs-mig tssggs-migration__run is-{$run.status}">
     <div class="mod-box-head">
         <div class="mod-box-top mod-bar">
             <span class="mod-box-icon">{icon name='sync'}</span>
@@ -14,6 +15,16 @@
     <div class="mod-box-body">
         <div class="mod-box-content">
             <div class="tssggs-runner" x-data="moduleMigrationRunner({$run.runner|json_encode})" :class="'is-' + progress.status">
+                {* a stopped run (failed, rolled back) shows its result, not the steps *}
+                <ol class="tssggs-mig__steps is-live" x-show="stepState(0) !== 'off'">
+                    {foreach $run.steps as $i => $step}
+                        <li :class="'is-' + stepState({$i})">
+                            <span class="tssggs-mig__dot">{icon name=$step.icon}</span>
+                            <b>{$step.title}</b>
+                            <span>{$step.text}</span>
+                        </li>
+                    {/foreach}
+                </ol>
                 <div class="tssggs-runner__head">
                     <span class="tssggs-runner__state" x-text="states[progress.status] || progress.status"></span>
                     <span class="tssggs-runner__pct" x-text="progress.percent + '%'"></span>
@@ -49,11 +60,11 @@
                     </details>
                 {/if}
                 {if $run.cronRemove !== ''}
-                    <details class="tssggs-details">
-                        <summary>{t key="{$m}.cron_title"}</summary>
+                    <div class="tssggs-note is-warn tssggs-mig__cron">
+                        <b>{t key="{$m}.cron_todo"}</b>
                         <p>{t key="{$m}.cron_remove"}</p><pre>{$run.cronRemove}</pre>
                         <p>{t key="{$m}.cron_add"}</p><pre>{$run.cronAdd}</pre>
-                    </details>
+                    </div>
                 {/if}
                 {if $run.deactivated !== ''}<p class="tssggs-muted">{$run.deactivated}</p>{/if}
                 {if $run.autoRollback !== ''}<div class="tssggs-note is-bad">{$run.autoRollback}</div>{/if}
