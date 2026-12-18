@@ -14,6 +14,7 @@ use TSSGGSModule\App\Libs\Support\LogPolicy;
 use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
 use TSSGGSModule\App\Libs\Support\SecretValue;
 use TSSGGSModule\App\Libs\Support\TraceId;
+use TSSGGSModule\App\Kernel\Layout;
 use TSSGGSModule\App\Models\Request;
 use TSSGGSModule\App\Libs\Logs\Logger;
 
@@ -158,9 +159,13 @@ trait Transport
 
         global $CONFIG;
 
-        // what this client has always called itself to the vendor
-        $versionModule = '1.0.0';
-        $moduleName    = 'TSSGGSModule';
+        // "WHMCS/9.1.0/v2.13.0": WHMCS version without its build suffix, then the version of the module files that run now
+        static $userAgent = null;
+        if($userAgent === null)
+        {
+            $whmcs     = preg_match('/^\d+(?:\.\d+)*/', (string)($CONFIG['Version'] ?? ''), $m) ? $m[0] : '0';
+            $userAgent = 'WHMCS/' . $whmcs . '/v' . Layout::version();
+        }
 
         $url = $this->apiUrl . $uri;
 
@@ -185,7 +190,7 @@ trait Transport
 
         $headers   = [];
         $headers[] = 'Authorization: ' . $this->type . ' ' . $this->code . ':' . $this->key;
-        $headers[] = 'User-Agent: whmcs/' . $CONFIG['Version'] . '|' . $moduleName . '/' . $versionModule;
+        $headers[] = 'User-Agent: ' . $userAgent;
         // one ID for all requests of this action (M-02), also in the module log entry of each request
         $headers[] = TraceId::HEADER . ': ' . TraceId::current();
 
