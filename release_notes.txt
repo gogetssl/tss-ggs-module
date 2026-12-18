@@ -1,3 +1,21 @@
+2.12.0 (2026-12-18)
+Instant updates from GoGetSSL
+- GoGetSSL can now tell WHMCS the moment a certificate is issued, so the
+  service turns active and the certificate e-mail goes out within
+  seconds instead of at the next order status sync.
+- GoGetSSL sends the update to modules/addons/<module folder>/webhook.php
+  on your WHMCS address (System URL). That file must be reachable from
+  the internet: if the whole site is behind a password, an IP filter or a
+  bot check, allow that path. The admin area can stay protected.
+- The updates are turned on by themselves while a GoGetSSL order waits
+  for its certificate, and again after the WHMCS address changes.
+  Settings > CRON shows their state and has Turn on / Turn off; Turn off
+  keeps them off.
+- An update only names the order: the module reads that order from
+  GoGetSSL with its own API credentials and trusts nothing else in it.
+- The order status sync runs as before, so nothing is missed when an
+  update does not arrive.
+
 2.11.1 (2026-12-09)
 TheSSLStore Plugin fixes
 - Code signing e-mails ("Code Signing Configuration Required",
