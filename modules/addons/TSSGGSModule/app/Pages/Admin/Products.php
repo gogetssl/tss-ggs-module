@@ -12,6 +12,7 @@ use TSSGGSModule\App\Libs\Products\ProductAddons;
 use TSSGGSModule\App\Libs\Products\ProductCatalog;
 use TSSGGSModule\App\Libs\Products\ProductEditor;
 use TSSGGSModule\App\Libs\Products\ProductImport;
+use TSSGGSModule\App\Libs\Setup\Wizard;
 use TSSGGSModule\App\Libs\Support\Edition;
 use TSSGGSModule\App\Libs\Support\GeneralSettings;
 use TSSGGSModule\App\Libs\Support\Helpers;
@@ -26,6 +27,9 @@ use WHMCS\Database\Capsule;
  */
 class Products extends Page
 {
+    /** "then" of the import dialog opened from the wizard's page 5: after the import the wizard goes on */
+    const THEN_WIZARD = 'wizard';
+
     const LANG  = 'admin.products';
     const TABLE = 'index.data_tables.products.array_data_provider.data_table.';
     const FORMS = 'index.data_tables.products.forms.';
@@ -171,6 +175,11 @@ class Products extends Page
             return $this->fragment('admin/products/import', $this->importData($ids, $error))->intoDialog();
         }
         $this->flash($this->t(self::FORMS . 'import_form.create_success'));
+        if($this->then() === self::THEN_WIZARD)
+        {
+            // Next Step of the wizard's page 5 asked for this import: on to the page after it
+            return Response::redirect(self::pageUrl('configuration', 'step' . Wizard::nextPage(5)));
+        }
 
         return $this->changed()->closesDialog();
     }
@@ -315,7 +324,14 @@ class Products extends Page
             'needsRate'       => !Helpers::getCurrencyIdByCode('USD'),
             'defaultCurrency' => Helpers::getDefaultCurrencyCode(),
             'error'           => $error,
+            'then'            => $this->then(),
         ];
+    }
+
+    /** Where the import dialog leads after a successful import: THEN_WIZARD, or '' (back to the list) */
+    protected function then(): string
+    {
+        return $this->request->string('then') === self::THEN_WIZARD ? self::THEN_WIZARD : '';
     }
 
     /** The message, the two filters with their counts and the table */

@@ -39,9 +39,13 @@ class LegacyBlock
     /** @var array|null per request: ['run' => ?array, 'server' => string, 'addon' => string] */
     protected static $state;
 
+    /** @var array|null per request: source => ['id' => run, 'server' => string, 'addon' => string] (see retired()) */
+    protected static $retired;
+
     public static function reset(): void
     {
-        self::$state = null;
+        self::$state   = null;
+        self::$retired = null;
     }
 
     /**
@@ -145,6 +149,47 @@ class LegacyBlock
         }
 
         return self::$state['run'];
+    }
+
+    /**
+     * Legacy modules a completed migration replaced and that have no service left to look after: their cron scripts
+     * stop at once instead of acting on orders that moved (they would sync, mail or re-create products). A rollback
+     * (status rolled_back) or a service still on the legacy module lets them run again.
+     *
+     * @return array source => ['id' => run id, 'server' => server module, 'addon' => addon module]
+     */
+    public static function retired(): array
+    {
+        if(self::$retired === null)
+        {
+            self::$retired = [];
+            if(!Schema::tableExists(Store::runsTable()))
+            {
+                return [];
+            }
+            $latest = [];
+            foreach(Capsule::table(Store::runsTable())->where('status', '<>', Store::RUN_DRY_RUN)->orderBy('id', 'desc')->get(['id', 'source', 'status']) as $row)
+            {
+                $latest += [(string)$row->source => $row];
+            }
+            foreach($latest as $source => $row)
+            {
+                if($row->status !== Store::RUN_COMPLETED)
+                {
+                    continue;
+                }
+                $reader = Detector::reader($source);
+                $server = $reader->serverType();
+                $left   = Capsule::table('tblhosting')->join('tblproducts', 'tblproducts.id', '=', 'tblhosting.packageid')
+                    ->where('tblproducts.servertype', $server)->whereIn('tblhosting.domainstatus', ['Pending', 'Active', 'Suspended'])->exists();
+                if(!$left)
+                {
+                    self::$retired[$source] = ['id' => (int)$row->id, 'server' => $server, 'addon' => $reader->addonName()];
+                }
+            }
+        }
+
+        return self::$retired;
     }
 
     /**
@@ -292,6 +337,18 @@ class LegacyBlock
             {
                 self::stop(self::text('paused_script'));
             }
+            // after a completed migration: the cron line of the legacy module may still be on the server
+            if(PHP_SAPI === 'cli')
+            {
+                foreach(self::retired() as $legacy)
+                {
+                    if(self::inModuleDirs($script, $legacy['server'], $legacy['addon']))
+                    {
+                        self::$state = ['run' => ['id' => $legacy['id']], 'server' => $legacy['server'], 'addon' => $legacy['addon']];
+                        self::stop(self::text('retired_script'));
+                    }
+                }
+            }
 
             return;
         }
@@ -358,8 +415,14 @@ class LegacyBlock
 
     protected static function isLegacyScript(string $script): bool
     {
+        return self::inModuleDirs($script, self::$state['server'], self::$state['addon']);
+    }
+
+    /** Is the script inside the folder of this server module or this addon? */
+    protected static function inModuleDirs(string $script, string $server, string $addon): bool
+    {
         $modules = rtrim(str_replace('\\', '/', realpath(ROOTDIR) ?: ROOTDIR), '/') . '/modules/';
-        foreach(['servers/' . self::$state['server'], 'addons/' . self::$state['addon']] as $dir)
+        foreach(array_filter([$server !== '' ? 'servers/' . $server : '', $addon !== '' ? 'addons/' . $addon : '']) as $dir)
         {
             if(stripos($script, $modules . $dir . '/') === 0)
             {
@@ -450,6 +513,7 @@ class LegacyBlock
         'held_list'      => 'Held for after the migration: :commands',
         'tab_title'      => 'Migration',
         'paused_script'  => 'The legacy SSL module is paused while migration #:id moves its services to :module.',
+        'retired_script' => 'Not run: migration #:id moved every service of this legacy SSL module to :module. This cron line can be removed.',
         'open_migration' => 'Open the migration',
     ];
 }

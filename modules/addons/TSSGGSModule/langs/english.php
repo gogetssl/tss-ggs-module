@@ -99,7 +99,7 @@ $_LANG['admin.migration.credentials_missing']     = 'API credentials: none in th
 $_LANG['admin.migration.start_defaults']        = 'Start migration: backup tables first; AutoInstall private keys are fetched from cPanel; the legacy addon is deactivated after the switch; legacy log tables are included in the backup.';
 $_LANG['admin.migration.btn_start_nokeys']      = 'Start without fetching cPanel keys';
 $_LANG['admin.migration.btn_start_keeplegacy']  = 'Start and keep the legacy addon active';
-$_LANG['admin.migration.confirm_start']         = 'Start the migration now? Backup tables are created first. Do not configure SSL services while it runs.';
+$_LANG['admin.migration.confirm_start']         = 'Start the migration now? Before it changes anything, the module itself saves a copy of everything it will change: products, orders and settings. You do not need to make a backup yourself; for 14 days you can roll back with one click. Do not configure SSL services while it runs.';
 $_LANG['admin.migration.unsupported_version_hint'] = 'Update the legacy module to its latest version and reload this page, or keep it as a standalone module.';
 $_LANG['admin.migration.run_title']             = 'Migration #:id (:source)';
 $_LANG['admin.migration.run_stale']             = 'No progress for more than 10 minutes. The run continues while this page stays open; or roll it back.';
@@ -109,8 +109,6 @@ $_LANG['admin.migration.col_object']            = 'Object';
 $_LANG['admin.migration.col_status']            = 'Status';
 $_LANG['admin.migration.col_reason']            = 'Reason';
 $_LANG['admin.migration.cron_title']            = 'Cron jobs';
-$_LANG['admin.migration.cron_remove']           = 'Remove these legacy cron lines from the server:';
-$_LANG['admin.migration.cron_add']              = 'Make sure these cron lines of this module exist:';
 $_LANG['admin.migration.legacy_deactivated']    = 'Legacy addon deactivated: :result';
 $_LANG['admin.migration.yes']                   = 'yes';
 $_LANG['admin.migration.no']                    = 'no (deactivate it manually under Setup > Addon Modules)';
@@ -245,6 +243,8 @@ $_LANG['admin.configuration.content.step6.item_list1'] = '1. Please visit <b>Pri
 $_LANG['admin.configuration.content.step6.item_list2'] = '2. Set up the <b>renewals</b> in Settings > SSL Certificates (Renewals) and Settings > Automated SSL (subscriptions)';
 
 $_LANG['admin.configuration.content.step6.title_alert']    = '<b>Congratulations!</b> You have successfully finalized the module installation';
+$_LANG['admin.configuration.content.step6.done_title'] = 'Congratulations!';
+$_LANG['admin.configuration.content.step6.done_text'] = 'The module is set up and ready. Click Finalize to finish.';
 $_LANG['admin.configuration.content.step6.step6_api']      = '<b>API Configuration</b> completed and operating';
 $_LANG['admin.configuration.content.step6.step6_products'] = '<b>%s Products imported</b> and ready to final setup';
 
@@ -694,6 +694,11 @@ $_LANG['admin.products.about_fix_connected'] = 'Shown only when the status says 
 $_LANG['admin.products.about_cancel_name'] = 'Cancel all renewals';
 $_LANG['admin.products.about_cancel'] = 'Sends a cancellation request at the end of the billing period for every active service of the product, so none renews.';
 $_LANG['admin.configuration.content.step5.productsInfo']       = 'To import a product, please select it and click the Import button.';
+$_LANG['admin.configuration.content.step5.migrationInfo'] = 'Moving from the old module? Your existing products move with the migration as they are, with their prices, groups and orders. Import only the certificates you do not sell yet.';
+$_LANG['admin.configuration.content.step5.pending_title'] = 'Products not imported yet';
+$_LANG['admin.configuration.content.step5.pending_text'] = 'Products selected but not imported yet: :count. Import them now, with a product group and prices, or continue without them.';
+$_LANG['admin.configuration.content.step5.pending_import'] = 'Import them';
+$_LANG['admin.configuration.content.step5.pending_skip'] = 'Continue without importing';
 
 //Datatable
 $_LANG['admin.products.index.data_tables.products.array_data_provider.data_table.id']          = 'No';
@@ -1632,7 +1637,12 @@ $_LANG['admin.migration.undo_2'] = 'Roll back with one click for :days days';
 $_LANG['admin.migration.undo_3'] = 'Log and error report to download';
 $_LANG['admin.migration.details_title'] = 'What will be moved';
 $_LANG['admin.migration.history_title'] = 'Earlier runs (:n)';
-$_LANG['admin.migration.cron_todo'] = 'One thing left: update the cron jobs on your server';
+$_LANG['admin.migration.cron_todo'] = 'One thing left: add one cron line on your server';
+$_LANG['admin.migration.cron_ok_title'] = 'Cron jobs: nothing to add';
+$_LANG['admin.migration.cron_own_whmcs'] = 'The module\'s jobs run from the WHMCS cron that is already set up. They need no cron line of their own.';
+$_LANG['admin.migration.cron_own_line'] = 'The WHMCS cron cannot start the module\'s jobs every 5 minutes on this server. Add this one line; it runs all of them:';
+$_LANG['admin.migration.cron_legacy_retired'] = 'The old module\'s cron line no longer does anything: every service has moved, so the module stops it. Remove it when convenient:';
+$_LANG['admin.migration.cron_legacy_kept'] = 'Keep the old module\'s cron line: some services are still on the old module and need it:';
 
 // main domain choice of FLEX products
 $_LANG['admin.pricing_grid.item_main_wildcard'] = 'Wildcard main domain (extra)';
