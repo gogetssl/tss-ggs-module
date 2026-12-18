@@ -279,6 +279,17 @@ class SSLCertificates extends Command
             $errorToDB = $errorToDB ?: $e->getMessage();
         }
 
+        // instant updates from GoGetSSL are on by default while an order waits (not shown as a cron error: the order
+        // status sync above still covers every order)
+        try
+        {
+            \TSSGGSModule\App\Libs\Certificates\InstantUpdates::ensure();
+        }
+        catch(\Throwable $e)
+        {
+            Logger::error('Instant updates: ' . $e->getMessage());
+        }
+
         CronCheck::updateOrCreate(
             ['type' => 'SSLCertificates'],
             ['last_run' => date('Y-m-d H:i:s'), 'last_error' => $errorToDB]

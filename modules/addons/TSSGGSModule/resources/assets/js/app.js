@@ -153,7 +153,8 @@
         var config = event.detail.requestConfig;
         var form = document.querySelector('#mod-root form[data-saved]');
         // Test Connection ([data-test]) saves nothing and leaves the form as it is: only its result is brought into view
-        if (config && config.elt && config.elt.hasAttribute && config.elt.hasAttribute('data-test')) {
+        // an own action of the screen ([data-own-action], e.g. Settings > CRON instant updates) saves no field either
+        if (config && config.elt && config.elt.hasAttribute && (config.elt.hasAttribute('data-test') || config.elt.hasAttribute('data-own-action'))) {
             var tested = event.detail.target && event.detail.target.querySelector ? event.detail.target.querySelector('[role=status]') : null;
             if (tested && tested.scrollIntoView) { tested.scrollIntoView({ block: 'center' }); }
             return;

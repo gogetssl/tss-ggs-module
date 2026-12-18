@@ -19,6 +19,7 @@ class SSLTrustCenterApi
     use Endpoints\Subscriptions;
     use Endpoints\ProductOrders;
     use Endpoints\CodeGuard;
+    use Endpoints\Webhooks;
 
     const API_URL = 'https://my.gogetssl.com/whmcs/v2';
     // the gateway's sandbox: the sandbox credentials are only accepted there (the live host answers 401 AUX-1)

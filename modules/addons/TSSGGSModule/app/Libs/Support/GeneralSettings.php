@@ -90,6 +90,8 @@ class GeneralSettings
         'balanceThresholdTss'      => 0,
         'balanceThresholdGgs'      => 0,
         'balanceInfo'              => [],
+        // instant updates from GoGetSSL (App\Libs\Certificates\InstantUpdates): [url, ids => [event => webhook ID], at]
+        'webhooks'                 => [],
 
         'openCorporatesToken'      => '',     // LEI order form company search (stored encrypted, App\Libs\ProductLines\LeiCompanySearch)
     ];

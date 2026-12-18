@@ -52,6 +52,9 @@ class CronScreen
             'oneLineTitle' => strip_tags($lang->get(self::WIDGET . 'oneLineTitle'), '<b>'),
             'line' => '*/5 * * * * php -q ' . Kernel::path('cron', 'cron.php') . ' RunAll',
             'jobs' => $jobs,
+            // instant updates from GoGetSSL (webhooks): only with a GoGetSSL account
+            'instant'    => \TSSGGSModule\App\Libs\Certificates\InstantUpdates::status(),
+            'instantUrl' => \TSSGGSModule\App\Kernel\Page::pageUrl('settings', 'instant', ['settings-page' => 'cronSettings']),
         ];
     }
 
