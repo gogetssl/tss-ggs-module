@@ -113,7 +113,7 @@ $_LANG['admin.migration.cron_remove']           = 'Remove these legacy cron line
 $_LANG['admin.migration.cron_add']              = 'Make sure these cron lines of this module exist:';
 $_LANG['admin.migration.legacy_deactivated']    = 'Legacy addon deactivated: :result';
 $_LANG['admin.migration.yes']                   = 'yes';
-$_LANG['admin.migration.no']                    = 'no (deactivate it manually under Setup > Addon Modules)';
+$_LANG['admin.migration.no']                    = 'no (deactivate it manually under System Settings > Addon Modules)';
 $_LANG['admin.migration.btn_log']               = 'Download migration log (CSV)';
 $_LANG['admin.migration.backups_until']         = 'Backups kept until :date';
 $_LANG['admin.migration.backups_deleted']       = 'Backups deleted; rollback no longer possible.';
@@ -1579,9 +1579,9 @@ $_LANG['instalation.wizard.step7_desc'] = 'Move the legacy module';
 $_LANG['admin.configuration.content.step7.step7_title'] = 'Migration';
 $_LANG['admin.migration.wizard_done'] = 'The migration is complete: the certificates of the legacy module are now managed here, and the legacy module is switched off.';
 $_LANG['admin.migration.wizard_continue'] = 'Continue';
-$_LANG['admin.migration.wizard_later_hint'] = 'You can also run the migration later from Addons > Migration; until then the legacy module keeps working.';
+$_LANG['admin.migration.wizard_later_hint'] = 'You can also run the migration later from More > Migration in the module menu; until then the legacy module keeps working.';
 $_LANG['admin.migration.wizard_later'] = 'Migrate later';
-$_LANG['admin.configuration.content.step6.migration_pending'] = 'The migration of the legacy module has not been run yet: both modules are active until you run it from <b>Addons > Migration</b>.';
+$_LANG['admin.configuration.content.step6.migration_pending'] = 'The migration of the legacy module has not been run yet: both modules are active until you run it from <b>More > Migration</b> in the module menu.';
 $_LANG['admin.migration.nothing_left'] = 'Nothing left to migrate: the products and certificates of this legacy module were moved by the migration below.';
 
 // main domain choice of FLEX products

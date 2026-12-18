@@ -119,7 +119,7 @@ $_LANG['admin.migration.cron_remove']           = 'Fjern disse ældre cron-linje
 $_LANG['admin.migration.cron_add']              = 'Sørg for, at disse cron-linjer til dette modul findes:';
 $_LANG['admin.migration.legacy_deactivated']    = 'Ældre addon deaktiveret: :result';
 $_LANG['admin.migration.yes']                   = 'ja';
-$_LANG['admin.migration.no']                    = 'nej (deaktiver det manuelt under Setup > Addon Modules)';
+$_LANG['admin.migration.no']                    = 'nej (deaktiver det manuelt under System Settings > Addon Modules)';
 $_LANG['admin.migration.btn_log']               = 'Download migreringslog (CSV)';
 $_LANG['admin.migration.backups_until']         = 'Sikkerhedskopier gemmes indtil :date';
 $_LANG['admin.migration.backups_deleted']       = 'Sikkerhedskopier slettet; tilbagerulning er ikke længere mulig.';
@@ -1572,9 +1572,9 @@ $_LANG['instalation.wizard.step7_desc'] = 'Flyt det gamle modul';
 $_LANG['admin.configuration.content.step7.step7_title'] = 'Migrering';
 $_LANG['admin.migration.wizard_done'] = 'Migreringen er gennemført: certifikaterne fra det gamle modul styres nu her, og det gamle modul er slået fra.';
 $_LANG['admin.migration.wizard_continue'] = 'Fortsæt';
-$_LANG['admin.migration.wizard_later_hint'] = 'Du kan også køre migreringen senere under Addons > Migrering; indtil da virker det gamle modul fortsat.';
+$_LANG['admin.migration.wizard_later_hint'] = 'Du kan også køre migreringen senere under Mere > Migrering i modulets menu; indtil da virker det gamle modul fortsat.';
 $_LANG['admin.migration.wizard_later'] = 'Migrer senere';
-$_LANG['admin.configuration.content.step6.migration_pending'] = 'Migreringen af det gamle modul er ikke kørt endnu: begge moduler er aktive, indtil du kører den under <b>Addons > Migrering</b>.';
+$_LANG['admin.configuration.content.step6.migration_pending'] = 'Migreringen af det gamle modul er ikke kørt endnu: begge moduler er aktive, indtil du kører den under <b>Mere > Migrering</b> i modulets menu.';
 $_LANG['admin.migration.nothing_left'] = 'Intet tilbage at migrere: produkterne og certifikaterne fra dette gamle modul blev flyttet af migreringen nedenfor.';
 
 // main domain choice of FLEX products
