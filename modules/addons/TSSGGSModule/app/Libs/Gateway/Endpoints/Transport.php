@@ -159,13 +159,13 @@ trait Transport
 
         global $CONFIG;
 
-        // the edition name (the build renames it) and the version of the files that run now
-        static $versionModule = null;
-        if($versionModule === null)
+        // "WHMCS/9.1.0/v2.13.0": WHMCS version without its build suffix, then the version of the module files that run now
+        static $userAgent = null;
+        if($userAgent === null)
         {
-            $versionModule = Layout::version();
+            $whmcs     = preg_match('/^\d+(?:\.\d+)*/', (string)($CONFIG['Version'] ?? ''), $m) ? $m[0] : '0';
+            $userAgent = 'WHMCS/' . $whmcs . '/v' . Layout::version();
         }
-        $moduleName = 'TSSGGSModule';
 
         $url = $this->apiUrl . $uri;
 
@@ -190,7 +190,7 @@ trait Transport
 
         $headers   = [];
         $headers[] = 'Authorization: ' . $this->type . ' ' . $this->code . ':' . $this->key;
-        $headers[] = 'User-Agent: whmcs/' . $CONFIG['Version'] . '|' . $moduleName . '/' . $versionModule;
+        $headers[] = 'User-Agent: ' . $userAgent;
         // one ID for all requests of this action (M-02), also in the module log entry of each request
         $headers[] = TraceId::HEADER . ': ' . TraceId::current();
 
