@@ -61,6 +61,10 @@ trait PciActions
         // the login is shown while the account runs; a cancelled or expired account has none to use
         $vars['pciLogin']         = $status === 'active' ? PciService::login($serviceId) : [];
         $vars['pciLoginUrl']      = PciService::LOGIN_URL;
+        // an account moved from the earlier module: its login is the one the client received when it was created
+        $vars['pciMigrated']      = !empty($stored['migrated']);
+        // ... and an order the client never finished on TheSSLStore's page keeps that page's link
+        $vars['pciEnrollmentLink'] = $status === 'incomplete' ? (string)($stored['enrollmentLink'] ?? '') : '';
         $vars['pciItemId']        = (int)($stored['itemId'] ?? 0);
         $vars['pciVendorOrderId'] = (string)($stored['vendorOrderId'] ?? '');
         $vars['pciValidFrom']     = $this->smimeDate($stored['validFrom'] ?? '');

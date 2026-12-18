@@ -489,6 +489,11 @@ class Writer
                 // CodeGuard licence (CodeGuardService::stored())
                 $written['requests'][] = $this->insertRequest($rec['service_id'], 'codeguard', $rec['codeguard'], (string)$rec['request_status'], $api, $whmcs, (int)($prices['invoiceid'] ?? 0));
             }
+            if(!empty($rec['pci']))
+            {
+                // HackerGuardian PCI scan account (PciService::stored()); tblhosting is not in the backup, so its domain is left as it is
+                $written['requests'][] = $this->insertRequest($rec['service_id'], \TSSGGSModule\App\Libs\ProductLines\PciService::REQUEST_NAME, $rec['pci'], (string)$rec['request_status'], $api, $whmcs, (int)($prices['invoiceid'] ?? 0));
+            }
             if(!empty($rec['markcertificate']))
             {
                 // mark certificate order (MarkCertificateService::stored())

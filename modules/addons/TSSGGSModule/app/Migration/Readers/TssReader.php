@@ -324,6 +324,19 @@ class TssReader extends AbstractReader
         return strpos($code, 'cg_') === 0 || strpos($code, 'codeguard') !== false;
     }
 
+    /** HackerGuardian PCI scanning: the gateway category decides, the TheSSLStore product codes are the fallback */
+    public function isPciCode(string $code): bool
+    {
+        $pci    = \TSSGGSModule\App\Libs\ProductLines\PciService::class;
+        $remote = $this->mapper && $code !== '' ? $this->mapper->forTss($code) : null;
+        if($remote)
+        {
+            return strtolower((string)$remote->category) === $pci::CATEGORY;
+        }
+
+        return in_array($code, $pci::PRODUCTS['TSS'], true);
+    }
+
     /** Mark certificates (DigiCert VMC / CMC): the gateway category decides, the TheSSLStore product codes are the fallback */
     public function isMarkCertificateCode(string $code): bool
     {
@@ -339,7 +352,7 @@ class TssReader extends AbstractReader
 
     public function isUnsupportedCode(string $code): bool
     {
-        if($this->isSmimeCode($code) || $this->isCodeSigningCode($code) || $this->isCodeGuardCode($code) || $this->isMarkCertificateCode($code))
+        if($this->isSmimeCode($code) || $this->isCodeSigningCode($code) || $this->isCodeGuardCode($code) || $this->isMarkCertificateCode($code) || $this->isPciCode($code))
         {
             return false;
         }
@@ -479,6 +492,10 @@ class TssReader extends AbstractReader
         if($this->isMarkCertificateCode($code))
         {
             return $this->readMarkCertificate($rec, $svc, $order, $code);
+        }
+        if($this->isPciCode($code))
+        {
+            return $this->readPci($rec, $svc, $order, $code);
         }
 
         return $this->readSsl($rec, $svc, $order, $cd, $code);
@@ -747,6 +764,124 @@ class TssReader extends AbstractReader
         $rec['warnings'][]     = 'CodeGuard licence ' . $remoteId . ' is taken over unchanged; until the first refresh its period is counted from ' . substr($data['orderedAt'], 0, 10) . ' (' . $data['term'] . ' months)';
         // the legacy module does not keep the contact it created the licence with, and the gateway reports it as null
         $rec['warnings'][]     = 'The contact shown for the licence is the WHMCS client (' . $data['contact']['email'] . '); the licence itself keeps the address it was created with until the client changes it';
+
+        return $rec;
+    }
+
+    /**
+     * HackerGuardian PCI scanning: the legacy module places a TheSSLStore order when the service is created and keeps
+     * its ID in tblsslorders.remoteid; that ID is the order and item ID the gateway reads (GET /pci/{id}), so the scan
+     * account carries over unchanged and only its data is copied, as for CodeGuard. The state, the scanning period,
+     * the organization and the administrator come from TheSSLStore (order/status); the legacy tables are the fallback.
+     *
+     * The login of the scan control centre is not taken over: TheSSLStore hands it out only when the account is
+     * created and the legacy module does not keep it. The client keeps signing in with the login received then; the
+     * client area says so for a migrated account. Written as the "pci" request row (PciService::stored()).
+     */
+    protected function readPci(array $rec, array $svc, array $order, string $code): array
+    {
+        $rec['kind'] = 'pci';
+        $remote      = $this->mapper ? $this->mapper->forTss($code) : null;
+        $rec['remote_product_id'] = $remote ? (string)$remote->remoteId : $code;
+        if(!$remote)
+        {
+            $rec['warnings'][] = '%%VENDOR%% product not found for TheSSLStore product code "' . $code . '"';
+        }
+
+        $remoteId = trim((string)$order['remoteid']);
+        if($remoteId === '' || $remoteId === '0')
+        {
+            // never ordered (unpaid or failed): the client enters the organization and the module orders the account
+            $rec['target_status']  = self::STATUS_AWAITING;
+            $rec['remote_id']      = '';
+            $rec['request_status'] = 'pending';
+
+            return $rec;
+        }
+
+        $od = Schema::tableExists('mod_sslstore_orders_data') ? Capsule::table('mod_sslstore_orders_data')->where('service_id', $rec['service_id'])->orderBy('id', 'desc')->first() : null;
+        $od = $od ? (array)$od : [];
+
+        $data = [
+            'orderId' => (int)$remoteId, 'itemId' => (int)$remoteId, 'status' => '', 'vendorOrderId' => (string)($od['vendor_order_id'] ?? ''),
+            'validFrom' => '', 'validTill' => '', 'term' => (int)($od['no_of_months'] ?? 12) ?: 12, 'organization' => (string)$svc['domain'],
+            'contacts' => [], 'login' => [], 'orderedAt' => (string)($od['order_placed_date'] ?? ''), 'previous' => [], 'migrated' => true,
+        ];
+
+        $tss = $this->tssOrderStatus($remoteId);
+        if($tss !== null)
+        {
+            $major = strtolower(trim((string)($tss['OrderStatus']['MajorStatus'] ?? '')));
+            $map   = ['initial' => 'incomplete', 'pending' => 'processing', 'active' => 'active', 'cancelled' => 'cancelled', 'canceled' => 'cancelled',
+                      'rejected' => 'rejected', 'expired' => 'expired', 'revoked' => 'cancelled', 'refunded' => 'refunded'];
+            $data['status'] = $map[$major] ?? 'processing';
+            if($data['status'] === 'incomplete' && !empty($tss['TinyOrderLink']))
+            {
+                // the client has not finished the order on TheSSLStore's page yet: the link stays valid
+                $data['enrollmentLink'] = (string)$tss['TinyOrderLink'];
+            }
+            if(!empty($tss['VendorOrderID']))
+            {
+                $data['vendorOrderId'] = (string)$tss['VendorOrderID'];
+            }
+            $data['validFrom'] = $this->tssDate($tss['CertificateStartDate'] ?? '');
+            $data['validTill'] = $this->tssDate($tss['CertificateEndDate'] ?? '');
+            if($data['orderedAt'] === '' || strpos($data['orderedAt'], '0000-00-00') === 0)
+            {
+                $data['orderedAt'] = $this->tssDate($tss['PurchaseDate'] ?? '');
+            }
+
+            $name = trim((string)($tss['Organization'] ?? '')) ?: trim((string)($tss['AdminContact']['OrganizationName'] ?? ''));
+            if($name !== '')
+            {
+                $data['organization'] = $name;
+            }
+            $admin = (array)($tss['AdminContact'] ?? []);
+            $data['contacts'] = [
+                'organization'  => array_filter([
+                    'name'           => $data['organization'],
+                    'phone'          => (string)($tss['OrganizationPhone'] ?? ''),
+                    'address_line_1' => (string)($tss['OrganizationAddress'] ?? ''),
+                    'city'           => (string)($tss['Locality'] ?? ''),
+                    'region'         => (string)($tss['State'] ?? ''),
+                    'postal_code'    => (string)($tss['OrganizationPostalcode'] ?? ''),
+                    'country'        => (string)($tss['Country'] ?? ''),
+                ], 'strlen'),
+                'administrator' => array_filter([
+                    'title'      => (string)($admin['Title'] ?? ''),
+                    'first_name' => (string)($admin['FirstName'] ?? ''),
+                    'last_name'  => (string)($admin['LastName'] ?? ''),
+                    'email'      => (string)($admin['Email'] ?? ''),
+                    'phone'      => (string)($admin['Phone'] ?? ''),
+                ], 'strlen'),
+            ];
+        }
+        else
+        {
+            $rec['warnings'][] = 'TheSSLStore order status could not be read; the state comes from the legacy tables (the first refresh corrects it)';
+            $status         = $this->normalizeStatus((string)($od['ssl_status'] ?? ''), (string)$order['status']);
+            $data['status'] = in_array($status, ['active', 'cancelled', 'expired'], true) ? $status : 'processing';
+        }
+
+        if($data['status'] === 'incomplete')
+        {
+            $rec['preordered'] = true;
+            $rec['warnings'][] = 'HackerGuardian PCI order ' . $remoteId . ' was not completed by the client on TheSSLStore\'s page'
+                . (empty($data['enrollmentLink']) ? '' : '; the client area shows the link');
+        }
+        // the login is only in the answer to the order the legacy module placed: the client keeps the one received then
+        $rec['warnings'][] = 'HackerGuardian PCI scan account ' . $remoteId . ' is taken over unchanged; its login is not known to the module (the client signs in with the login received when the account was created)';
+
+        $rec['remote_id']      = $remoteId;
+        $rec['request_status'] = $data['status'];
+        $rec['target_status']  = $data['status'] === 'active' ? 'Completed'
+            : (in_array($data['status'], ['cancelled', 'rejected', 'refunded'], true) ? 'Cancelled' : ($data['status'] === 'expired' ? 'Expired' : self::STATUS_SUBMITTED));
+        $rec['pci']    = $data;
+        $rec['prices'] = [
+            'api_price'   => (float)($od['purchase_amt'] ?? 0),
+            'whmcs_price' => (float)$svc['amount'],
+            'invoiceid'   => (int)($od['invoice_id'] ?? 0),
+        ];
 
         return $rec;
     }

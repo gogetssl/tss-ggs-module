@@ -34,10 +34,17 @@
                 {if $pciStatus == 'active'}{$text->t('pciInfoActive')}
                 {elseif $pciTone == 'wait'}{$text->t('pciInfoPending')}
                 {elseif $pciTone == 'off'}{$text->t('smimeInfoClosed')}
+                {elseif $pciEnrollmentLink}{$text->t('pciInfoFinishOrder')}
                 {else}{$text->t('smimeInfoContactSupport')}{/if}
             </p>
             <div class="tssggs-actions">
-                {if $pciLogin}
+                {if $pciEnrollmentLink}
+                    <a class="tssggs-btn tssggs-btn--primary" href="{$pciEnrollmentLink|escape}" target="_blank" rel="noopener">
+                        <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                        {$text->t('pciFinishOrder')}
+                    </a>
+                {/if}
+                {if $pciLogin || ($pciMigrated && $pciStatus == 'active')}
                     <a class="tssggs-btn tssggs-btn--primary" href="{$pciLoginUrl|escape}" target="_blank" rel="noopener">
                         <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
                         {$text->t('pciOpenControlCentre')}
@@ -68,6 +75,11 @@
                 <dd><code class="tssggs-mono" id="tssggs-pci-pass" data-secret="{$pciLogin.password|escape:'htmlall'}">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</code>
                     <button type="button" class="tssggs-btn tssggs-btn--sm" id="tssggs-pci-show">{$text->t('pciShow')}</button>
                     <button type="button" class="tssggs-btn tssggs-btn--sm" data-tssggs-copy="#tssggs-pci-pass">{$text->t('pciCopy')}</button></dd>
+            </dl>
+        {elseif $pciMigrated}
+            <div class="tssggs-form"><p class="tssggs-note tssggs-note--plain">{$text->t('pciLoginMigrated')}</p></div>
+            <dl class="tssggs-dl">
+                <dt>{$text->t('pciLoginPage')}</dt><dd><a href="{$pciLoginUrl|escape}" target="_blank" rel="noopener">{$pciLoginUrl|escape}</a></dd>
             </dl>
         {else}
             <div class="tssggs-form"><p class="tssggs-note tssggs-note--plain">{$text->t('pciNoLogin')}</p></div>
