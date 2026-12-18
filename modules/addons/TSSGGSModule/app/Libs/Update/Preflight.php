@@ -77,7 +77,7 @@ class Preflight
             $health = Health::ping();
             $add('loopback', $health === true, $health === true
                 ? (Health::$via === 'cli' ? 'checked by a separate command-line PHP (the web server blocks the check)' : '')
-                : 'the server can not reach its own WHMCS address (' . $health . '): the new version could not be checked before it is kept');
+                : self::loopbackProblem((string)$health));
             // what counts is the web server's OPcache, which a command-line run does not see
             if($health === true && Health::$via === 'web' && isset(Health::$lastAnswer['opcache_ok']))
             {
@@ -99,6 +99,26 @@ class Preflight
         $add('changes', !$changed, $changed ? count($changed) . ' file(s) changed by hand, e.g. ' . implode(', ', array_slice($changed, 0, 3)) . ' - they will be replaced' : '', false);
 
         return $checks;
+    }
+
+    /**
+     * Why the web check failed and what to do. The check opens one file of this module through the WHMCS address
+     * (System URL), from the server itself; it answers only to a one-time code, so it is safe to let through.
+     */
+    protected static function loopbackProblem(string $health): string
+    {
+        $url = Health::url();
+        if(preg_match('/^HTTP (401|403)\b/', $health))
+        {
+            return 'the server opens ' . $url . ' to check the new version before it is kept, and that request is refused (' . $health
+                . '): the site asks for a password or a firewall / bot check blocks the server\'s own request. Let this one file through'
+                . ' without a password for requests from this server; the admin area can stay protected. The file answers only to a'
+                . ' one-time code made by the update. Until then, update from the command line (below).';
+        }
+
+        return 'the server opens ' . $url . ' to check the new version before it is kept, and gets no answer (' . $health
+            . '). Check that the server reaches its own WHMCS address (System URL in General Settings): firewall, bot check, DNS.'
+            . ' Until then, update from the command line (below).';
     }
 
     /** Whether PHP here may swap the module folders at all (for the rollback, which needs no release) */
