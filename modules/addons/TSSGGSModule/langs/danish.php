@@ -667,7 +667,7 @@ $_LANG['admin.products.index.products_container.productsInfo'] = 'Vælg et produ
 $_LANG['admin.configuration.content.step5.productsInfo']       = 'Vælg et produkt og klik på knappen Importer for at importere det.';
 $_LANG['admin.configuration.content.step5.migrationInfo'] = 'Skifter du fra det gamle modul? Dine eksisterende produkter flyttes uændret med migreringen, med priser, grupper og ordrer. Importer kun de certifikater, du ikke sælger endnu.';
 $_LANG['admin.configuration.content.step5.pending_title'] = 'Produkter er ikke importeret endnu';
-$_LANG['admin.configuration.content.step5.pending_text'] = ':count valgte produkter er ikke importeret endnu. Importer dem nu, med en produktgruppe og priser, eller fortsæt uden dem.';
+$_LANG['admin.configuration.content.step5.pending_text'] = 'Valgte produkter, der ikke er importeret endnu: :count. Importer dem nu, med en produktgruppe og priser, eller fortsæt uden dem.';
 $_LANG['admin.configuration.content.step5.pending_import'] = 'Importer dem';
 $_LANG['admin.configuration.content.step5.pending_skip'] = 'Fortsæt uden import';
 

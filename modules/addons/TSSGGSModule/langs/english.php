@@ -696,7 +696,7 @@ $_LANG['admin.products.about_cancel'] = 'Sends a cancellation request at the end
 $_LANG['admin.configuration.content.step5.productsInfo']       = 'To import a product, please select it and click the Import button.';
 $_LANG['admin.configuration.content.step5.migrationInfo'] = 'Moving from the old module? Your existing products move with the migration as they are, with their prices, groups and orders. Import only the certificates you do not sell yet.';
 $_LANG['admin.configuration.content.step5.pending_title'] = 'Products not imported yet';
-$_LANG['admin.configuration.content.step5.pending_text'] = ':count selected products are not imported yet. Import them now, with a product group and prices, or continue without them.';
+$_LANG['admin.configuration.content.step5.pending_text'] = 'Products selected but not imported yet: :count. Import them now, with a product group and prices, or continue without them.';
 $_LANG['admin.configuration.content.step5.pending_import'] = 'Import them';
 $_LANG['admin.configuration.content.step5.pending_skip'] = 'Continue without importing';
 

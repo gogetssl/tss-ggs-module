@@ -665,7 +665,7 @@ $_LANG['admin.products.index.products_container.productsInfo'] = 'Um ein Produkt
 $_LANG['admin.configuration.content.step5.productsInfo'] = 'Um ein Produkt zu importieren, wählen Sie es aus und klicken Sie auf die Schaltfläche Importieren.';
 $_LANG['admin.configuration.content.step5.migrationInfo'] = 'Sie wechseln vom alten Modul? Ihre vorhandenen Produkte werden bei der Migration unverändert übernommen, mit Preisen, Gruppen und Bestellungen. Importieren Sie nur die Zertifikate, die Sie noch nicht verkaufen.';
 $_LANG['admin.configuration.content.step5.pending_title'] = 'Produkte noch nicht importiert';
-$_LANG['admin.configuration.content.step5.pending_text'] = ':count ausgewählte Produkte sind noch nicht importiert. Importieren Sie sie jetzt, mit Produktgruppe und Preisen, oder fahren Sie ohne sie fort.';
+$_LANG['admin.configuration.content.step5.pending_text'] = 'Ausgewählte, noch nicht importierte Produkte: :count. Importieren Sie sie jetzt, mit Produktgruppe und Preisen, oder fahren Sie ohne sie fort.';
 $_LANG['admin.configuration.content.step5.pending_import'] = 'Jetzt importieren';
 $_LANG['admin.configuration.content.step5.pending_skip'] = 'Ohne Import fortfahren';
 

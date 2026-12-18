@@ -18,7 +18,7 @@ function moduleMigrationRunner(config) {
         progress: config.progress,
         error: config.progress.error || '',
         running: false,
-        // the run ended while this page was open: its result is on the page after a reload
+        // the run ended while this page was open: the page reloads itself to show the result
         justFinished: false,
 
         // index of the step the run is at; 5 = all done, -1 = stopped (failed or rolled back)
@@ -62,6 +62,9 @@ function moduleMigrationRunner(config) {
                     if (data.progress.finished) {
                         self.running = false;
                         self.justFinished = true;
+                        // the result (and in the wizard the Continue button) comes with the page: load it by
+                        // itself, the "Reload" link stays for a browser that does not
+                        setTimeout(function () { window.location.reload(); }, 1500);
                         return;
                     }
                     setTimeout(function () { self.step(); }, 400);
