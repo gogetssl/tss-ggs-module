@@ -1,6 +1,7 @@
 {*
     The blocks of the Migration page ($blocks from App\Libs\Setup\MigrationScreen): a run (run.tpl), a legacy module
-    (source.tpl), "nothing found", and in the wizard ($wizard) "done, continue" / "later".
+    (source.tpl), the earlier runs folded together (history), "nothing found", and in the wizard ($wizard) "done,
+    continue" / "later".
     $error: what the last action said when it failed. Texts: admin.migration.*
 *}
 {if $error !== ''}
@@ -11,6 +12,13 @@
         {include file='admin/migration/run.tpl' run=$block}
     {elseif $block.kind === 'source'}
         {include file='admin/migration/source.tpl' src=$block}
+    {elseif $block.kind === 'history'}
+        <details class="tssggs-mig tssggs-mig__fold tssggs-mig__history">
+            <summary>{$block.title}</summary>
+            {foreach $block.runs as $earlier}
+                {include file='admin/migration/run.tpl' run=$earlier}
+            {/foreach}
+        </details>
     {elseif $block.kind === 'none'}
         <div class="mod-box">
             <div class="mod-box-head">

@@ -4,6 +4,9 @@
  * ({ status, percent, jobs: { done, skipped, failed, pending }, finished, error }). A short pause between the
  * batches keeps the admin session and the server responsive. Leaving the page stops the loop; the run goes on
  * when the page is opened again.
+ * The five steps of the run (pause, back up, move, switch and check, old module off) are marked done / current /
+ * waiting from the run's status: "preparing" covers the pause and the backups, "running" the services, "switching"
+ * the switch, the check and the old module's switch-off.
  */
 function moduleMigrationRunner(config) {
     'use strict';
@@ -17,6 +20,20 @@ function moduleMigrationRunner(config) {
         running: false,
         // the run ended while this page was open: its result is on the page after a reload
         justFinished: false,
+
+        // index of the step the run is at; 5 = all done, -1 = stopped (failed or rolled back)
+        currentStep: function () {
+            var at = { preparing: 1, running: 2, switching: 3, completed: 5 };
+            return Object.prototype.hasOwnProperty.call(at, this.progress.status) ? at[this.progress.status] : -1;
+        },
+
+        stepState: function (index) {
+            var current = this.currentStep();
+            if (current < 0) {
+                return 'off';
+            }
+            return index < current ? 'done' : (index === current ? 'current' : 'todo');
+        },
 
         init: function () {
             if (!this.progress.finished) {

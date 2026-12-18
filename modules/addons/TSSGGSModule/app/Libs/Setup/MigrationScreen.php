@@ -58,21 +58,46 @@ class MigrationScreen
         {
             $blocks[] = ['kind' => 'none'];
         }
+        // a legacy module with nothing left to move comes after the run that moved it (its result and rollback first)
+        $moved = [];
         foreach($found as $source => $info)
         {
             if(!$active || $active['source'] !== $source)
             {
-                $blocks[] = $this->source($source, $info);
+                $block = $this->source($source, $info);
+                if($block['state'] === 'nothing')
+                {
+                    $moved[] = $block;
+                }
+                else
+                {
+                    $blocks[] = $block;
+                }
             }
         }
 
         Store::createTables();
+        // a run that can still be rolled back stays open; the others (rolled back, backups gone) are folded together
+        $earlier = [];
         foreach(Capsule::table(Store::runsTable())->where('status', '<>', Store::RUN_DRY_RUN)->orderBy('id', 'desc')->limit(5)->get() as $row)
         {
             if(!$active || (int)$active['id'] !== (int)$row->id)
             {
-                $blocks[] = $this->run((array)Store::getRun((int)$row->id), false);
+                $run = $this->run((array)Store::getRun((int)$row->id), false);
+                if($run['canRollback'] || $run['errorReport'])
+                {
+                    $blocks[] = $run;
+                }
+                else
+                {
+                    $earlier[] = $run;
+                }
             }
+        }
+        $blocks = array_merge($blocks, $moved);
+        if($earlier)
+        {
+            $blocks[] = ['kind' => 'history', 'title' => $this->t('history_title', ['n' => count($earlier)]), 'runs' => $earlier];
         }
 
         return $blocks;
@@ -136,6 +161,8 @@ class MigrationScreen
             'unsupported' => '',
             'others'      => '',
             'credentials' => $this->t('credentials_' . Credentials::state($source)),
+            // no credentials anywhere: the run cannot reach the vendor, so this is said next to the Start button
+            'credentialsMissing' => Credentials::state($source) === Credentials::STATE_MISSING,
             'choice'      => $choice ? $this->t('choice_' . $choice) : $this->t('choice_none'),
             // nothing | start | old (the legacy module's version is too old to migrate)
             'state'       => 'old',
@@ -143,6 +170,16 @@ class MigrationScreen
             'quiet'       => '',
             'quietTitle'  => '',
             'mapTitle'    => '',
+            // the start panel and the steps it explains
+            'heroTitle'   => $this->t('hero_title', ['module' => Edition::name()]),
+            'heroFrom'    => $this->t('hero_from', ['legacy' => $info['label'] . ($info['version'] ? ' ' . $info['version'] : ''), 'services' => (int)($c['services']['Active'] ?? 0),
+                                                     'subscriptions' => (int)$c['acme'] + (int)$c['ais'], 'autoinstall' => (int)$c['autoinstall']]),
+            'heroPromise' => $this->t('hero_promise', ['days' => Store::BACKUP_RETENTION_DAYS]),
+            // only the TheSSLStore module keeps AutoInstall private keys in the cPanel account (Engine::fetchCpanelKey)
+            'hasKeys'     => $source === 'tss' && (int)$c['autoinstall'] > 0,
+            'steps'       => $this->steps($source === 'tss' && (int)$c['autoinstall'] > 0, true),
+            'safe'        => [$this->t('safe_1'), $this->t('safe_2'), $this->t('safe_3')],
+            'undo'        => [$this->t('undo_1'), $this->t('undo_2', ['days' => Store::BACKUP_RETENTION_DAYS]), $this->t('undo_3')],
         ];
 
         $unsupported = array_filter((array)$c['unsupported']);
@@ -162,7 +199,8 @@ class MigrationScreen
         if((int)$c['products']['total'] === 0 && array_sum(array_map('intval', (array)$c['services'])) === 0)
         {
             // everything was moved by an earlier run
-            $block['state'] = 'nothing';
+            $block['state']     = 'nothing';
+            $block['heroTitle'] = $this->t('hero_done_title', ['module' => Edition::name()]);
         }
         elseif($info['support']['supported'])
         {
@@ -265,6 +303,8 @@ class MigrationScreen
             'hasBackups'   => (bool)$run['backup_prefix'],
             'backupsUntil' => $this->t('backups_until', ['date' => (string)$run['backup_expires_at']]),
             'canRollback'  => $run['backup_prefix'] && (in_array($run['status'], [Store::RUN_COMPLETED, Store::RUN_FAILED], true) || $status['stale']),
+            'steps'        => $this->steps($run['source'] === 'tss' && !empty($run['options']['fetch_cpanel_keys']),
+                                           !isset($run['options']['deactivate_legacy']) || !empty($run['options']['deactivate_legacy'])),
         ];
 
         // what the check after the run said, and the legacy addon's switch-off, no longer hold once it is rolled back
@@ -303,6 +343,25 @@ class MigrationScreen
         }
 
         return $block;
+    }
+
+    /**
+     * What a run does, in the order it does it (Engine::start, runBatch, switchPhase). The runner marks each one
+     * done / current / waiting from the run's status (resources/assets/js/pages/migration.js).
+     */
+    protected function steps(bool $keys, bool $deactivate): array
+    {
+        $days = Store::BACKUP_RETENTION_DAYS;
+
+        return [
+            ['icon' => 'lock-outline', 'title' => $this->t('step_pause'), 'text' => $this->t('step_pause_text')],
+            ['icon' => 'database-arrow-right', 'title' => $this->t('step_backup'), 'text' => $this->t('step_backup_text', ['days' => $days])],
+            ['icon' => 'import', 'title' => $this->t('step_move'), 'text' => $this->t($keys ? 'step_move_text_keys' : 'step_move_text')],
+            ['icon' => 'format-list-checks', 'title' => $this->t('step_switch'), 'text' => $this->t('step_switch_text')],
+            $deactivate
+                ? ['icon' => 'power-plug-off-outline', 'title' => $this->t('step_off'), 'text' => $this->t('step_off_text')]
+                : ['icon' => 'power-plug-outline', 'title' => $this->t('step_keep'), 'text' => $this->t('step_keep_text')],
+        ];
     }
 
     /** "Active 12 · Pending 3" */

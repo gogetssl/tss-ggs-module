@@ -120,6 +120,115 @@
     .tssggs-legacy__choice { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ---- migration page, reseller layout (templates admin/migration: source.tpl, run.tpl, blocks.tpl) ----
+ * The start panel on top, the five steps of a run as a row of dots joined by a line (lit up while a run goes),
+ * two short panels, and the numbers and earlier runs folded. Same tokens as above; .tssggs-mig is the root, so the
+ * wizard's migration step gets the same look. */
+.tssggs-mig {
+    --tw-primary: #007136;
+    --tw-primary-soft: #e4f8e8;
+    --tw-fg: #020618;
+    --tw-muted: #62748e;
+    --tw-surface: #ffffff;
+    --tw-surface-alt: #f8fafc;
+    --tw-border: #e2e8f0;
+    --tw-danger: #e7000b;
+    --tw-danger-soft: #fef2f2;
+    --tw-warning: #a65f00;
+    --tw-warning-soft: #fef6e7;
+}
+form.tssggs-mig { display: block; margin: 0 0 20px; padding: 22px 24px; border: 1px solid var(--tw-border); border-radius: 12px; background: var(--tw-surface); }
+
+.tssggs-mig__hero-head { display: flex; gap: 16px; align-items: flex-start; }
+.tssggs-mig__badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--tw-primary-soft); color: var(--tw-primary); }
+#mod-root .tssggs-mig__badge .tssggs-ico { width: 24px; height: 24px; }
+.tssggs-mig__hero-text { min-width: 0; }
+#mod-root .tssggs-mig__title { margin: 2px 0 4px !important; font-size: 20px !important; line-height: 1.3 !important; font-weight: 600; color: var(--tw-fg); }
+.tssggs-mig__from { margin: 0; font-size: 14px; color: var(--tw-muted); }
+.tssggs-mig__promise { margin: 8px 0 0; max-width: 72ch; font-size: 14px; line-height: 1.55; color: var(--tw-fg); }
+
+.tssggs-mig__gate {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 16px 0 0; padding: 10px 14px;
+    border: 1px solid rgba(166,95,0,.3); border-radius: 8px; background: var(--tw-warning-soft); color: var(--tw-warning) !important; font-size: 14px; text-decoration: none !important;
+}
+.tssggs-mig__gate u { margin-left: auto; font-weight: 600; }
+
+.tssggs-mig__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 18px; }
+#mod-root .tssggs-mig .tssggs-mig__start { padding: 10px 26px; font-size: 15px; font-weight: 600; background: var(--tw-primary); border-color: var(--tw-primary); color: #fff; }
+.tssggs-mig__actions .mod-btn { display: inline-flex; align-items: center; gap: 6px; }
+
+.tssggs-mig__more { position: relative; margin-left: auto; }
+#mod-root .tssggs-mig__more > summary { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; list-style: none; cursor: pointer; padding: 8px 4px; font-size: 13px; color: var(--tw-muted); }
+.tssggs-mig__more > summary::-webkit-details-marker { display: none; }
+.tssggs-mig__more[open] > summary { color: var(--tw-fg); }
+.tssggs-mig__menu {
+    position: absolute; right: 0; z-index: 20; width: 340px; margin-top: 4px; padding: 6px;
+    border: 1px solid var(--tw-border); border-radius: 10px; background: var(--tw-surface); box-shadow: 0 8px 24px rgba(2,6,24,.12);
+}
+.tssggs-mig__menu button { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+.tssggs-mig__menu button:hover, .tssggs-mig__menu button:focus-visible { background: var(--tw-surface-alt); }
+.tssggs-mig__menu b { display: block; font-size: 13px; font-weight: 600; color: var(--tw-fg); }
+.tssggs-mig__menu span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; color: var(--tw-muted); }
+
+.tssggs-mig__section { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--tw-border); }
+#mod-root .tssggs-mig__heading { display: flex; align-items: center; gap: 6px; margin: 0 0 14px !important; font-size: 14px !important; font-weight: 600; color: var(--tw-fg); }
+
+/* the five steps: dots joined by a line; done = filled, current = ringed, todo = grey, off = run stopped */
+.tssggs-mig__steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.tssggs-mig__steps li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; min-width: 0; }
+.tssggs-mig__steps li + li::before { content: ''; position: absolute; top: 22px; right: calc(50% + 28px); width: calc(100% - 44px); height: 2px; background: var(--tw-border); }
+.tssggs-mig__dot { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 4px; border: 2px solid var(--tw-border); border-radius: 50%; background: var(--tw-surface-alt); color: var(--tw-muted); }
+#mod-root .tssggs-mig__dot .tssggs-ico { width: 22px; height: 22px; }
+.tssggs-mig__steps b { font-size: 13px; font-weight: 600; color: var(--tw-fg); }
+.tssggs-mig__steps li > span:last-child { font-size: 12px; line-height: 1.45; color: var(--tw-muted); }
+/* before a run (source.tpl) the dots wear the brand colour: they explain, they are not a state */
+.tssggs-mig__steps:not(.is-live) .tssggs-mig__dot { border-color: rgba(0,113,54,.25); background: var(--tw-primary-soft); color: var(--tw-primary); }
+.tssggs-mig__steps.is-live { margin: 4px 0 20px; }
+.tssggs-mig__steps li.is-done .tssggs-mig__dot { border-color: var(--tw-primary); background: var(--tw-primary); color: #fff; }
+.tssggs-mig__steps li.is-done + li::before, .tssggs-mig__steps li.is-done + li.is-current::before { background: var(--tw-primary); }
+.tssggs-mig__steps li.is-current .tssggs-mig__dot { border-color: var(--tw-primary); background: var(--tw-surface); color: var(--tw-primary); box-shadow: 0 0 0 4px var(--tw-primary-soft); }
+.tssggs-mig__steps li.is-off { opacity: .55; }
+
+.tssggs-mig__panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+.tssggs-mig__panel { padding: 14px 16px; border-radius: 10px; background: var(--tw-surface-alt); border: 1px solid var(--tw-border); }
+#mod-root .tssggs-mig__panel .tssggs-mig__heading { margin-bottom: 8px !important; }
+.tssggs-mig__panel ul { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; }
+.tssggs-mig__panel li { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; }
+.tssggs-mig__panel li .tssggs-ico { flex: none; margin-top: 2px; color: var(--tw-primary); }
+
+.tssggs-mig__fold { margin-top: 22px; border-top: 1px solid var(--tw-border); }
+#mod-root .tssggs-mig .tssggs-details > summary { display: flex; align-items: center; gap: 6px; list-style: none; }
+.tssggs-mig .tssggs-details > summary::-webkit-details-marker { display: none; }
+.tssggs-mig .tssggs-details > summary::before { content: ''; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); margin-right: 2px; }
+.tssggs-mig .tssggs-details[open] > summary::before { transform: rotate(45deg); }
+#mod-root .tssggs-mig__fold > summary { display: flex; align-items: center; gap: 6px; padding: 14px 0 0; list-style: none; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--tw-muted); }
+.tssggs-mig__fold > summary::-webkit-details-marker { display: none; }
+/* the arrow: a chevron drawn with borders, turned down when open */
+.tssggs-mig__fold > summary::before { content: ''; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); margin-right: 2px; }
+.tssggs-mig__fold[open] > summary::before { transform: rotate(45deg); }
+.tssggs-mig__more[open] > summary .tssggs-ico { transform: rotate(180deg); }
+.tssggs-mig__fold[open] > summary { margin-bottom: 10px; color: var(--tw-fg); }
+details.tssggs-mig__history { margin: 6px 0 20px; padding: 0 4px; border-top: 0; }
+details.tssggs-mig__history > summary { padding: 4px 0; }
+details.tssggs-mig__history[open] > summary { margin-bottom: 12px; }
+
+.tssggs-mig__cron p { margin: 8px 0 4px; }
+.tssggs-mig__cron pre { margin: 4px 0; padding: 8px 10px; background: var(--tw-surface); border: 1px solid var(--tw-border); border-radius: 6px; font-size: 12px; overflow-x: auto; }
+
+@media (max-width: 767px) {
+    form.tssggs-mig { padding: 18px 16px; }
+    .tssggs-mig__steps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .tssggs-mig__steps li { flex-direction: row; flex-wrap: wrap; align-items: center; text-align: left; column-gap: 12px; }
+    .tssggs-mig__steps li > span:last-child { flex-basis: 100%; padding-left: 56px; margin-top: -8px; }
+    .tssggs-mig__steps li + li::before { display: none; }
+    .tssggs-mig__panels { grid-template-columns: minmax(0, 1fr); }
+    .tssggs-mig__more { margin-left: 0; }
+    .tssggs-mig__menu { left: 0; right: auto; width: min(340px, 86vw); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .tssggs-mig__steps.is-live .tssggs-mig__dot { transition: background .3s, border-color .3s, color .3s; }
+}
+
 /* ---- emails page ---- */
 .tssggs-emails .em-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 900px) { .tssggs-emails .em-layout { grid-template-columns: 1fr; } }
