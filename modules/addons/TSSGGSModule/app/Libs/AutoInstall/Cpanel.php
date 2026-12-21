@@ -209,12 +209,22 @@ class Cpanel
 
     protected function setSessionDetails($decodedResponse)
     {
-        $sessionUrl = $decodedResponse['data']['url'];
+        $sessionUrl = (string)$decodedResponse['data']['url'];
+        // the session URL comes from WHM's answer: a WHM reached over https never hands the session to plain http
+        if(!preg_match('~^https?://~i', $sessionUrl) || (!empty($this->service['ssl']) && stripos($sessionUrl, 'https://') !== 0))
+        {
+            throw new \Exception('cPanel session could not be created for ' . $this->service['hostname'] . ': WHM answered with an unexpected session address');
+        }
         if(!$this->cookieJar)
         {
             $this->cookieJar = tempnam(sys_get_temp_dir(), 'tssggs_cp');
         }
-        curl_setopt($this->ch, CURLOPT_HTTPHEADER, []);
+        // a new connection for the session: the WHM login (password or API token) stays on the WHM request only
+        $this->closeConnection();
+        $this->ch = curl_init();
+        curl_setopt($this->ch, CURLOPT_SSL_VERIFYPEER, $this->verifyTls());
+        curl_setopt($this->ch, CURLOPT_SSL_VERIFYHOST, $this->verifyTls() ? 2 : 0);
+        curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($this->ch, CURLOPT_COOKIESESSION, true);
         curl_setopt($this->ch, CURLOPT_COOKIEJAR, $this->cookieJar);
         curl_setopt($this->ch, CURLOPT_COOKIEFILE, $this->cookieJar);
@@ -681,8 +691,19 @@ class Cpanel
         return true;
     }
 
+    /** a file of the domain validation folder: [name].txt directly in .../.well-known/pki-validation/ */
+    public static function isValidationFile($dir, $file)
+    {
+        return (bool)preg_match('~/\.well-known/pki-validation/$~', (string)$dir) && strpos((string)$dir, '..') === false
+            && (bool)preg_match('/^[A-Za-z0-9_-]{1,128}\.txt$/', (string)$file);
+    }
+
     public function saveFile($username, $file, $dir, $content)
     {
+        if(!self::isValidationFile($dir, $file))
+        {
+            throw new \Exception('Refused to write ' . $file . ': only a validation file (name.txt) in .well-known/pki-validation is written');
+        }
         $this->initiateConnection($username);
 
         $requestLog = ['dir' => $dir, 'file' => $file, 'content' => $content];
@@ -707,7 +728,8 @@ class Cpanel
                 || stripos($error, 'already') !== false
                 || stripos($error, 'create') !== false;
 
-            if($isExistsError)
+            // only a validation file is removed, never another path the vendor's answer might name
+            if($isExistsError && self::isValidationFile($dir, $file))
             {
                 $this->exec("delete_files", "/execute/Fileman/", [
                     'files' => json_encode([$dir . $file]),

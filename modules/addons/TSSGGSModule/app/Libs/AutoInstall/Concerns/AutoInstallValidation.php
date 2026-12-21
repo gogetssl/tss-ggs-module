@@ -187,6 +187,18 @@ trait AutoInstallValidation
             $name .= '.' . $baseDomain;
         }
 
+        // the record is created in the client's DNS zone from the vendor's answer: only a validation record -
+        // CNAME on a "_" label, TXT on the domain itself or on a "_" label, a plain host name / short text as value
+        $label = strcasecmp($name, $baseDomain) === 0 ? '' : substr($name, 0, -strlen('.' . $baseDomain));
+        if(!preg_match('/^[A-Za-z0-9._-]{1,253}$/', $name) || ($type === 'CNAME' ? strpos($label, '_') !== 0 : ($label !== '' && strpos($label, '_') !== 0)))
+        {
+            return null;
+        }
+        if($type === 'CNAME' ? !preg_match('/^[A-Za-z0-9._-]{1,253}$/', $value) : (strlen($value) > 255 || preg_match('/[^\x20-\x7E]|"/', $value)))
+        {
+            return null;
+        }
+
         return ['name' => $name . '.', 'type' => $type, 'value' => $value];
     }
 
@@ -343,11 +355,19 @@ trait AutoInstallValidation
             }
 
             $name     = $domain['name'];
-            $fileName = $domain['validation']['file_name'];
+            $fileName = (string)$domain['validation']['file_name'];
             $content  = isset($domain['validation']['value']) ? $domain['validation']['value'] : '';
             if(is_array($content))
             {
                 $content = implode("\n", $content);
+            }
+            $content = (string)$content;
+            // the vendor's answer is written into the client's web space: a plain file name and short text only
+            if(!preg_match('/^[A-Za-z0-9_-]{1,128}\.txt$/', $fileName) || strlen($content) > 4096 || preg_match('/[^\x09\x0A\x0D\x20-\x7E]/', $content))
+            {
+                self::log($clientId, $serviceId, 'error', '[Validate] The validation file for domain ' . $name . ' was not uploaded: its name or content is not a plain validation file - upload it by hand');
+                $failures[$name] = self::MAX_UPLOAD_ATTEMPTS;
+                continue;
             }
 
             if(in_array($name, $uploaded) || (isset($failures[$name]) && $failures[$name] >= self::MAX_UPLOAD_ATTEMPTS))
