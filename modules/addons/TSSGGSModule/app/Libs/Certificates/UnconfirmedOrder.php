@@ -28,8 +28,18 @@ class UnconfirmedOrder
 {
     const NAME = 'unconfirmedOrder';
 
-    /** POST requests that buy something: /certificates/{category}[/incomplete], /pci, /lei */
-    const CREATE_URI = '~^/(certificates/[a-z0-9-]+(/incomplete)?|pci|lei)$~';
+    /**
+     * Requests that buy something: [method, path pattern, kind]. "order" places a new order, which the status sync can
+     * look for; "change" buys on an order that exists already (more SANs, a LEI renewal, another CodeGuard plan): only
+     * the vendor panel tells whether it went through, so its mark is never removed on its own.
+     */
+    const BUYING = [
+        ['POST', '~^/certificates/[a-z0-9-]+(/incomplete)?$~', 'order'],
+        ['POST', '~^/(pci|lei|code-guard)$~', 'order'],
+        ['POST', '~^/certificates/[a-z0-9-]+/\d+/add-san$~', 'change'],
+        ['POST', '~^/lei/\d+/renew$~', 'change'],
+        ['PUT', '~^/code-guard/\d+/product$~', 'change'],
+    ];
 
     /** seconds after which an order that was not found is taken as not placed */
     const WAIT = 1800;
@@ -49,7 +59,22 @@ class UnconfirmedOrder
     /** the request buys something */
     public static function isCreate(string $method, string $uri): bool
     {
-        return strtoupper($method) === 'POST' && preg_match(self::CREATE_URI, (string)strtok($uri, '?')) === 1;
+        return self::kindOf($method, $uri) !== null;
+    }
+
+    /** @return string|null "order" / "change" (BUYING), null for a request that buys nothing */
+    public static function kindOf(string $method, string $uri): ?string
+    {
+        $path = (string)strtok($uri, '?');
+        foreach(self::BUYING as list($verb, $pattern, $kind))
+        {
+            if(strtoupper($method) === $verb && preg_match($pattern, $path) === 1)
+            {
+                return $kind;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -90,14 +115,17 @@ class UnconfirmedOrder
         return ['id' => (int)$row->id, 'serviceid' => $serviceId, 'at' => strtotime((string)$row->created_at) ?: time()] + $data + ['found' => []];
     }
 
-    /** remembers an order request that got no answer */
-    public static function record(int $serviceId, string $vendor, bool $sandbox, string $uri, array $payload): void
+    /**
+     * Remembers an order request that got no answer, or whose answer did not name the order ($why says so)
+     */
+    public static function record(int $serviceId, string $vendor, bool $sandbox, string $uri, array $payload, string $method = 'POST', string $why = ''): void
     {
         if($serviceId <= 0)
         {
             return;
         }
-        $path = (string)strtok($uri, '?');
+        $path   = (string)strtok($uri, '?');
+        $change = self::kindOf($method, $path) === 'change';
         preg_match('~^/certificates/([a-z0-9-]+)~', $path, $m);
         $data = [
             'vendor'   => strtolower($vendor),
@@ -108,6 +136,8 @@ class UnconfirmedOrder
             // the order of this request gets a higher item ID than every order already linked
             'floor'    => ($known = self::knownIds()) ? max(array_keys($known)) : 0,
             'found'    => [],
+            // a purchase on an existing order: no new order to look for, the administrator checks it
+            'manual'   => $change,
         ];
         Request::where('serviceid', $serviceId)->where('name', self::NAME)->delete();
         Request::insert([
@@ -117,7 +147,10 @@ class UnconfirmedOrder
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
-        self::event($serviceId, 'error', '[Order] The order request got no answer from the vendor. The order may have been placed: no new order is sent for this service until the status sync finds it (up to ' . (int)(self::WAIT / 60) . ' minutes) or an administrator clears the unconfirmed order.');
+        $what = $why !== '' ? $why : 'got no answer from the vendor';
+        self::event($serviceId, 'error', $change
+            ? '[Order] The purchase request ' . $path . ' ' . $what . '. It may have gone through: check the order in the vendor panel, then clear the unconfirmed order. No new order is sent for this service until then.'
+            : '[Order] The order request ' . $what . '. The order may have been placed: no new order is sent for this service until the status sync finds it (up to ' . (int)(self::WAIT / 60) . ' minutes) or an administrator clears the unconfirmed order.');
     }
 
     /** refuses a new order request while the previous one is unconfirmed */
@@ -196,6 +229,10 @@ class UnconfirmedOrder
         if($pending === null)
         {
             return 'nothing to check';
+        }
+        if(!empty($pending['manual']))
+        {
+            return 'a purchase on an existing order, left to the administrator';
         }
         $api = $apiFor((string)$pending['vendor'], (string)$pending['category']);
         if($api->isSandbox() !== (bool)$pending['sandbox'])

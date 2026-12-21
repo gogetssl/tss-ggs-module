@@ -173,7 +173,8 @@ class SSLStepThree
                 {
                     return ['adopted' => true, 'error' => \TSSGGSModule\App\Libs\Support\ClientText::get('orderCompletedElsewhere', 'The details of this certificate were already submitted with its token (for example by a hosting panel plugin). Reload the page to follow the order.')];
                 }
-                if(!$renewal)
+                // only a refusal the gateway answered with is retried without the renewal, not an error of the module
+                if(!$renewal || !$renewalRefused instanceof \TSSGGSModule\App\Libs\Gateway\GatewayException)
                 {
                     throw $renewalRefused;
                 }
@@ -184,95 +185,106 @@ class SSLStepThree
                 $newOrder = $place($orderParams);
                 \TSSGGSModule\App\Libs\Certificates\CertificateService::event($params['serviceid'], 'info', '[Renewal] The vendor did not take it as a renewal of the previous order (' . $renewalRefused->getMessage() . '): ordered as a new certificate');
             }
-            if($renewal)
-            {
-                \TSSGGSModule\App\Libs\Billing\RenewalPolicy::renewalPlaced((int)$params['serviceid']);
-            }
+            // from here the order exists at the vendor and is paid: the item ID is stored first, everything after it on a
+            // best effort - a failure must never report the order as failed (the client would order a second one); the
+            // order status sync fills in what is missing
             $itemId   = SSLTrustCenterApi::getItemId($newOrder, $incomplete ? $incomplete['item_id'] : null);
-            if(!empty($configProduct['replaced_product_id']))
-            {
-                \TSSGGSModule\App\Libs\Products\ProductReplacement::logOrdered((int)$params['serviceid'], (string)$configProduct['replaced_product_id'], (string)$configProduct['product_id']);
-            }
-            if($incomplete)
-            {
-                \TSSGGSModule\App\Libs\Certificates\IncompleteOrder::markCompleted($params['serviceid']);
-            }
             SSL::where('serviceid', $params['serviceid'])->update(['remoteid' => $itemId]);
-            Service::where('id', $params['serviceid'])->update(['domain' => $commonName]);
-            // the approver addresses of e-mail validation, shown on the client's order page and the admin tab
-            \TSSGGSModule\App\Libs\Certificates\ApproverEmails::replace($params['serviceid'], array_merge([$commonName => $mainMethod], array_column($san, 'validation_method', 'name')));
 
-            // this order's row: the one bought at payment (addOrder, or renewOrder for a renewal on this service) or
-            // the one placed just now
-            $purchaseRow = $incomplete ? Request::currentOrder($params['serviceid'])
-                : Request::where('serviceid', $params['serviceid'])->where('name', $sameRenewal ? 'renewOrder' : 'addOrder')->orderBy('id', 'desc')->first();
-
-            // a completed order was paid at the purchase: its price is on its row already
-            $apiPrice = $incomplete ? (float)($purchaseRow->api_price ?? 0) : \TSSGGSModule\App\Libs\Billing\VendorCost::orderCost($newOrder, $params['serviceid']);
-
-            // the invoice of this order (a renewal has its own), not the first one of the service
-            $invoiceId = 0;
-            $item = InvoiceItem::where('relid', $params['serviceid'])->where('type', 'Hosting')->orderBy('id', 'desc')->first();
-            if(isset($item->invoiceid) && !empty($item->invoiceid))
+            try
             {
-                $invoiceId = $item->invoiceid;
+                if($renewal)
+                {
+                    \TSSGGSModule\App\Libs\Billing\RenewalPolicy::renewalPlaced((int)$params['serviceid']);
+                }
+                if(!empty($configProduct['replaced_product_id']))
+                {
+                    \TSSGGSModule\App\Libs\Products\ProductReplacement::logOrdered((int)$params['serviceid'], (string)$configProduct['replaced_product_id'], (string)$configProduct['product_id']);
+                }
+                if($incomplete)
+                {
+                    \TSSGGSModule\App\Libs\Certificates\IncompleteOrder::markCompleted($params['serviceid']);
+                }
+                Service::where('id', $params['serviceid'])->update(['domain' => $commonName]);
+                // the approver addresses of e-mail validation, shown on the client's order page and the admin tab
+                \TSSGGSModule\App\Libs\Certificates\ApproverEmails::replace($params['serviceid'], array_merge([$commonName => $mainMethod], array_column($san, 'validation_method', 'name')));
+
+                // this order's row: the one bought at payment (addOrder, or renewOrder for a renewal on this service) or
+                // the one placed just now
+                $purchaseRow = $incomplete ? Request::currentOrder($params['serviceid'])
+                    : Request::where('serviceid', $params['serviceid'])->where('name', $sameRenewal ? 'renewOrder' : 'addOrder')->orderBy('id', 'desc')->first();
+
+                // a completed order was paid at the purchase: its price is on its row already
+                $apiPrice = $incomplete ? (float)($purchaseRow->api_price ?? 0) : \TSSGGSModule\App\Libs\Billing\VendorCost::orderCost($newOrder, $params['serviceid']);
+
+                // the invoice of this order (a renewal has its own), not the first one of the service
+                $invoiceId = 0;
+                $item = InvoiceItem::where('relid', $params['serviceid'])->where('type', 'Hosting')->orderBy('id', 'desc')->first();
+                if(isset($item->invoiceid) && !empty($item->invoiceid))
+                {
+                    $invoiceId = $item->invoiceid;
+                }
+                // a product addon's certificate: the client pays the addon, the service itself is free
+                $sellingPrice = (float)$params['model']->amount;
+                $addonBilling = \TSSGGSModule\App\Libs\Certificates\AddonCertificates::billing((int)$params['serviceid']);
+                if($addonBilling)
+                {
+                    $sellingPrice = $addonBilling['amount'];
+                    $invoiceId    = $addonBilling['invoiceid'] ?: $invoiceId;
+                }
+
+                Request::where('id', $purchaseRow ? (int)$purchaseRow->id : 0)->update([
+                    'invoiceid' => $invoiceId,
+                    'api_price' => $apiPrice,
+                    'whmcs_price' => $sellingPrice,
+                    'rate' => $rate,
+                    'diff_price' => $sellingPrice - $apiPrice,
+                    'status' => $newOrder['order']['status']
+                ]);
+
+                // the order is placed (and paid); if the gateway can not show it yet, the answer of the order call stands in
+                // until the order status sync reads it - the client must not see an error for an order that went through
+                $orderData = $api->getOrderOr($itemId, $params['serviceid'], (array)$newOrder);
+
+                $orderFiles = [];
+                $request = ['orderData' => $orderData, 'orderFiles' => $orderFiles];
+
+                Request::updateOrInsert(
+                    ['serviceid' => $params['serviceid'], 'name' => 'certificate'],
+                    [
+                        'request' => \encrypt(json_encode($request)),
+                        'status' => $newOrder['order']['status'],
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]
+                );
+
+                // (the order status sync picks the order up when the vendor reports it; the client's session id is
+                // no longer stored for a task runner that never ran)
+
+                // SANs paid with this order - an upgrade of the SAN options orders only the difference (see SanUpgrade)
+                SanUpgrade::rememberPurchased($params['serviceid'], SanUpgrade::paidQuantities($params));
+
+                CertificateService::event($params['serviceid'], 'success', '[Order] SSL order ' . ($incomplete ? 'completed' : 'placed') . ' for domain: ' . $commonName
+                    . ' (order #' . ($newOrder['order']['id'] ?? ($incomplete['order_id'] ?? '')) . ', ' . (count($san) + 1) . ' domain(s))', $params['userid']);
+
+                // OV / EV: tell the client the certificate authority now verifies the organization
+                \TSSGGSModule\App\Libs\Certificates\OrganizationValidation::notify((int)$params['serviceid'], $itemId, (bool)$renewal);
+
+                // Integrator hook; SSLCenter_StepThree keeps hooks written for the GoGetSSL module working after the migration
+                $hookParams = [
+                    'serviceid'     => $params['serviceid'],
+                    'userid'        => $params['userid'],
+                    'api_ssl_order' => $newOrder,
+                    'order_details' => $orderParams,
+                ];
+                run_hook('TSSGGSModule_OrderPlaced', $hookParams);
+                run_hook('SSLCenter_StepThree', $hookParams);
             }
-            // a product addon's certificate: the client pays the addon, the service itself is free
-            $sellingPrice = (float)$params['model']->amount;
-            $addonBilling = \TSSGGSModule\App\Libs\Certificates\AddonCertificates::billing((int)$params['serviceid']);
-            if($addonBilling)
+            catch(\Throwable $stored)
             {
-                $sellingPrice = $addonBilling['amount'];
-                $invoiceId    = $addonBilling['invoiceid'] ?: $invoiceId;
+                CertificateService::event($params['serviceid'], 'error', '[Order] The order is placed (item ID ' . $itemId . '), but storing its details failed: ' . $stored->getMessage() . ' - the order status sync fills them in');
             }
-
-            Request::where('id', $purchaseRow ? (int)$purchaseRow->id : 0)->update([
-                'invoiceid' => $invoiceId,
-                'api_price' => $apiPrice,
-                'whmcs_price' => $sellingPrice,
-                'rate' => $rate,
-                'diff_price' => $sellingPrice - $apiPrice,
-                'status' => $newOrder['order']['status']
-            ]);
-
-            // the order is placed (and paid); if the gateway can not show it yet, the answer of the order call stands in
-            // until the order status sync reads it - the client must not see an error for an order that went through
-            $orderData = $api->getOrderOr($itemId, $params['serviceid'], (array)$newOrder);
-
-            $orderFiles = [];
-            $request = ['orderData' => $orderData, 'orderFiles' => $orderFiles];
-
-            Request::updateOrInsert(
-                ['serviceid' => $params['serviceid'], 'name' => 'certificate'],
-                [
-                    'request' => \encrypt(json_encode($request)),
-                    'status' => $newOrder['order']['status'],
-                    'created_at' => date('Y-m-d H:i:s'),
-                    'updated_at' => date('Y-m-d H:i:s')
-                ]
-            );
-
-            // (the order status sync picks the order up when the vendor reports it; the client's session id is
-            // no longer stored for a task runner that never ran)
-
-            // SANs paid with this order - an upgrade of the SAN options orders only the difference (see SanUpgrade)
-            SanUpgrade::rememberPurchased($params['serviceid'], SanUpgrade::paidQuantities($params));
-
-            CertificateService::event($params['serviceid'], 'success', '[Order] SSL order ' . ($incomplete ? 'completed' : 'placed') . ' for domain: ' . $commonName
-                . ' (order #' . ($newOrder['order']['id'] ?? ($incomplete['order_id'] ?? '')) . ', ' . (count($san) + 1) . ' domain(s))', $params['userid']);
-
-            // OV / EV: tell the client the certificate authority now verifies the organization
-            \TSSGGSModule\App\Libs\Certificates\OrganizationValidation::notify((int)$params['serviceid'], $itemId, (bool)$renewal);
-
-            // Integrator hook; SSLCenter_StepThree keeps hooks written for the GoGetSSL module working after the migration
-            $hookParams = [
-                'serviceid'     => $params['serviceid'],
-                'userid'        => $params['userid'],
-                'api_ssl_order' => $newOrder,
-                'order_details' => $orderParams,
-            ];
-            run_hook('TSSGGSModule_OrderPlaced', $hookParams);
-            run_hook('SSLCenter_StepThree', $hookParams);
 
         } catch (\Exception $e) {
 

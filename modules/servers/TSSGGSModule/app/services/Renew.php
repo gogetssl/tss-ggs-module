@@ -6,6 +6,8 @@ use TSSGGSModule\Server\app\models\whmcs\Service;
 use TSSGGSModule\Server\app\models\whmcs\SSL;
 use TSSGGSModule\App\Libs\AutoInstall\AutoInstallHelpers;
 use TSSGGSModule\App\Libs\Certificates\CertificateService;
+use TSSGGSModule\App\Libs\Certificates\UnconfirmedOrderException;
+use TSSGGSModule\App\Libs\Gateway\GatewayException;
 use TSSGGSModule\App\Libs\Billing\RenewalPolicy;
 use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
 use TSSGGSModule\App\Models\Request;
@@ -80,6 +82,12 @@ class Renew
                 $this->retire($serviceId, $target);
 
                 return 'success';
+            }
+            catch(UnconfirmedOrderException $e)
+            {
+                // the renewal may be placed (no answer): the client must not be asked for new details, the status sync
+                // looks for the order; the renewal is reported as failed so it is not taken as done
+                throw $e;
             }
             catch(\Throwable $e)
             {
@@ -249,6 +257,12 @@ class Renew
         }
         catch(\Throwable $e)
         {
+            // only a refusal the gateway answered with: without an answer the renewal may be placed already (M-30), and an
+            // error of the module itself is no refusal
+            if(!$e instanceof GatewayException || $e instanceof UnconfirmedOrderException)
+            {
+                throw $e;
+            }
             // the vendor renews an order only inside its renewal window ("This order is not up for renewal" - a renewal
             // paid long before the end): the paid renewal is then ordered as a new certificate with the same details;
             // only the carried-over days are lost. When that is refused too, the caller asks the client for new details.
@@ -256,18 +270,9 @@ class Renew
             $newOrder = $place($requestRenew);
             CertificateService::event($serviceId, 'info', '[Renewal] The vendor did not take it as a renewal of the previous order (' . $e->getMessage() . '): ordered as a new certificate with the same details');
         }
-        $newItemId = SSLTrustCenterApi::getItemId($newOrder, $incomplete ? $incomplete['item_id'] : null);
-        if($replaced !== null)
-        {
-            \TSSGGSModule\App\Libs\Products\ProductReplacement::logOrdered((int)$targetServiceId, $replaced, $replacement);
-        }
-        if($incomplete)
-        {
-            \TSSGGSModule\App\Libs\Certificates\IncompleteOrder::markCompleted($targetServiceId);
-        }
-
         // from here the order exists at the vendor: what follows is stored on a best effort, a failure never reports the
         // renewal as failed (a second attempt would order a second certificate) - the certificates sync fills in the rest
+        $newItemId   = SSLTrustCenterApi::getItemId($newOrder, $incomplete ? $incomplete['item_id'] : null);
         $sameService = (int)$serviceId === (int)$targetServiceId;
         SSL::where('serviceid', $targetServiceId)->update($sameService ? ['remoteid' => $newItemId] : [
             'remoteid'       => $newItemId,
@@ -277,6 +282,14 @@ class Renew
 
         try
         {
+            if($replaced !== null)
+            {
+                \TSSGGSModule\App\Libs\Products\ProductReplacement::logOrdered((int)$targetServiceId, $replaced, $replacement);
+            }
+            if($incomplete)
+            {
+                \TSSGGSModule\App\Libs\Certificates\IncompleteOrder::markCompleted($targetServiceId);
+            }
             if($sameService)
             {
                 // keep the issued certificate: it stays valid (and downloadable) while the renewal waits for validation
@@ -332,7 +345,14 @@ class Renew
         }
 
         // OV / EV: the certificate authority may confirm the organization again
-        \TSSGGSModule\App\Libs\Certificates\OrganizationValidation::notify((int)$targetServiceId, $newItemId, true);
+        try
+        {
+            \TSSGGSModule\App\Libs\Certificates\OrganizationValidation::notify((int)$targetServiceId, $newItemId, true);
+        }
+        catch(\Throwable $exception)
+        {
+            // only the notice is missing
+        }
 
         // AutoInstall: install the renewed certificate (same CSR / private key) + "Renewal Started"; otherwise "Autorenewed" email
         try

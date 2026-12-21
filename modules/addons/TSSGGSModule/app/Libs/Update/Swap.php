@@ -165,7 +165,12 @@ class Swap
         }
         catch(\Throwable $e)
         {
-            self::backward();
+            if(!self::backward())
+            {
+                // the journal stays "swapping": recover.php (and the hooks) keep trying to put the folders back
+                self::writeJournal(['state' => 'swapping', 'from' => $from, 'to' => $to, 'error' => 'repair incomplete: ' . $e->getMessage()]);
+                throw new \RuntimeException($e->getMessage() . ' - and the previous module folders could not all be moved back: run php ' . Workdir::path('recover.php') . ' as the owner of the module files', 0, $e);
+            }
             self::writeJournal(['state' => 'rolled_back', 'from' => $from, 'to' => $to, 'error' => $e->getMessage()]);
             throw $e;
         }
@@ -173,12 +178,15 @@ class Swap
         self::clearOpcache();
     }
 
-    /** Back to the folders in old/ (the new ones return to new/) - whatever point the swap had reached */
+    /**
+     * Back to the folders in old/ (the new ones return to new/) - whatever point the swap had reached
+     * @return bool every live folder is back and nothing is left in old/ (as recover.php checks it)
+     */
     public static function backward()
     {
         // per folder: live missing + old there = stopped between the two renames; both there = swapped;
         // no old = never touched
-        foreach(array_reverse(self::components(), true) as $name => list($live, $old, $new))
+        foreach(array_reverse(static::components(), true) as $name => list($live, $old, $new))
         {
             if(!is_dir($live) && is_dir($old))
             {
@@ -200,6 +208,16 @@ class Swap
             }
         }
         self::clearOpcache();
+
+        foreach(static::components() as list($live, $old))
+        {
+            if(!is_dir($live) || is_dir($old))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public static function commit($from, $to)
@@ -210,9 +228,17 @@ class Swap
         @unlink(Workdir::path('journal.json'));
     }
 
+    /**
+     * @throws \RuntimeException when a folder could not be moved back: old/ and new/ are then kept (one of them holds
+     *                           the only copy of a module folder) and the journal stays "swapping" for recover.php
+     */
     public static function rollBack($from, $to, $error)
     {
-        self::backward();
+        if(!self::backward())
+        {
+            self::writeJournal(['state' => 'swapping', 'from' => $from, 'to' => $to, 'error' => 'repair incomplete: ' . $error]);
+            throw new \RuntimeException('The update failed (' . $error . ') and the previous module folders could not all be moved back: run php ' . Workdir::path('recover.php') . ' as the owner of the module files');
+        }
         self::writeJournal(['state' => 'rolled_back', 'from' => $from, 'to' => $to, 'error' => $error]);
         Workdir::removeTree(Workdir::path('old'));
         Workdir::removeTree(Workdir::path('new'));

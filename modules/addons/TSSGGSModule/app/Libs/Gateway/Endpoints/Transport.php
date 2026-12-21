@@ -148,7 +148,7 @@ trait Transport
             {
                 throw $e;
             }
-            UnconfirmedOrder::record($serviceId, (string)$this->type, $this->isSandbox(), (string)$uri, (array)$postData);
+            UnconfirmedOrder::record($serviceId, (string)$this->type, $this->isSandbox(), (string)$uri, (array)$postData, $method);
 
             throw new UnconfirmedOrderException(UnconfirmedOrder::clientMessage(), $e->getHttpCode(), $e->getGatewayCode(), $e->getGatewayMessage(), $e);
         }

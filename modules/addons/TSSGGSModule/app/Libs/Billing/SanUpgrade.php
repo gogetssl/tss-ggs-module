@@ -157,6 +157,11 @@ class SanUpgrade
             self::saveLedger($serviceId, $ledger);
             self::rememberPurchased($serviceId, $current);
         }
+        catch(\TSSGGSModule\App\Libs\Certificates\UnconfirmedOrderException $e)
+        {
+            // no answer: the SANs may be ordered already - ordering them by hand now could buy them twice
+            GeneralSettings::activity('Additional SANs for service #' . $serviceId . ' were requested, but the vendor did not confirm it - check the order in the vendor panel before ordering them manually');
+        }
         catch(\Throwable $e)
         {
             CertificateService::event($serviceId, 'error', 'Additional SANs could not be ordered: ' . $e->getMessage());

@@ -28,6 +28,23 @@ class UnconfirmedOrderTest extends TestCase
         $this->assertFalse(UnconfirmedOrder::isCreate('POST', '/certificates/tls/123/recheck'));
         $this->assertFalse(UnconfirmedOrder::isCreate('POST', '/orders/5/cancel'));
         $this->assertFalse(UnconfirmedOrder::isCreate('POST', '/lei/7/confirm'));
+        // CodeGuard licence actions that buy nothing
+        $this->assertFalse(UnconfirmedOrder::isCreate('POST', '/code-guard/5/suspend'));
+        $this->assertFalse(UnconfirmedOrder::isCreate('PATCH', '/code-guard/5'));
+        $this->assertFalse(UnconfirmedOrder::isCreate('GET', '/code-guard/5/product'));
+    }
+
+    /** every request that buys something is guarded, also the purchases on an existing order (review finding 3) */
+    public function testPurchaseKinds(): void
+    {
+        $this->assertSame('order', UnconfirmedOrder::kindOf('POST', '/code-guard'));
+        $this->assertSame('order', UnconfirmedOrder::kindOf('POST', '/certificates/tls'));
+        $this->assertSame('order', UnconfirmedOrder::kindOf('POST', '/lei?x=1'));
+        $this->assertSame('change', UnconfirmedOrder::kindOf('POST', '/certificates/tls/123/add-san'));
+        $this->assertSame('change', UnconfirmedOrder::kindOf('POST', '/lei/7/renew'));
+        $this->assertSame('change', UnconfirmedOrder::kindOf('put', '/code-guard/5/product'));
+        $this->assertNull(UnconfirmedOrder::kindOf('POST', '/code-guard/5/product'));
+        $this->assertNull(UnconfirmedOrder::kindOf('GET', '/lei/7/renew'));
     }
 
     public function testNoAnswer(): void
