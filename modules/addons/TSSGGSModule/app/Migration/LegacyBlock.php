@@ -23,6 +23,8 @@ class LegacyBlock
 {
     /** job kind of a held module command */
     const KIND_HELD = 'held';
+    /** status of a held command while it runs again */
+    const HELD_RUNNING = 'running';
 
     /**
      * Module commands a payment triggers once - held and run again when the run has ended. WHMCS 8 has the create
@@ -245,7 +247,7 @@ class LegacyBlock
     protected static function hold(int $runId, int $serviceId, string $command): bool
     {
         $exists = Capsule::table(Store::jobsTable())->where('migration_id', $runId)->where('kind', self::KIND_HELD)
-            ->where('object_id', $serviceId)->where('reason', $command)->where('status', Store::JOB_PENDING)->exists();
+            ->where('object_id', $serviceId)->where('reason', $command)->whereIn('status', [Store::JOB_PENDING, self::HELD_RUNNING])->exists();
         if($exists)
         {
             return false;
@@ -264,12 +266,45 @@ class LegacyBlock
      */
     public static function replay(int $runId): array
     {
+        // one replay at a time (the end of the switch / rollback and the migration cron)
+        $lock = \TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_migration_replay');
+        if((int)(Capsule::selectOne('SELECT GET_LOCK(?, 0) AS l', [$lock])->l ?? 0) !== 1)
+        {
+            return ['done' => 0, 'failed' => 0];
+        }
+        try
+        {
+            return self::replayLocked($runId);
+        }
+        finally
+        {
+            Capsule::select('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+    }
+
+    protected static function replayLocked(int $runId): array
+    {
         self::reset();
         $result = ['done' => 0, 'failed' => 0];
+        // a command whose run stopped half-way (PHP ended) may have been done already: never run twice, left to a check
+        foreach(Store::jobsByStatus($runId, self::KIND_HELD, self::HELD_RUNNING) as $job)
+        {
+            $command = (string)($job['data']['command'] ?? '');
+            Store::finishJob((int)$job['id'], Store::JOB_FAILED, $command . ': interrupted while it ran', $job['data']);
+            Store::log($runId, 'warning', 'legacy', 'Held ' . $command . ' was interrupted while it ran again: check the service (its invoice, due date and the vendor order) and run it from the service page if it did not happen', [], (int)$job['object_id']);
+            $result['failed']++;
+        }
         foreach(Store::jobsByStatus($runId, self::KIND_HELD, Store::JOB_PENDING) as $job)
         {
             $command   = (string)($job['data']['command'] ?? $job['reason']);
             $serviceId = (int)$job['object_id'];
+            // marked before the call: a second replay never takes it, an interrupted one is reported above
+            $claimed = Capsule::table(Store::jobsTable())->where('id', (int)$job['id'])->where('status', Store::JOB_PENDING)
+                ->update(['status' => self::HELD_RUNNING, 'updated_at' => date('Y-m-d H:i:s')]);
+            if($claimed !== 1)
+            {
+                continue;
+            }
             try
             {
                 [$type, $name] = explode(':', self::REPLAYED[$command] ?? 'none:', 2);

@@ -1298,7 +1298,24 @@ class Engine
             $dropped += self::deleteBackups((int)$run->id, 'cron');
         }
 
-        return ['backups_dropped' => $dropped, 'log_rows_purged' => Store::purgeOldLogs()];
+        // commands held during a run that ended (completed or rolled back) without running them again - PHP stopped
+        // between the end of the run and the replay
+        $replayed = ['done' => 0, 'failed' => 0];
+        $runs     = Capsule::table(Store::jobsTable())->where('kind', LegacyBlock::KIND_HELD)->whereIn('status', [Store::JOB_PENDING, LegacyBlock::HELD_RUNNING])
+            ->distinct()->pluck('migration_id')->all();
+        foreach($runs as $runId)
+        {
+            $status = Capsule::table(Store::runsTable())->where('id', (int)$runId)->value('status');
+            if(in_array($status, [Store::RUN_COMPLETED, Store::RUN_ROLLED_BACK], true))
+            {
+                foreach(LegacyBlock::replay((int)$runId) as $key => $count)
+                {
+                    $replayed[$key] += $count;
+                }
+            }
+        }
+
+        return ['backups_dropped' => $dropped, 'log_rows_purged' => Store::purgeOldLogs(), 'held_commands' => $replayed];
     }
 
     public static function log(int $runId, string $level, string $phase, string $message, array $context = [], int $serviceId = 0): void

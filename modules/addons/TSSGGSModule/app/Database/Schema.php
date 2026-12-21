@@ -57,24 +57,74 @@ class Schema
             return [];
         }
 
-        $done = [];
-        foreach(self::STEPS as $number => [$method, $what])
+        // one request at a time (pages and crons start together after an update): the others go on with what is there
+        $lock = \TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_schema');
+        if((int)(Capsule::selectOne('SELECT GET_LOCK(?, 0) AS l', [$lock])->l ?? 0) !== 1)
         {
-            if($number <= self::$version)
+            return [];
+        }
+        $done = [];
+        try
+        {
+            // read again under the lock: another request may have finished the steps meanwhile
+            self::$version = (int)Capsule::table('tbladdonmodules')->where('module', self::module())->where('setting', self::SETTING)->value('value');
+            foreach(self::STEPS as $number => [$method, $what])
             {
-                continue;
+                if($number <= self::$version)
+                {
+                    continue;
+                }
+                try
+                {
+                    if(self::$method() !== false)
+                    {
+                        $done[] = $number . ': ' . $what;
+                    }
+                }
+                catch(\Throwable $e)
+                {
+                    self::reportFailure($number, $what, $e);
+
+                    throw $e;
+                }
+                // stored after each step: a failure later on does not repeat the finished ones
+                self::$version = $number;
+                Capsule::table('tbladdonmodules')->updateOrInsert(['module' => self::module(), 'setting' => self::SETTING], ['value' => (string)$number]);
             }
-            if(self::$method() !== false)
-            {
-                $done[] = $number . ': ' . $what;
-            }
-            // stored after each step: a failure later on does not repeat the finished ones
-            self::$version = $number;
-            Capsule::table('tbladdonmodules')->updateOrInsert(['module' => self::module(), 'setting' => self::SETTING], ['value' => (string)$number]);
+            Capsule::table('tbladdonmodules')->where('module', self::module())->where('setting', self::SETTING . '_error')->delete();
+        }
+        finally
+        {
+            Capsule::select('SELECT RELEASE_LOCK(?)', [$lock]);
         }
         self::afterUpgrade($done);
 
         return $done;
+    }
+
+    /**
+     * A step that fails is tried again by the next request; the failure is kept (schema_version_error) and written to
+     * the WHMCS activity log at most once an hour, so it is not lost and does not fill the log
+     */
+    protected static function reportFailure(int $number, string $what, \Throwable $e): void
+    {
+        try
+        {
+            $key  = ['module' => self::module(), 'setting' => self::SETTING . '_error'];
+            $last = json_decode((string)Capsule::table('tbladdonmodules')->where($key)->value('value'), true);
+            $text = 'step ' . $number . ' (' . $what . '): ' . substr($e->getMessage(), 0, 400);
+            if(!is_array($last) || ($last['error'] ?? '') !== $text || (int)($last['at'] ?? 0) < time() - 3600)
+            {
+                Capsule::table('tbladdonmodules')->updateOrInsert($key, ['value' => json_encode(['error' => $text, 'at' => time()])]);
+                if(function_exists('logActivity'))
+                {
+                    logActivity(Edition::name() . ': the database update failed at ' . $text . ' - it is tried again on the next page');
+                }
+            }
+        }
+        catch(\Throwable $ignored)
+        {
+        }
     }
 
     /** the version this install has reached */

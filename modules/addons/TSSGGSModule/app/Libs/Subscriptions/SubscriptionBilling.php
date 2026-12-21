@@ -690,7 +690,30 @@ class SubscriptionBilling
      * A renewal invoice was paid: the service carries on with the same subscription (nothing is ordered again); its
      * renewal and due date move one year on. Done once per renewal (the invoice must belong to the coming renewal).
      */
+    /** lock of a subscription's renewal: its payment and the cron that ends it unpaid never run at the same time */
+    public static function lockName($serviceId)
+    {
+        return \TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_subscription_' . (int)$serviceId);
+    }
+
     public static function renewalPaid($serviceId, $invoiceId)
+    {
+        $lock   = self::lockName($serviceId);
+        $locked = (int)(Capsule::selectOne('SELECT GET_LOCK(?, 30) AS l', [$lock])->l ?? 0) === 1;
+        try
+        {
+            return self::renewalPaidLocked($serviceId, $invoiceId);
+        }
+        finally
+        {
+            if($locked)
+            {
+                Capsule::select('SELECT RELEASE_LOCK(?)', [$lock]);
+            }
+        }
+    }
+
+    protected static function renewalPaidLocked($serviceId, $invoiceId)
     {
         $invoice = Capsule::table('tblinvoices')->where('id', (int)$invoiceId)->first(['date', 'duedate']);
         foreach([AcmeSubscription::class, AisSubscription::class] as $model)
@@ -699,6 +722,14 @@ class SubscriptionBilling
             if(!$subscription || !$subscription->renewal_date || !$invoice)
             {
                 continue;
+            }
+            // ended as unpaid just before this payment came in: the administrator decides (refund or a new order)
+            if((string)$subscription->status === 'cancelled')
+            {
+                CertificateService::event($serviceId, 'error', '[Subscription] Renewal invoice #' . (int)$invoiceId . ' was paid, but the subscription had already ended as unpaid - refund the payment or order a new subscription');
+                \TSSGGSModule\App\Libs\Support\GeneralSettings::activity('Subscription of service #' . (int)$serviceId . ': renewal invoice #' . (int)$invoiceId . ' paid after the subscription ended as unpaid - refund it or order a new subscription');
+
+                return false;
             }
             $renewal = date('Y-m-d', strtotime((string)$subscription->renewal_date));
             // the invoice of this renewal was created within its lead (at most 30 days before it); an invoice of an

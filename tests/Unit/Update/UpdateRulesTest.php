@@ -33,6 +33,40 @@ class UpdateRulesTest extends TestCase
         $this->assertStringContainsString("(\$upgraded['status'] ?? '') !== 'success'", $health);
     }
 
+    /** a journal that can not be written stops the swap before its first rename (review item 28) */
+    public function testJournalWriteIsChecked(): void
+    {
+        $swap = self::source('addons/TSSGGSModule/app/Libs/Update/Swap.php');
+        $this->assertStringContainsString("@file_put_contents(\$file . '.tmp', \$json) !== strlen(\$json)", $swap);
+        $this->assertMatchesRegularExpression("/self::writeJournal\\(\\['state' => 'swapping'[^\\n]*'pid'[^\\n]*\\n\\s*try/", $swap);
+    }
+
+    /** the schema steps run one request at a time and a failing step is reported (review item 26) */
+    public function testSchemaStepsAreLockedAndReported(): void
+    {
+        $schema = self::source('addons/TSSGGSModule/app/Database/Schema.php');
+        $this->assertStringContainsString("DbLock::name('tssggs_schema')", $schema);
+        $this->assertStringContainsString('self::reportFailure($number, $what, $e);', $schema);
+    }
+
+    /** held legacy commands are marked before they run and replayed by the cron when a run ended without it (item 22) */
+    public function testHeldCommandsRunOnce(): void
+    {
+        $block = self::source('addons/TSSGGSModule/app/Migration/LegacyBlock.php');
+        $this->assertStringContainsString("->update(['status' => self::HELD_RUNNING", $block);
+        $this->assertStringContainsString('interrupted while it ran', $block);
+        $this->assertStringContainsString('LegacyBlock::replay((int)$runId)', self::source('addons/TSSGGSModule/app/Migration/Engine.php'));
+    }
+
+    /** the cron ends an unpaid subscription only under the lock its payment takes, after a second check (item 23) */
+    public function testUnpaidSubscriptionEndsUnderThePaymentLock(): void
+    {
+        $renewals = self::source('addons/TSSGGSModule/app/Libs/Subscriptions/SubscriptionRenewals.php');
+        $this->assertMatchesRegularExpression('/SubscriptionBilling::lockName\(\$serviceId\).*?if\(self::overdueRenewalInvoice\(\$serviceId\)\)\s*\{\s*self::close/s', $renewals);
+        $billing = self::source('addons/TSSGGSModule/app/Libs/Subscriptions/SubscriptionBilling.php');
+        $this->assertStringContainsString('$lock   = self::lockName($serviceId);', $billing);
+    }
+
     /** Direct web requests for the module's PHP files are refused, except the ones that are public by design */
     public function testHtaccessLeavesOnlyThePublicFilesOpen(): void
     {

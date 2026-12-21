@@ -25,12 +25,20 @@ class Swap
         return is_array($data) ? $data : null;
     }
 
+    /**
+     * The journal is what recover.php and the next request repair a stopped swap from: a journal that could not be
+     * written (disk full) stops the swap before its first rename
+     */
     protected static function writeJournal(array $data)
     {
         $data['updated'] = time();
         $file            = Workdir::path('journal.json');
-        file_put_contents($file . '.tmp', json_encode($data));
-        rename($file . '.tmp', $file);
+        $json            = (string)json_encode($data);
+        if(@file_put_contents($file . '.tmp', $json) !== strlen($json) || !@rename($file . '.tmp', $file))
+        {
+            @unlink($file . '.tmp');
+            throw new \RuntimeException('The update journal could not be written (' . $file . ') - is the disk full?');
+        }
         Workdir::share($file);
     }
 

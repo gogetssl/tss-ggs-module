@@ -115,7 +115,24 @@ class SubscriptionRenewals
         if(!self::settingOff($settings, 'terminateUnpaidSubscriptions') && self::overdueRenewalInvoice($serviceId)
             && ($renewalDate === '' || $today >= date('Y-m-d', strtotime('-1 day', strtotime($renewalDate)))))
         {
-            self::close($category, $subscription, $itemColumn, 'Terminated', 'Renewal invoice not paid');
+            // under the lock the payment takes (SubscriptionBilling::renewalPaid), and checked again: a payment that
+            // arrived since the check above keeps the subscription
+            $lock = SubscriptionBilling::lockName($serviceId);
+            if((int)(Capsule::selectOne('SELECT GET_LOCK(?, 10) AS l', [$lock])->l ?? 0) !== 1)
+            {
+                return;
+            }
+            try
+            {
+                if(self::overdueRenewalInvoice($serviceId))
+                {
+                    self::close($category, $subscription, $itemColumn, 'Terminated', 'Renewal invoice not paid');
+                }
+            }
+            finally
+            {
+                Capsule::select('SELECT RELEASE_LOCK(?)', [$lock]);
+            }
 
             return;
         }
