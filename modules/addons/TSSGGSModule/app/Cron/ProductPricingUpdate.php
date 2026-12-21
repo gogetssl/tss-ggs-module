@@ -107,6 +107,7 @@ class ProductPricingUpdate extends Command
             $profitMargin     = floatval($addonConfig['financeSettings']['profitMargin']);
 
             $remoteProducts = RemoteProduct::get();
+            $skippedFree    = [];
 
             $io->title('Progress');
             $io->progressStart($remoteProducts->count());
@@ -139,6 +140,13 @@ class ProductPricingUpdate extends Command
                     $apiPrice = \TSSGGSModule\App\Libs\Billing\VendorCost::base((array)$remotePriceData);
                     if($apiPrice === null)
                     {
+                        continue;
+                    }
+                    // a cost of 0 (or less) in the catalogue is not a price: the product would become free in WHMCS -
+                    // its current price stays (a free or trial product is priced by hand)
+                    if($apiPrice <= 0)
+                    {
+                        $skippedFree[$whmcsProduct->id] = $whmcsProduct->name;
                         continue;
                     }
 
@@ -310,6 +318,11 @@ class ProductPricingUpdate extends Command
             if($renewals['updated'])
             {
                 Logger::info('Renewal prices of existing services updated: ' . $renewals['updated'] . ' (raised ' . $renewals['raised'] . ', lowered ' . $renewals['lowered'] . ')');
+            }
+
+            if($skippedFree)
+            {
+                \TSSGGSModule\App\Libs\Support\GeneralSettings::activity('Automatic prices: the catalogue lists a cost of 0 for ' . implode(', ', $skippedFree) . ' - their prices were left unchanged');
             }
 
             // what changed in the provider's catalogue since the last e-mail, to the administrators (M-16)

@@ -14,6 +14,25 @@ use TSSGGSModule\Server\app\Client\Home;
  */
 class ClientArea
 {
+    /**
+     * Actions a user of the client account (WHMCS 8 users / sub-accounts) may run only with that WHMCS permission:
+     * orders = new purchases and invoices, productsso = single sign-on, manageproducts = everything else that changes
+     * the service or acts at the vendor. Pages and calls that only show the service need no more than seeing it.
+     */
+    const PERMISSIONS = [
+        'buyMoreDomains' => 'orders', 'renew' => 'orders', 'renewOrder' => 'orders', 'upgradeConfigOptions' => 'orders',
+        'openCodeGuardDashboard' => 'productsso',
+        'cancel' => 'manageproducts', 'cancelSubscription' => 'manageproducts', 'cancelAisSubscription' => 'manageproducts',
+        'changeAisInstallMethod' => 'manageproducts', 'changeApprovalMethod' => 'manageproducts', 'confirmLei' => 'manageproducts',
+        'createAis' => 'manageproducts', 'createCodeGuard' => 'manageproducts', 'createCodeSigning' => 'manageproducts',
+        'createDocumentSigning' => 'manageproducts', 'createLei' => 'manageproducts', 'createMarkCertificate' => 'manageproducts',
+        'createPci' => 'manageproducts', 'createSmime' => 'manageproducts', 'createSubscription' => 'manageproducts',
+        'generateCSR' => 'manageproducts', 'installCertificate' => 'manageproducts', 'reissueSSL' => 'manageproducts',
+        'removeDomain' => 'manageproducts', 'resendValidationEmail' => 'manageproducts', 'revalidate' => 'manageproducts',
+        'sendCertificate' => 'manageproducts', 'stopAisAutoRenewal' => 'manageproducts', 'stopAutoRenewal' => 'manageproducts',
+        'submitSslConfiguration' => 'manageproducts', 'updateCodeGuardContact' => 'manageproducts',
+    ];
+
     /** text group the page templates start in ($_LANG['serverCA']['home'] of langs/*.php) */
     const TEXT_BASE = ['serverCA', 'home'];
 
@@ -102,11 +121,31 @@ class ClientArea
         {
             throw new \RuntimeException('Unknown action');
         }
+        $permission = self::PERMISSIONS[preg_replace('/(HTML|JSON)$/', '', $method)] ?? null;
+        if($permission !== null && !self::userMay($permission, (int)($params['userid'] ?? 0)))
+        {
+            throw new \RuntimeException(Text::get('noPermissionForAction'));
+        }
         $input['params'] = $params;
         // the service WHMCS checked the owner of, never the request's own "id"
         $input['id']     = (int)$params['serviceid'];
 
         return (new Home())->{$method}($input);
+    }
+
+    /**
+     * Whether the logged-in user has the WHMCS permission on the client account (the account owner has all of them).
+     * WHMCS before 8 has no users: its client login is the owner.
+     */
+    protected static function userMay(string $permission, int $clientId): bool
+    {
+        if(!class_exists(\WHMCS\User\Client::class) || !method_exists(\WHMCS\User\Client::class, 'hasPermission'))
+        {
+            return true;
+        }
+        $client = \WHMCS\User\Client::find($clientId);
+
+        return $client !== null && (bool)$client->hasPermission($permission);
     }
 
     /** " Reference: <token>" of an error the module logged, so support can find it */
