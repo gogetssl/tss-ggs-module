@@ -292,6 +292,12 @@ class CertificateSyncHelpers
                 $orderFiles = $kept['orderFiles'];
             }
         }
+        // just issued, but its files did not read: the order stays as it was stored (not issued yet, no e-mail without
+        // the certificate) and the next sync reads it again
+        if($orderData['order']['status'] == 'active' && !$orderFiles)
+        {
+            throw new Exception('The certificate is issued, but its files could not be read yet - the next status sync tries again');
+        }
 
         $request = ['orderData' => $orderData, 'orderFiles' => $orderFiles];
         // OV / EV: the organization's validation status (OrganizationStatus)

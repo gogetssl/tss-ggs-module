@@ -273,6 +273,16 @@ trait Transport
         }
 
         $response = json_decode($result, true);
+        // a bare JSON value (true, a number, a string): callers read the answer as an array - an accepted one carries
+        // nothing to read, a refused one is reported by its HTTP code
+        if($response !== null && !is_array($response))
+        {
+            if($isSuccess)
+            {
+                return [];
+            }
+            throw new GatewayException(self::readableError('', $httpCode), $httpCode);
+        }
         if($response === null)
         {
             // an error page of a proxy (502 / 504) is reported with its HTTP code, not as an unreadable answer

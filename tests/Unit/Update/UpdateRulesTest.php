@@ -67,6 +67,28 @@ class UpdateRulesTest extends TestCase
         $this->assertStringContainsString('$lock   = self::lockName($serviceId);', $billing);
     }
 
+    /** a module job always holds cron.lock, also before the first update made the work folder (item 27) */
+    public function testCronAlwaysHoldsItsLock(): void
+    {
+        $cron = self::source('addons/TSSGGSModule/cron/cron.php');
+        $this->assertStringContainsString('Workdir::ensure();', $cron);
+        $this->assertStringNotContainsString("if (!\$moduleUpdateCommand && is_dir(", $cron);
+    }
+
+    /** an issued certificate without its files is not stored as issued (no e-mail without the certificate, item 29) */
+    public function testIssuedWithoutFilesIsReadAgain(): void
+    {
+        $sync = self::source('addons/TSSGGSModule/app/Libs/Certificates/CertificateSyncHelpers.php');
+        $this->assertMatchesRegularExpression('/if\(\$orderData\[\'order\'\]\[\'status\'\] == \'active\' && !\$orderFiles\)\s*\{\s*throw new Exception/', $sync);
+    }
+
+    /** the server module's entry file stops a direct request before any module code (item 37) */
+    public function testServerEntryGuardComesFirst(): void
+    {
+        $entry = self::source('servers/TSSGGSModule/TSSGGSModule.php');
+        $this->assertLessThan(strpos($entry, "require_once __DIR__ . DIRECTORY_SEPARATOR . 'Boot.php'"), strpos($entry, 'if (!defined("WHMCS"))'));
+    }
+
     /** Direct web requests for the module's PHP files are refused, except the ones that are public by design */
     public function testHtaccessLeavesOnlyThePublicFilesOpen(): void
     {

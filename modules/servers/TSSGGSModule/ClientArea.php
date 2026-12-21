@@ -88,7 +88,7 @@ class ClientArea
         catch(\Throwable $e)
         {
             $content['result'] = 'error';
-            $content['error']  = ($e->getMessage() !== '' ? $e->getMessage() : Text::get('generalError')) . self::reference($e);
+            $content['error']  = (self::forClient($e) ? $e->getMessage() : Text::get('generalError')) . self::reference($e);
         }
 
         return json_encode($content, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
@@ -146,6 +146,32 @@ class ClientArea
         $client = \WHMCS\User\Client::find($clientId);
 
         return $client !== null && (bool)$client->hasPermission($permission);
+    }
+
+    /**
+     * Whether an error's text is meant for the client: the module's messages are; a database error or a PHP error
+     * (its SQL, file paths, class names) is logged and the client gets the general error
+     */
+    protected static function forClient(\Throwable $e): bool
+    {
+        if($e->getMessage() === '')
+        {
+            return false;
+        }
+        if($e instanceof \Error || $e instanceof \PDOException || $e instanceof \Illuminate\Database\QueryException)
+        {
+            try
+            {
+                \TSSGGSModule\App\Libs\Logs\Logger::error('Client area error: ' . $e->getMessage(), \TSSGGSModule\App\Libs\Support\LogContext::exception($e));
+            }
+            catch(\Throwable $ignored)
+            {
+            }
+
+            return false;
+        }
+
+        return true;
     }
 
     /** " Reference: <token>" of an error the module logged, so support can find it */

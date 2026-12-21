@@ -25,9 +25,19 @@ if (!$moduleUpdateCommand && \TSSGGSModule\App\Libs\Update\State::locked())
     exit;
 }
 $moduleUpdateCronLock = null;
-if (!$moduleUpdateCommand && is_dir(\TSSGGSModule\App\Libs\Update\Workdir::path()))
+if (!$moduleUpdateCommand)
 {
-    $moduleUpdateCronLock = \TSSGGSModule\App\Libs\Update\Swap::openLock('cron.lock');
+    // always held, also before the first update made the work folder: an update started while this job runs waits
+    // for it instead of swapping the files under it
+    try
+    {
+        \TSSGGSModule\App\Libs\Update\Workdir::ensure();
+    }
+    catch (\Throwable $e)
+    {
+        // a folder this user can not create: the update's own checks still stop it from running
+    }
+    $moduleUpdateCronLock = is_dir(\TSSGGSModule\App\Libs\Update\Workdir::path()) ? \TSSGGSModule\App\Libs\Update\Swap::openLock('cron.lock') : null;
     // an update holds it exclusively while it swaps: this job then does not start at all (it would load old and new
     // files mixed)
     if ($moduleUpdateCronLock && !@flock($moduleUpdateCronLock, LOCK_SH | LOCK_NB))

@@ -90,7 +90,7 @@ abstract class Command extends \Symfony\Component\Console\Command\Command
                 }
             }
         }
-        catch(\Exception $e)
+        catch(\Throwable $e)
         {
             $io->error($e->getMessage());
 

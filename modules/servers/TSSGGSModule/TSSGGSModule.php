@@ -3,6 +3,11 @@
 use TSSGGSModule\Server\app\Admin\Actions;
 use TSSGGSModule\Server\ClientArea;
 
+// only WHMCS runs this file: a direct web request ends before any module code runs
+if (!defined("WHMCS")) {
+    die("This file cannot be accessed directly");
+}
+
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'Boot.php';
 
 // files updated by copying, without the addon upgrade: the database changes (App\Database\Schema) are applied here
@@ -19,10 +24,6 @@ catch(\Throwable $e)
     // the service actions go on; the next request tries again
 }
 
-
-if (!defined("WHMCS")) {
-    die("This file cannot be accessed directly");
-}
 
 /**
  * The answer for a call the module must not run as an ordinary service; null for any other:
