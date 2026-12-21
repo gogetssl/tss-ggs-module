@@ -173,14 +173,14 @@ class Home
      */
     private function acquireServiceLock($serviceId)
     {
-        $row = Capsule::select('SELECT GET_LOCK(?, 0) AS l', ['tssggs_service_' . (int)$serviceId]);
+        $row = Capsule::select('SELECT GET_LOCK(?, 0) AS l', [\TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_service_' . (int)$serviceId)]);
 
         return !empty($row) && (int)$row[0]->l === 1;
     }
 
     private function releaseServiceLock($serviceId)
     {
-        Capsule::select('SELECT RELEASE_LOCK(?)', ['tssggs_service_' . (int)$serviceId]);
+        Capsule::select('SELECT RELEASE_LOCK(?)', [\TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_service_' . (int)$serviceId)]);
     }
 
     private function extractDomainsFromInput($domains)

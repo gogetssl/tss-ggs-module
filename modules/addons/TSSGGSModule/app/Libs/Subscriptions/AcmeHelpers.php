@@ -108,7 +108,7 @@ class AcmeHelpers
 
     public static function createAcmeSubscriptionRenewalInvoice($service, $product, $subscriptionData)
     {
-        $lock = 'tssggs_renewal_invoice_' . (int)$service->id;
+        $lock = \TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_renewal_invoice_' . (int)$service->id);
         $row  = Capsule::select('SELECT GET_LOCK(?, 10) AS l', [$lock]);
         if(empty($row) || (int)$row[0]->l !== 1)
         {

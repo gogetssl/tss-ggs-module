@@ -12,11 +12,40 @@ use TSSGGSModule\App\Repositories\Whmcs\AddonModuleRepository;
 use TSSGGSModule\App\Repositories\Whmcs\ProductRepository;
 use TSSGGSModule\App\Models\Request;
 use TSSGGSModule\App\Models\Whmcs\InvoiceItem;
+use WHMCS\Database\Capsule;
 
 class SSLStepThree
 {
-
+    /**
+     * Places the order of the service, once: under the service's lock (the client's configuration page holds the same
+     * one, App\Client\Home) and only while the service has no order yet. WHMCS's own configuressl.php step 3 comes here
+     * without the module's page, so a double submit there must not order twice either.
+     */
     public function run($params)
+    {
+        $serviceId = (int)($params['serviceid'] ?? 0);
+        $lock      = \TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_service_' . $serviceId);
+        // a request may take the same lock again (MySQL counts it): the client page's submit holds it already
+        if((int)(Capsule::selectOne('SELECT GET_LOCK(?, 0) AS l', [$lock])->l ?? 0) !== 1)
+        {
+            return ['error' => \TSSGGSModule\App\Libs\Support\ClientText::get('requestInProgress', 'Another request for this service is being processed. Please wait a moment and try again.')];
+        }
+        try
+        {
+            if(trim((string)SSL::where('serviceid', $serviceId)->value('remoteid')) !== '')
+            {
+                return ['error' => \TSSGGSModule\App\Libs\Support\ClientText::get('sslConfigAlreadySubmitted', 'The SSL configuration has already been submitted for this service.')];
+            }
+
+            return $this->place($params);
+        }
+        finally
+        {
+            Capsule::select('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+    }
+
+    protected function place($params)
     {
         try {
 

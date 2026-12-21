@@ -118,7 +118,7 @@ trait CertificateReissue
     public static function reissue($serviceId, $csr, array $methods)
     {
         // a double click or a second tab must not send a second reissue to the vendor: one reissue per service at a time
-        $lock = 'tssggs_reissue_' . (int)$serviceId;
+        $lock = \TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_reissue_' . (int)$serviceId);
         if((int)(Capsule::selectOne('SELECT GET_LOCK(?, 0) AS l', [$lock])->l ?? 0) !== 1)
         {
             throw new \Exception(ClientText::get('reissueInProgress', 'A reissue of this certificate is already being sent. Wait a moment and reload the page.'));

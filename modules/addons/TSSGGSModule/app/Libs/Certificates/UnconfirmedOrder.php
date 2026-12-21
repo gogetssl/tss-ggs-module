@@ -133,8 +133,8 @@ class UnconfirmedOrder
             'uri'      => $path,
             'category' => $m[1] ?? ltrim($path, '/'),
             'payload'  => $payload,
-            // the order of this request gets a higher item ID than every order already linked
-            'floor'    => ($known = self::knownIds()) ? max(array_keys($known)) : 0,
+            // the order of this request gets a higher item ID than every order of this vendor already linked
+            'floor'    => self::floorOf($vendor),
             'found'    => [],
             // a purchase on an existing order: no new order to look for, the administrator checks it
             'manual'   => $change,
@@ -240,7 +240,8 @@ class UnconfirmedOrder
             return 'the vendor mode changed (sandbox / live), not checked';
         }
 
-        $matches = self::findMatches($api, $pending);
+        $cut     = false;
+        $matches = self::findMatches($api, $pending, $cut);
         if(count($matches) === 1)
         {
             return self::adopt($serviceId, $pending, $matches[0]);
@@ -256,7 +257,8 @@ class UnconfirmedOrder
 
             return 'several matches: ' . implode(', ', $ids);
         }
-        if(time() - (int)$pending['at'] >= self::WAIT)
+        // only when every candidate was read: a busy account may hold the order beyond the MAX_DETAILS read this run
+        if(time() - (int)$pending['at'] >= self::WAIT && !$cut)
         {
             self::clear($serviceId, 'No order was found for the unconfirmed order request within ' . (int)(self::WAIT / 60) . ' minutes: it was not placed, a new order may be sent.');
 
@@ -267,7 +269,8 @@ class UnconfirmedOrder
     }
 
     /** orders of the vendor's recent changes that fit the request and no service holds */
-    public static function findMatches(SSLTrustCenterApi $api, array $pending): array
+    /** @param bool $cut set to true when candidates were left unread (MAX_DETAILS) */
+    public static function findMatches(SSLTrustCenterApi $api, array $pending, bool &$cut = false): array
     {
         $at       = (int)$pending['at'];
         $updates  = (array)$api->ordersUpdate($at - self::BEFORE);
@@ -284,6 +287,7 @@ class UnconfirmedOrder
             }
             if($read++ >= self::MAX_DETAILS)
             {
+                $cut = true;
                 break;
             }
             $details = (array)$api->getCertificateDetails($category, $id);
@@ -334,6 +338,22 @@ class UnconfirmedOrder
         return strtolower(trim((string)$name));
     }
 
+    /**
+     * The highest item ID of this vendor's orders linked to this module's services. Each vendor numbers its items on
+     * its own, and other modules' orders (legacy, other SSL modules) are not this vendor's: a higher ID of theirs would
+     * put every new order of this vendor below the floor, and the order would never be found.
+     */
+    protected static function floorOf(string $vendor): int
+    {
+        return (int)Capsule::table('tblsslorders')
+            ->join('tblhosting', 'tblhosting.id', '=', 'tblsslorders.serviceid')
+            ->join('tblproducts', 'tblproducts.id', '=', 'tblhosting.packageid')
+            ->where('tblproducts.servertype', 'TSSGGSModule')
+            ->whereRaw('UPPER(tblproducts.configoption1) = ?', [strtoupper($vendor)])
+            ->where('tblsslorders.remoteid', '!=', '')
+            ->max(Capsule::raw('CAST(tblsslorders.remoteid AS UNSIGNED)'));
+    }
+
     /** item IDs already linked to a service */
     public static function knownIds(): array
     {
@@ -367,11 +387,39 @@ class UnconfirmedOrder
             return 'found ' . $itemId . ', left to the administrator';
         }
 
+        // a service that ended meanwhile (its cancel found no order to cancel), or one an administrator linked to another
+        // order: the found order is not linked, the administrator decides (cancel it in the vendor panel, or link it)
+        $serviceStatus = (string)Capsule::table('tblhosting')->where('id', $serviceId)->value('domainstatus');
+        $linked        = trim((string)Capsule::table('tblsslorders')->where('serviceid', $serviceId)->value('remoteid'));
+        // a renewal on the same service replaces the order it renews
+        $renews        = (string)(((array)$pending['payload'])['renewal']['prior_certificate_id'] ?? '');
+        if($linked !== '' && $linked === $renews)
+        {
+            $linked = '';
+        }
+        if(!in_array($serviceStatus, ['Active', 'Suspended'], true) || ($linked !== '' && $linked !== (string)$itemId))
+        {
+            if((array)$pending['found'] != [$itemId])
+            {
+                self::saveFound($pending, [$itemId]);
+                self::event($serviceId, 'error', '[Order] The unconfirmed order request was placed: item ID ' . $itemId . ', but '
+                    . ($linked !== '' && $linked !== (string)$itemId ? 'the service holds item ID ' . $linked . ' now' : 'the service is ' . ($serviceStatus ?: 'gone'))
+                    . '. Cancel the order in the vendor panel or link it, then clear the unconfirmed order.');
+            }
+
+            return 'found ' . $itemId . ', service ' . ($serviceStatus ?: 'gone') . ', left to the administrator';
+        }
+
         $details = (array)$match['details'];
         $payload = (array)$pending['payload'];
         $status  = (string)($details['order']['status'] ?? '');
         $renewal = !empty($payload['renewal']);
-        Capsule::table('tblsslorders')->where('serviceid', $serviceId)->update(['remoteid' => (string)$itemId]);
+        // linked like a submitted configuration: the status sync follows it from now on (it reads only submitted orders)
+        Capsule::table('tblsslorders')->where('serviceid', $serviceId)->update([
+            'remoteid'       => (string)$itemId,
+            'status'         => 'Configuration Submitted',
+            'completiondate' => date('Y-m-d H:i:s'),
+        ]);
         if(($domain = self::domainOf($payload)) !== '')
         {
             Capsule::table('tblhosting')->where('id', $serviceId)->update(['domain' => $domain]);

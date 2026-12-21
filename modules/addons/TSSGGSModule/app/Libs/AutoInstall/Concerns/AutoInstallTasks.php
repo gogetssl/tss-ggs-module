@@ -26,7 +26,7 @@ trait AutoInstallTasks
     {
         // The queue can be started by more than one cron run at a time (SSLAutoInstall) - only one run at a time,
         // otherwise hasOpenTask()/addTask() in scanAutoReissue() and the stuck-task reset can duplicate tasks
-        $lock = Capsule::select("SELECT GET_LOCK('tssggs_autoinstall_queue', 0) AS l");
+        $lock = Capsule::select('SELECT GET_LOCK(?, 0) AS l', [\TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_autoinstall_queue')]);
         if(empty($lock) || (int)$lock[0]->l !== 1)
         {
             return '';
@@ -38,7 +38,7 @@ trait AutoInstallTasks
         }
         finally
         {
-            Capsule::select("SELECT RELEASE_LOCK('tssggs_autoinstall_queue')");
+            Capsule::select('SELECT RELEASE_LOCK(?)', [\TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_autoinstall_queue')]);
         }
     }
 
