@@ -140,7 +140,7 @@ trait Transport
         UnconfirmedOrder::guard($serviceId);
         try
         {
-            return $this->send($uri, $postData, $customMethod, $multilineResponse);
+            $answer = $this->send($uri, $postData, $customMethod, $multilineResponse);
         }
         catch(GatewayException $e)
         {
@@ -152,6 +152,18 @@ trait Transport
 
             throw new UnconfirmedOrderException(UnconfirmedOrder::clientMessage(), $e->getHttpCode(), $e->getGatewayCode(), $e->getGatewayMessage(), $e);
         }
+
+        // a new order accepted (2xx) without its ID (or an invite order without its token) is paid but can not be
+        // followed: it is marked like an order without an answer, so nobody orders it a second time
+        $missing = UnconfirmedOrder::missingInAnswer($method, (string)$uri, $answer);
+        if($missing !== '')
+        {
+            UnconfirmedOrder::record($serviceId, (string)$this->type, $this->isSandbox(), (string)$uri, (array)$postData, $method, 'was accepted, but the answer did not name ' . $missing);
+
+            throw new UnconfirmedOrderException(UnconfirmedOrder::clientMessage(), 200, '', 'answer without ' . $missing);
+        }
+
+        return $answer;
     }
 
     protected function send($uri, $postData = [], $customMethod = false, $multilineResponse = false)

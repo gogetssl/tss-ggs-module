@@ -128,6 +128,25 @@ class IncompleteOrder
      */
     public static function ensure($serviceId, $packageId, $billingCycle, array $sans, $purchaseRow = 'addOrder')
     {
+        // one purchase at a time per service: two Module Create runs (an admin's click and the payment's autosetup)
+        // would both see no waiting order and both buy one
+        $lock = \TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_incomplete_' . (int)$serviceId);
+        if((int)(Capsule::selectOne('SELECT GET_LOCK(?, 30) AS l', [$lock])->l ?? 0) !== 1)
+        {
+            throw new \Exception('Another purchase of this service is running - try again in a minute');
+        }
+        try
+        {
+            return self::ensureLocked($serviceId, $packageId, $billingCycle, $sans, $purchaseRow);
+        }
+        finally
+        {
+            Capsule::select('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+    }
+
+    protected static function ensureLocked($serviceId, $packageId, $billingCycle, array $sans, $purchaseRow)
+    {
         $pending = self::pending($serviceId);
         if($pending)
         {

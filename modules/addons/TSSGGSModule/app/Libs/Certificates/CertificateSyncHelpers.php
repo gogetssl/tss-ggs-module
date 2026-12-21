@@ -234,6 +234,25 @@ class CertificateSyncHelpers
      */
     public static function syncCertificate(array $certificate, array $addonConfig)
     {
+        // one sync per service at a time: the two status crons, the instant update, the client page and the admin's
+        // Sync Certificate can meet on one order; the second waits and then sees the stored status (one issued e-mail)
+        $lock = \TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_sync_' . (int)$certificate['id']);
+        if((int)(Capsule::selectOne('SELECT GET_LOCK(?, 20) AS l', [$lock])->l ?? 0) !== 1)
+        {
+            throw new Exception('Another status sync of this certificate is running - try again in a minute');
+        }
+        try
+        {
+            return self::syncLocked($certificate, $addonConfig);
+        }
+        finally
+        {
+            Capsule::select('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+    }
+
+    protected static function syncLocked(array $certificate, array $addonConfig)
+    {
         $api       = SSLTrustCenterApi::forVendor($certificate['configoption1'], $certificate['configoption9']);
         $orderData = $api->getOrder($certificate['remoteid'], $certificate['id']);
         // an empty answer must never replace what is stored
@@ -283,15 +302,18 @@ class CertificateSyncHelpers
         }
 
         $previousStatus = Request::where('serviceid', $certificate['id'])->where('name', 'certificate')->value('status');
-        Request::where('serviceid', $certificate['id'])->where('name', 'certificate')->delete();
-        Request::insert([
-            'serviceid' => $certificate['id'],
-            'name' => 'certificate',
-            'request' => \encrypt(json_encode($request)),
-            'status' => $orderData['order']['status'],
-            'created_at' => date('Y-m-d H:i:s'),
-            'updated_at' => date('Y-m-d H:i:s')
-        ]);
+        // replaced in one transaction: a reader never sees no row or two rows
+        Capsule::connection()->transaction(function() use ($certificate, $request, $orderData) {
+            Request::where('serviceid', $certificate['id'])->where('name', 'certificate')->delete();
+            Request::insert([
+                'serviceid' => $certificate['id'],
+                'name' => 'certificate',
+                'request' => \encrypt(json_encode($request)),
+                'status' => $orderData['order']['status'],
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
+        });
 
         // the CA's own CAA check failed: logged once
         try

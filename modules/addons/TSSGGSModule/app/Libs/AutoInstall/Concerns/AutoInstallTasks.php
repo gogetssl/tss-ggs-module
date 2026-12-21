@@ -368,37 +368,13 @@ trait AutoInstallTasks
                 throw new \Exception('Missing API order ID');
             }
 
-            self::log($clientId, $serviceId, 'info', '[Reissue] Starting automatic reissue for domain: ' . $state['domain'] . ' (API order #' . $remoteId . ')');
-
-            $api          = self::getApi($serviceId);
-            $order        = $api->getOrder($remoteId, $serviceId);
-            $requestOrder = isset($order['orderData']) && is_array($order['orderData']) ? $order['orderData'] : [];
-
-            if(empty($requestOrder['csr']) || empty($requestOrder['common_name']))
+            $api = self::getApi($serviceId);
+            // a reissue placed by an earlier attempt of this task (its bookkeeping failed): never placed twice
+            $newOrderId = (int)($taskData['reissue_submitted'] ?? 0);
+            if($newOrderId <= 0)
             {
-                throw new \Exception('CSR not found for service #' . $serviceId . ' - cannot reissue automatically');
+                $newOrderId = self::placeAutoReissue($api, $task, $taskData, $state, $remoteId);
             }
-
-            $alternativeNames = isset($requestOrder['alternative_names']) && is_array($requestOrder['alternative_names']) ? $requestOrder['alternative_names'] : [];
-            // a product without SAN support at TheSSLStore: the free www / base-domain name is added by the vendor and
-            // must not be sent (FreeName; an order stored before 1.15.0 may still list it)
-            if(FreeName::addedForService($serviceId))
-            {
-                $alternativeNames = FreeName::strip($alternativeNames, (string)($requestOrder['common_name']['name'] ?? ''));
-            }
-
-            // Same CSR = same private key, so the reissued certificate can be installed automatically
-            $reissue = $api->reissueCertificate($remoteId, [
-                'csr'                         => trim($requestOrder['csr']),
-                'common_name'                 => $requestOrder['common_name'],
-                'existing_alternative_names'  => $alternativeNames,
-                'submitted_alternative_names' => $alternativeNames,
-            ]);
-
-            // api_order_id holds the certificate (item) ID - the one used by /certificates/* endpoints
-            $newOrderId = SSLTrustCenterApi::getItemId($reissue, $remoteId);
-            // SANs bought before a reissue can no longer be given back for a refund
-            SanUpgrade::noteReissue($serviceId);
 
             // Same bookkeeping as the client area reissue (home::reissueStep3)
             Request::where('serviceid', $serviceId)->where('name', 'addOrder')->update([
@@ -406,20 +382,31 @@ trait AutoInstallTasks
                 'updated_at' => date('Y-m-d H:i:s')
             ]);
 
-            $orderData  = $api->getOrder($newOrderId, $serviceId);
-            $orderFiles = [];
+            // right after a reissue the order may not read yet: the status sync stores it then
             try
             {
-                $orderFiles = $api->getCertificateFiles($newOrderId);
+                $orderData = $api->getOrder($newOrderId, $serviceId);
             }
             catch(\Exception $exception)
             {
+                $orderData = null;
             }
-            Request::where('serviceid', $serviceId)->where('name', 'certificate')->update([
-                'request'    => \encrypt(json_encode(['orderData' => $orderData, 'orderFiles' => $orderFiles])),
-                'status'     => 'pending',
-                'updated_at' => date('Y-m-d H:i:s')
-            ]);
+            if(is_array($orderData))
+            {
+                $orderFiles = [];
+                try
+                {
+                    $orderFiles = $api->getCertificateFiles($newOrderId);
+                }
+                catch(\Exception $exception)
+                {
+                }
+                Request::where('serviceid', $serviceId)->where('name', 'certificate')->update([
+                    'request'    => \encrypt(json_encode(['orderData' => $orderData, 'orderFiles' => $orderFiles])),
+                    'status'     => 'pending',
+                    'updated_at' => date('Y-m-d H:i:s')
+                ]);
+            }
 
             $validateTask = [
                 'domain'       => $state['domain'],
@@ -464,6 +451,44 @@ trait AutoInstallTasks
 
             return $e->getMessage();
         }
+    }
+
+    /** The reissue at the vendor (same CSR); its item ID is kept in the task at once, so a retry never places it again */
+    protected static function placeAutoReissue($api, $task, array $taskData, array $state, $remoteId)
+    {
+        $serviceId = (int)$task->service_id;
+        self::log((int)$task->client_id, $serviceId, 'info', '[Reissue] Starting automatic reissue for domain: ' . $state['domain'] . ' (API order #' . $remoteId . ')');
+        $order        = $api->getOrder($remoteId, $serviceId);
+        $requestOrder = isset($order['orderData']) && is_array($order['orderData']) ? $order['orderData'] : [];
+
+        if(empty($requestOrder['csr']) || empty($requestOrder['common_name']))
+        {
+            throw new \Exception('CSR not found for service #' . $serviceId . ' - cannot reissue automatically');
+        }
+
+        $alternativeNames = isset($requestOrder['alternative_names']) && is_array($requestOrder['alternative_names']) ? $requestOrder['alternative_names'] : [];
+        // a product without SAN support at TheSSLStore: the free www / base-domain name is added by the vendor and
+        // must not be sent (FreeName; an order stored before 1.15.0 may still list it)
+        if(FreeName::addedForService($serviceId))
+        {
+            $alternativeNames = FreeName::strip($alternativeNames, (string)($requestOrder['common_name']['name'] ?? ''));
+        }
+
+        // Same CSR = same private key, so the reissued certificate can be installed automatically
+        $reissue = $api->reissueCertificate($remoteId, [
+            'csr'                         => trim($requestOrder['csr']),
+            'common_name'                 => $requestOrder['common_name'],
+            'existing_alternative_names'  => $alternativeNames,
+            'submitted_alternative_names' => $alternativeNames,
+        ]);
+
+        // api_order_id holds the certificate (item) ID - the one used by /certificates/* endpoints
+        $newOrderId = SSLTrustCenterApi::getItemId($reissue, $remoteId);
+        AutoInstallQueue::updateTaskData($task->id, $taskData + ['reissue_submitted' => (int)$newOrderId]);
+        // SANs bought before a reissue can no longer be given back for a refund
+        SanUpgrade::noteReissue($serviceId);
+
+        return (int)$newOrderId;
     }
 
     /**

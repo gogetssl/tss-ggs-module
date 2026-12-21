@@ -3,8 +3,6 @@
 namespace TSSGGSModule\App\Libs\Gateway\Endpoints;
 
 use TSSGGSModule\App\Libs\Certificates\FreeName;
-use TSSGGSModule\App\Libs\Certificates\UnconfirmedOrder;
-use TSSGGSModule\App\Libs\Certificates\UnconfirmedOrderException;
 use TSSGGSModule\App\Libs\ProductLines\LeiService;
 use TSSGGSModule\App\Libs\ProductLines\PciService;
 use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
@@ -103,7 +101,6 @@ trait TlsOrders
         $this->serviceHint = $serviceId;
         $data              = $this->withoutFreeName($data);
         $order             = $this->call('/certificates/' . $this->category, $data);
-        $this->requireItemId($order, '/certificates/' . $this->category, $data, $serviceId);
         Request::insert([
                             'serviceid'  => $serviceId,
                             'name'       => 'addOrder',
@@ -158,7 +155,6 @@ trait TlsOrders
         $this->serviceHint = $serviceId;
         $data              = $this->withoutFreeName($data);
         $order             = $this->call('/certificates/' . $this->category, $data);
-        $this->requireItemId($order, '/certificates/' . $this->category, $data, $serviceId);
         Request::insert([
                             'serviceid'  => $serviceId,
                             'name'       => 'renewOrder',
@@ -167,23 +163,6 @@ trait TlsOrders
                             'updated_at' => date('Y-m-d H:i:s')
                         ]);
         return $order;
-    }
-
-    /**
-     * The vendor accepted the order (and charged it) but the answer does not name its item: the order can not be linked
-     * to the service now. Kept as an unconfirmed order (M-30) - the status sync looks for it and no second order is sent;
-     * an error here would invite the client to order again.
-     * @throws UnconfirmedOrderException
-     */
-    protected function requireItemId($order, string $uri, array $data, $serviceId): void
-    {
-        if(isset($order['items'][0]['id']) && (int)$order['items'][0]['id'] > 0)
-        {
-            return;
-        }
-        UnconfirmedOrder::record((int)$serviceId, (string)$this->type, $this->isSandbox(), $uri, $data, 'POST', 'was accepted, but the answer did not name the order\'s item ID');
-
-        throw new UnconfirmedOrderException(UnconfirmedOrder::clientMessage(), 200, '', 'answer without item ID');
     }
 
     /**

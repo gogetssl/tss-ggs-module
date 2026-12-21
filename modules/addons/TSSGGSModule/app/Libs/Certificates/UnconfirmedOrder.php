@@ -57,6 +57,32 @@ class UnconfirmedOrder
     const MAX_DETAILS = 10;
 
     /** the request buys something */
+    /**
+     * What a new order's accepted answer lacks: '' when it names its item ID (items[0].id, which every product saves as
+     * its order) and, for an invite order (/incomplete), the token that completes it. Purchases on an existing order
+     * ("change") answer in their own way and are not checked.
+     *
+     * @param mixed $answer the decoded answer
+     */
+    public static function missingInAnswer(string $method, string $uri, $answer): string
+    {
+        if(self::kindOf($method, $uri) !== 'order')
+        {
+            return '';
+        }
+        $item = is_array($answer) && isset($answer['items'][0]) && is_array($answer['items'][0]) ? $answer['items'][0] : [];
+        if((int)($item['id'] ?? 0) <= 0)
+        {
+            return "the order's item ID";
+        }
+        if(preg_match('~/incomplete$~', (string)strtok($uri, '?')) && trim((string)($item['token'] ?? '')) === '')
+        {
+            return "the order's token";
+        }
+
+        return '';
+    }
+
     public static function isCreate(string $method, string $uri): bool
     {
         return self::kindOf($method, $uri) !== null;

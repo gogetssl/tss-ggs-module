@@ -47,6 +47,21 @@ class UnconfirmedOrderTest extends TestCase
         $this->assertNull(UnconfirmedOrder::kindOf('GET', '/lei/7/renew'));
     }
 
+    /** an accepted new order without its item ID (or an invite order without its token) can not be followed (finding 17) */
+    public function testAnswerWithoutTheOrdersIds(): void
+    {
+        $this->assertSame('', UnconfirmedOrder::missingInAnswer('POST', '/certificates/tls', ['order' => ['id' => 9], 'items' => [['id' => 10]]]));
+        $this->assertSame('', UnconfirmedOrder::missingInAnswer('POST', '/pci', ['order' => ['id' => 9], 'items' => [['id' => 9]]]));
+        $this->assertSame("the order's item ID", UnconfirmedOrder::missingInAnswer('POST', '/certificates/smime', ['order' => ['id' => 9]]));
+        $this->assertSame("the order's item ID", UnconfirmedOrder::missingInAnswer('POST', '/lei', null));
+        $this->assertSame("the order's item ID", UnconfirmedOrder::missingInAnswer('POST', '/code-guard', ['items' => [['id' => 0]]]));
+        $this->assertSame("the order's token", UnconfirmedOrder::missingInAnswer('POST', '/certificates/tls/incomplete', ['items' => [['id' => 10]]]));
+        $this->assertSame('', UnconfirmedOrder::missingInAnswer('POST', '/certificates/mc/incomplete', ['items' => [['id' => 10, 'token' => 'abc']]]));
+        // purchases on an existing order and requests that buy nothing are not checked
+        $this->assertSame('', UnconfirmedOrder::missingInAnswer('POST', '/certificates/tls/123/add-san', []));
+        $this->assertSame('', UnconfirmedOrder::missingInAnswer('GET', '/certificates/tls', []));
+    }
+
     public function testNoAnswer(): void
     {
         $this->assertTrue(UnconfirmedOrder::isNoAnswer(new GatewayException('timeout', 0)));
