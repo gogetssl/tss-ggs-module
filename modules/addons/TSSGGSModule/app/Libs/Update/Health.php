@@ -9,7 +9,8 @@ use TSSGGSModule\App\Libs\Support\Edition;
  * That request runs WHMCS's init.php, which loads every active addon's hooks.php, so new code that fails on this
  * server fails there - before the update is kept - and not on the admin's next page.
  *
- * The request carries a one-time token (stored as a hash, valid 5 minutes): without it the endpoint answers nothing.
+ * The request carries a one-time token (stored as a hash, valid 5 minutes, one file per check): without it the
+ * endpoint answers nothing.
  */
 class Health
 {
@@ -102,14 +103,33 @@ class Health
         }
     }
 
+    /**
+     * A new one-time token; its file is named after its hash, so a check started meanwhile (an administrator opening
+     * the update page during an install) does not replace it
+     */
     protected static function token($mode, array $params)
     {
         $token = bin2hex(random_bytes(32));
         Workdir::ensure();
-        file_put_contents(Workdir::path('health.json'), json_encode(['hash' => hash('sha256', $token), 'mode' => $mode, 'expires' => time() + 300] + $params));
-        Workdir::share(Workdir::path('health.json'));
+        // tokens of checks that ended without removing their file
+        foreach(glob(Workdir::path('health-*.json')) ?: [] as $old)
+        {
+            if(@filemtime($old) < time() - 600)
+            {
+                @unlink($old);
+            }
+        }
+        $file = self::tokenFile($token);
+        file_put_contents($file, json_encode(['hash' => hash('sha256', $token), 'mode' => $mode, 'expires' => time() + 300] + $params));
+        Workdir::share($file);
 
         return $token;
+    }
+
+    /** the file of a token (read by update-health.php) */
+    protected static function tokenFile($token)
+    {
+        return Workdir::path('health-' . hash('sha256', $token) . '.json');
     }
 
     protected static function callCli($mode, array $params)
@@ -135,7 +155,7 @@ class Health
         }
         finally
         {
-            @unlink(Workdir::path('health.json'));
+            @unlink(self::tokenFile($token));
         }
         // the answer is the last JSON line; anything before it is output of PHP itself (warnings, errors)
         $answer = null;
@@ -184,7 +204,7 @@ class Health
         }
         finally
         {
-            @unlink(Workdir::path('health.json'));
+            @unlink(self::tokenFile($token));
         }
 
         if($body === false)

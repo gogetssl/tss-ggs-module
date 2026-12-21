@@ -51,6 +51,13 @@ class Installer
     /** Step 1 */
     public static function prepare()
     {
+        return self::locked(function() {
+            return self::doPrepare();
+        });
+    }
+
+    protected static function doPrepare()
+    {
         @set_time_limit(0);
         list($state, $manifest) = self::release();
         $edition = $manifest['edition'];
@@ -231,6 +238,13 @@ class Installer
     /** Step 2 */
     public static function backup()
     {
+        return self::locked(function() {
+            return self::doBackup();
+        });
+    }
+
+    protected static function doBackup()
+    {
         @set_time_limit(0);
         self::release();
         $version = State::installedVersion();
@@ -279,6 +293,13 @@ class Installer
 
     /** Step 3 */
     public static function install($adminId = 0)
+    {
+        return self::locked(function() use ($adminId) {
+            return self::doInstall($adminId);
+        });
+    }
+
+    protected static function doInstall($adminId)
     {
         @set_time_limit(0);
         @ignore_user_abort(true);
@@ -393,7 +414,7 @@ class Installer
             class_exists($class, true);
         }
 
-        Swap::lock();
+        // update.lock is held by the step (locked())
         $crons = null;
         try
         {
@@ -418,7 +439,6 @@ class Installer
         finally
         {
             Swap::resumeCrons($crons);
-            Swap::unlock();
         }
 
         Workdir::removeTree(Workdir::path('download'));
@@ -461,6 +481,13 @@ class Installer
      * are safe for older code (release.json "rollback_safe").
      */
     public static function rollback($adminId = 0)
+    {
+        return self::locked(function() use ($adminId) {
+            return self::doRollback($adminId);
+        });
+    }
+
+    protected static function doRollback($adminId)
     {
         @set_time_limit(0);
         @ignore_user_abort(true);
@@ -519,6 +546,23 @@ class Installer
         $zip->close();
 
         return self::swapTo($target, $adminId, 'rollback', true);
+    }
+
+    /**
+     * Every step holds update.lock from start to end: a second administrator, a second tab or the command-line update
+     * can not unpack into new/ or empty it while another step uses it (they get "Another update is running")
+     */
+    protected static function locked(callable $step)
+    {
+        Swap::lock();
+        try
+        {
+            return $step();
+        }
+        finally
+        {
+            Swap::unlock();
+        }
     }
 
     protected static function log($message, $adminId)

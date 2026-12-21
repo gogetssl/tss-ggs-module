@@ -2,7 +2,9 @@
 
 /**
  * Health check of the module updater (App\Libs\Update\Health). Called only by the updater itself, with a one-time
- * token whose hash it left in modules/.<folder>-update/health.json; without a valid token it answers nothing.
+ * token whose hash it left in modules/.<folder>-update/health-<hash>.json (one file per check, so two checks never
+ * replace each other's token; health.json of an earlier updater is read too); without a valid token it answers
+ * nothing.
  * Loading WHMCS here loads every active addon's hooks.php - the new version of this module included - so code that
  * fails on this server fails here, before an update is kept.
  *
@@ -13,8 +15,15 @@
 
 // from the command line (App\Libs\Update\Health::callCli) the token comes in the environment
 $token = PHP_SAPI === 'cli' ? (string)getenv('TSSGGS_HEALTH_TOKEN') : (isset($_GET['token']) ? (string)$_GET['token'] : '');
-$file  = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . '.' . strtolower(basename(__DIR__)) . '-update' . DIRECTORY_SEPARATOR . 'health.json';
-$stored = preg_match('/^[0-9a-f]{64}$/', $token) ? json_decode((string)@file_get_contents($file), true) : null;
+$work   = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . '.' . strtolower(basename(__DIR__)) . '-update' . DIRECTORY_SEPARATOR;
+$file   = '';
+$stored = null;
+if(preg_match('/^[0-9a-f]{64}$/', $token))
+{
+    // the running update may still be the previous version's updater, which writes health.json
+    $file   = is_file($work . 'health-' . hash('sha256', $token) . '.json') ? $work . 'health-' . hash('sha256', $token) . '.json' : $work . 'health.json';
+    $stored = json_decode((string)@file_get_contents($file), true);
+}
 if(!is_array($stored) || (int)($stored['expires'] ?? 0) < time() || !hash_equals((string)($stored['hash'] ?? ''), hash('sha256', $token)))
 {
     http_response_code(404);
@@ -81,7 +90,12 @@ try
         $from = (string)($stored['from'] ?? '');
         if($from !== '' && function_exists('TSSGGSModule_upgrade'))
         {
-            TSSGGSModule_upgrade(['version' => $from]);
+            // a failed database change fails the check: the update is undone instead of kept with half a schema
+            $upgraded = TSSGGSModule_upgrade(['version' => $from]);
+            if(is_array($upgraded) && ($upgraded['status'] ?? '') !== 'success')
+            {
+                throw new \RuntimeException('the database upgrade failed: ' . (string)($upgraded['description'] ?? 'no reason given'));
+            }
         }
         \WHMCS\Database\Capsule::table('tbladdonmodules')->where('module', 'TSSGGSModule')->where('setting', 'version')->update(['value' => $version]);
     }
