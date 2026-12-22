@@ -1,3 +1,52 @@
+2.15.0 (2026-12-22)
+Requirements
+- This version needs PHP 8.1 and WHMCS 8.6 or newer.
+
+New
+- Settings: "Clients Cancel Certificates At Once" (default YES, as
+  before). With NO, the Cancel button in the client area opens the
+  WHMCS cancellation request instead of cancelling at the vendor at once.
+  This applies to certificates, ACME and AutoInstall SSL.
+- Products that buy the certificate before the invoice is paid now have
+  a "Bought before payment" badge in the product list and a warning in
+  the product dialog.
+
+Please note
+- Client area: users who are not the owner of a client account now need
+  the matching WHMCS permission to change a service (orders for
+  purchases, product management for the rest). The account owner can do
+  everything, as before.
+- Migration: a completed migration can be rolled back for 14 days, but
+  only until the module takes its first new order or renewal. The old
+  module would not know these paid certificates.
+
+Orders and renewals
+- One order is placed per service, and one payment renews a service
+  once, also when Renew is repeated from the Module Queue. The same
+  applies to CodeGuard licences.
+- An order that was sent but not confirmed in time is kept and searched
+  for at the vendor, for more products than before, so it is not bought
+  twice.
+- A certificate is stored as issued only when its files are there, and
+  the client gets one "issued" e-mail.
+- Automatic prices: a product without a cost in the catalogue keeps its
+  price instead of becoming free.
+- A subscription is not ended while its invoice is being paid.
+
+Module updates
+- The update waits for a long database upgrade instead of taking it for
+  a failure. A failed upgrade is undone, and failures are written to the
+  activity log.
+- Module jobs and an update never run at the same time.
+- Two WHMCS installations on one MySQL server no longer wait for each
+  other.
+
+Fixes
+- Client area in other languages: texts no longer show codes such as
+  "&uuml;" instead of letters.
+- Security improvements in the client area, AutoInstall and the webhook
+  address.
+
 2.14.0 (2026-12-18)
 Setup wizard and migration
 - Step 5 of the setup wizard: if you ticked products but did not import
