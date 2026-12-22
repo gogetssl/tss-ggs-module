@@ -159,8 +159,9 @@ class UnconfirmedOrder
             'uri'      => $path,
             'category' => $m[1] ?? ltrim($path, '/'),
             'payload'  => $payload,
-            // the order of this request gets a higher item ID than every order of this vendor already linked
-            'floor'    => self::floorOf($vendor),
+            // the order of this request gets a higher item ID than every order of this vendor and category already linked;
+            // the sandbox numbers on its own, far below the live orders an install may hold: no floor there
+            'floor'    => $sandbox ? 0 : self::floorOf($vendor, $m[1] ?? ltrim($path, '/')),
             'found'    => [],
             // a purchase on an existing order: no new order to look for, the administrator checks it
             'manual'   => $change,
@@ -365,17 +366,19 @@ class UnconfirmedOrder
     }
 
     /**
-     * The highest item ID of this vendor's orders linked to this module's services. Each vendor numbers its items on
-     * its own, and other modules' orders (legacy, other SSL modules) are not this vendor's: a higher ID of theirs would
-     * put every new order of this vendor below the floor, and the order would never be found.
+     * The highest item ID of this vendor's orders of the category linked to this module's services. Each vendor numbers
+     * its items on its own, and GoGetSSL's subscriptions (ACME, AIS) are linked by numbers of another, higher series: a
+     * higher ID that is not of this kind would put every new order below the floor, and the order would never be found.
      */
-    protected static function floorOf(string $vendor): int
+    protected static function floorOf(string $vendor, string $category): int
     {
         return (int)Capsule::table('tblsslorders')
             ->join('tblhosting', 'tblhosting.id', '=', 'tblsslorders.serviceid')
             ->join('tblproducts', 'tblproducts.id', '=', 'tblhosting.packageid')
             ->where('tblproducts.servertype', 'TSSGGSModule')
             ->whereRaw('UPPER(tblproducts.configoption1) = ?', [strtoupper($vendor)])
+            // a product saved without a category is a TLS product
+            ->whereIn('tblproducts.configoption9', $category === 'tls' ? ['tls', ''] : [$category])
             ->where('tblsslorders.remoteid', '!=', '')
             ->max(Capsule::raw('CAST(tblsslorders.remoteid AS UNSIGNED)'));
     }

@@ -135,17 +135,32 @@ class ClientArea
 
     /**
      * Whether the logged-in user has the WHMCS permission on the client account (the account owner has all of them).
-     * WHMCS before 8 has no users: its client login is the owner.
+     * Read from the user's own link to the account: \WHMCS\User\Client::hasPermission() exists but only throws "not
+     * implemented" (WHMCS 9.1). WHMCS before 8 has no users: its client login is the owner.
      */
     protected static function userMay(string $permission, int $clientId): bool
     {
-        if(!class_exists(\WHMCS\User\Client::class) || !method_exists(\WHMCS\User\Client::class, 'hasPermission'))
+        if(!class_exists(\WHMCS\Authentication\CurrentUser::class))
         {
             return true;
         }
-        $client = \WHMCS\User\Client::find($clientId);
+        $current = new \WHMCS\Authentication\CurrentUser();
+        $user    = $current->user();
+        if(!$user)
+        {
+            // an administrator working in the client area ("Login as Owner"), nobody else gets here without a user
+            return (bool)$current->isMasqueradingAdmin();
+        }
 
-        return $client !== null && (bool)$client->hasPermission($permission);
+        return self::userHasPermission($user, $permission, $clientId);
+    }
+
+    /** @param object $user a \WHMCS\User\User */
+    protected static function userHasPermission($user, string $permission, int $clientId): bool
+    {
+        $client = $user->clients()->where('tblclients.id', $clientId)->first();
+
+        return $client !== null && (bool)$client->pivot->getPermissions()->hasPermission($permission);
     }
 
     /**

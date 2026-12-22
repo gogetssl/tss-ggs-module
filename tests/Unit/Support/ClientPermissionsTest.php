@@ -45,4 +45,54 @@ class ClientPermissionsTest extends TestCase
             }
         }
     }
+
+    /** the answer comes from the user's own link to the account; a user without a link may do nothing */
+    public function testPermissionIsReadFromTheUsersLink(): void
+    {
+        $ask = \Closure::bind(static function($user, $permission) {
+            return self::userHasPermission($user, $permission, 7);
+        }, null, ClientArea::class);
+
+        $this->assertTrue($ask(self::userWith(['products', 'manageproducts']), 'manageproducts'));
+        $this->assertFalse($ask(self::userWith(['products']), 'manageproducts'));
+        $this->assertFalse($ask(self::userWith(null), 'manageproducts'));
+    }
+
+    /** @param string[]|null $granted null = not linked to the account */
+    private static function userWith(?array $granted): object
+    {
+        return new class($granted) {
+            public ?object $pivot = null;
+
+            public function __construct(public ?array $granted)
+            {
+                $this->pivot = $this;
+            }
+
+            public function clients(): self
+            {
+                return $this;
+            }
+
+            public function where(string $column, int $id): self
+            {
+                return $this;
+            }
+
+            public function first(): ?self
+            {
+                return $this->granted === null ? null : $this;
+            }
+
+            public function getPermissions(): self
+            {
+                return $this;
+            }
+
+            public function hasPermission(string $permission): bool
+            {
+                return in_array($permission, (array)$this->granted, true);
+            }
+        };
+    }
 }
