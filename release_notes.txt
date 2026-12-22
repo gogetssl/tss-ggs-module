@@ -1,3 +1,13 @@
+2.15.1 (2026-12-22)
+Fixes
+- Module updates: rolling back to a version before 2.15.0 works again. In
+  2.15.0 such a rollback was undone and the module stayed on 2.15.0.
+- The release ZIPs store normal file permissions (755 for folders, 644 for
+  files). Unpacked on a server, earlier ZIPs could leave the module files
+  writable for every user of that server. If you installed the module that
+  way, set the same permissions on its folders in modules/addons and
+  modules/servers.
+
 2.15.0 (2026-12-22)
 Requirements
 - This version needs PHP 8.1 and WHMCS 8.6 or newer.
