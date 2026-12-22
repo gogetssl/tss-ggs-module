@@ -8,6 +8,7 @@ use TSSGGSModule\App\Libs\AutoInstall\AutoInstallHelpers;
 use TSSGGSModule\App\Libs\Certificates\CertificateService;
 use TSSGGSModule\App\Libs\Certificates\UnconfirmedOrderException;
 use TSSGGSModule\App\Libs\Gateway\GatewayException;
+use TSSGGSModule\App\Libs\Billing\RenewalGuard;
 use TSSGGSModule\App\Libs\Billing\RenewalPolicy;
 use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
 use TSSGGSModule\App\Models\Request;
@@ -56,6 +57,8 @@ class Renew
         }
         try
         {
+            RenewalGuard::check((int)$serviceId);
+
             return $this->renewLocked($params, $service);
         }
         finally
@@ -73,7 +76,11 @@ class Renew
         $gatewayType = $service ? \TSSGGSModule\App\Libs\ProductLines\GatewayOrderService::typeOfProduct($service->packageid) : null;
         if($gatewayType) {
             // "ordered": placed with the previous details; "form": the client gets the order details e-mail
-            if($gatewayType::renewal($serviceId) === 'form') {
+            $renewal = $gatewayType::renewal($serviceId);
+            if(in_array($renewal, ['ordered', 'form'], true)) {
+                RenewalGuard::remember((int)$serviceId, (int)$serviceId);
+            }
+            if($renewal === 'form') {
                 $sslOrder = SSL::getByServiceId($serviceId);
                 \TSSGGSModule\App\Helpers\EmailTemplates::sendEmail($gatewayType::configurationTemplate(), $serviceId, [
                     'ssl_configuration_link' => (new \TSSGGSModule\Server\app\repository\whmcs\Config())->getConfigureSSLUrl($sslOrder ? $sslOrder->id : 0, $serviceId),
@@ -102,6 +109,7 @@ class Renew
             {
                 // the "Certificate Autorenewed" e-mail (or AutoInstall's "Renewal Started") goes out from there
                 $this->orderRenewal($api, $serviceId, $target, $amount, $rate);
+                RenewalGuard::remember($serviceId, $target);
                 $this->retire($serviceId, $target);
 
                 return 'success';
@@ -187,6 +195,7 @@ class Renew
             SSL::where('serviceid', $serviceId)->update(['status' => 'Awaiting Configuration', 'remoteid' => '']);
         }
         RenewalPolicy::awaitDetails($target, $serviceId, $priorItem, $priorEnd);
+        RenewalGuard::remember($serviceId, $target);
 
         $targetOrder = SSL::getByServiceId($target);
         \TSSGGSModule\App\Helpers\EmailTemplates::sendEmail(\TSSGGSModule\App\Helpers\EmailTemplates::RENEWAL_DETAILS_TEMPLATE, $target, [

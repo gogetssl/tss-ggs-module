@@ -443,6 +443,16 @@ class UnconfirmedOrder
         $payload = (array)$pending['payload'];
         $status  = (string)($details['order']['status'] ?? '');
         $renewal = !empty($payload['renewal']);
+        if($renewal)
+        {
+            // WHMCS holds this renewal as failed: repeated, it would order again. The order it renews is on this service, or
+            // on another one of the same client and product when the renewal has a service of its own
+            $own     = Capsule::table('tblhosting')->where('id', $serviceId)->first(['userid', 'packageid']);
+            $renewed = (int)Capsule::table('tblsslorders')->join('tblhosting', 'tblhosting.id', '=', 'tblsslorders.serviceid')
+                ->where('tblhosting.userid', $own->userid)->where('tblhosting.packageid', $own->packageid)
+                ->where('tblsslorders.remoteid', $renews)->value('tblsslorders.serviceid');
+            \TSSGGSModule\App\Libs\Billing\RenewalGuard::remember($renewed ?: $serviceId, $serviceId);
+        }
         // linked like a submitted configuration: the status sync follows it from now on (it reads only submitted orders)
         Capsule::table('tblsslorders')->where('serviceid', $serviceId)->update([
             'remoteid'       => (string)$itemId,
