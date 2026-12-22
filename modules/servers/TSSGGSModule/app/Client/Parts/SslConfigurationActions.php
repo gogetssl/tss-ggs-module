@@ -287,6 +287,8 @@ trait SslConfigurationActions
 
     public function getApproverEmailsJSON($input, $vars = [])
     {
+        // asks the vendor with the reseller's credentials: only from the module's own page
+        $this->requireCsrfToken();
         $domain = isset($input['domain']) ? strtolower(trim($input['domain'])) : '';
         if(strpos($domain, '*.') === 0)
         {

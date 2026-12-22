@@ -180,6 +180,7 @@ trait AisActions
 
     public function refreshAisDetailsJSON($input, $vars = [])
     {
+        $this->requireCsrfToken();
         $serviceId = (int)$input['id'];
         AisHelpers::refreshAisDetails($serviceId);
 

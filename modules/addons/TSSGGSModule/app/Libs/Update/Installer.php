@@ -189,10 +189,11 @@ class Installer
      */
     protected static function modes()
     {
+        // never writable for everybody: a world-writable install (0777) gets group write at most, as Workdir does
         $dir = @fileperms(Workdir::addonDir());
-        $dir = $dir !== false ? ($dir & 0777) | 0700 : 0755;
+        $dir = $dir !== false ? ($dir & 0775) | 0700 : 0755;
 
-        return [$dir, $dir & 0666];
+        return [$dir, $dir & 0664];
     }
 
     /** Creates a folder and its missing parents with exactly $mode (umask does not apply) */

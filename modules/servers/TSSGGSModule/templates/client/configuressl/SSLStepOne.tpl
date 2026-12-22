@@ -154,7 +154,8 @@
                     organization: O,
                     unit_name: UN,
                     common_name: CN,
-                    email_address: EA
+                    email_address: EA,
+                    token: (typeof csrfToken !== 'undefined' ? csrfToken : '{$csrfToken}')
                 },
                 beforeSend: function () {
                     $('#generateCSRFunc').html('{$text->t('stepone_modal', 'loading')}');

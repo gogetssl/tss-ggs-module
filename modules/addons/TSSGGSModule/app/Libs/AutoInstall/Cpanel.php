@@ -448,7 +448,15 @@ class Cpanel
         $service = (array)$service;
         $host    = (isset($service['hostname']) ? $service['hostname'] : '') . (isset($service['ipaddress']) ? $service['ipaddress'] : '') . (isset($service['port']) ? $service['port'] : '');
 
-        return Kernel::path('storage', 'cpanel_domains', md5(strtolower($host . '|' . $username)) . '.json');
+        // the folder is under the web root and nginx ignores its .htaccess: the name is keyed with this install's own
+        // secret (WHMCS's cc_encryption_hash), so it can not be worked out from the host and the user name
+        $secret = (string)($GLOBALS['cc_encryption_hash'] ?? '');
+        if($secret === '')
+        {
+            return '';
+        }
+
+        return Kernel::path('storage', 'cpanel_domains', hash_hmac('sha256', strtolower($host . '|' . $username), $secret) . '.json');
     }
 
     protected static function readCache($file)
@@ -463,6 +471,10 @@ class Cpanel
      */
     protected static function writeCache($file, array $grouped)
     {
+        if($file === '')
+        {
+            return;
+        }
         $dir = dirname($file);
         if(!is_dir($dir))
         {

@@ -16,6 +16,9 @@
         return doc.body ? doc.body.textContent : '';
     }
 
+    // the same for a message a page shows in its own box: $(...).text($.alertText(message))
+    $.alertText = plain;
+
     $.fn.alerts = function (type, message) {
         var box = this;
         if (type === 'clear') {

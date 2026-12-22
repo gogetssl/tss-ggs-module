@@ -38,6 +38,16 @@ if($event['event'] === 'PING')
 
 // the sender waits for nobody: answer first, read the order after
 echo '{"ok":true}';
+
+// an event the module would ignore anyway ends here, before WHMCS is loaded (the same checks as
+// InstantUpdates::receive: its EVENTS, TLS only, a numeric order or item ID)
+$moduleWebhookIds = array_filter([$event['item_id'] ?? null, $event['order_id'] ?? null], function($id) {
+    return is_scalar($id) && ctype_digit((string)$id) && (int)$id > 0;
+});
+if(!in_array($event['event'], ['CERTIFICATE_ISSUED', 'DOMAIN_VALIDATED'], true) || (isset($event['category']) && $event['category'] !== 'tls') || !$moduleWebhookIds)
+{
+    exit;
+}
 ignore_user_abort(true);
 if(function_exists('fastcgi_finish_request'))
 {

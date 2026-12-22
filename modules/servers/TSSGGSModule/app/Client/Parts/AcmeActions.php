@@ -856,6 +856,8 @@ trait AcmeActions
 
     public function checkCertificateDetailsJSON($input, $vars = [])
     {
+        $this->requireCsrfToken();
+        $this->requireProduct(AcmeHelpers::isAcmeWhmcsProduct((int)$input['params']['packageid']));
         $serviceId = (int)$input['id'];
 
         AcmeHelpers::refreshAcmeCertificateDetails($serviceId);

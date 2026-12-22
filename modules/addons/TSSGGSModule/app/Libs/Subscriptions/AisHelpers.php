@@ -96,8 +96,12 @@ class AisHelpers
         $subData     = isset($firstItem['subscription']) ? (array)$firstItem['subscription'] : [];
 
         $subscription->status             = $orderStatus;
-        $subscription->login_sso_link     = isset($autoinstall['login_sso_link'])  ? $autoinstall['login_sso_link']  : $subscription->login_sso_link;
-        $subscription->manage_sso_link    = isset($autoinstall['manage_sso_link']) ? $autoinstall['manage_sso_link'] : $subscription->manage_sso_link;
+        // shown as links on the client page: only web addresses (never javascript: or data:)
+        $webLink = function($link) {
+            return is_string($link) && preg_match('~^https?://~i', $link) ? $link : '';
+        };
+        $subscription->login_sso_link     = isset($autoinstall['login_sso_link'])  ? $webLink($autoinstall['login_sso_link'])  : $subscription->login_sso_link;
+        $subscription->manage_sso_link    = isset($autoinstall['manage_sso_link']) ? $webLink($autoinstall['manage_sso_link']) : $subscription->manage_sso_link;
         $subscription->autoinstall_status = isset($autoinstall['status'])          ? $autoinstall['status']          : $subscription->autoinstall_status;
         $subscription->period_start       = isset($subData['begin'])        ? ($subData['begin'] ?: null)        : $subscription->period_start;
         $subscription->period_end         = isset($subData['next_renewal']) ? ($subData['next_renewal'] ?: null) : $subscription->period_end;

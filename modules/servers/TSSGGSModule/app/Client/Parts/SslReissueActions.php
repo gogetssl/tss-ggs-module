@@ -407,6 +407,8 @@ trait SslReissueActions
 
     public function generateCSRJSON($input, $vars = [])
     {
+        // an RSA key is generated on the server: only from the module's own page
+        $this->requireCsrfToken();
         try
         {
 

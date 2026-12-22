@@ -283,8 +283,9 @@ class MarkCertificateService extends GatewayOrderService
             $registration = isset($mark['registration']) && is_array($mark['registration']) ? $mark['registration'] : [];
             $stored['mark'] = [
                 'type'           => (string)($mark['type'] ?? ''),
-                'logoUrl'        => (string)($mark['logo_url'] ?? ''),
-                'certificateUrl' => (string)($mark['certificate_url'] ?? ''),
+                // shown as links: only web addresses (never javascript: or data:)
+                'logoUrl'        => preg_match('~^https?://~i', (string)($mark['logo_url'] ?? '')) ? (string)$mark['logo_url'] : '',
+                'certificateUrl' => preg_match('~^https?://~i', (string)($mark['certificate_url'] ?? '')) ? (string)$mark['certificate_url'] : '',
                 'registration'   => [
                     'number'   => (string)($registration['number'] ?? ''),
                     'country'  => (string)($registration['country'] ?? ''),

@@ -174,7 +174,7 @@
                 payload = {ldelim}result: 'error'{rdelim};
             }
             if (payload.result === 'error') {
-                alerts.html($('<div class="alert alert-danger" role="alert"></div>').html(payload.error || '{$text->t('smimeErrorOccurred')|escape:'javascript'}'));
+                alerts.html($('<div class="alert alert-danger" role="alert"></div>').text($.alertText(payload.error || '{$text->t('smimeErrorOccurred')|escape:'javascript'}')));
                 btn.prop('disabled', false);
                 return;
             }

@@ -1,4 +1,4 @@
 {
-  "min_php": "",
-  "min_whmcs": ""
+  "min_php": "8.1",
+  "min_whmcs": "8.6"
 }

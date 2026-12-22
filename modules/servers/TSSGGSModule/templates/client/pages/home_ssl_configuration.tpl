@@ -676,7 +676,7 @@
     function loadApproverEmails(domain, $select, $wrap, emptyOptionText) {
         $wrap.show();
         $select.html($('<option>').val('').text(lang.loading));
-        $.post(serviceUrl, { 'mod-action': 'getApproverEmails', 'domain': domain }, function (ret) {
+        $.post(serviceUrl, { 'mod-action': 'getApproverEmails', 'domain': domain, 'token': '{$csrfToken}' }, function (ret) {
             var emails = [];
             try {
                 var payload = parseResponse(ret);
