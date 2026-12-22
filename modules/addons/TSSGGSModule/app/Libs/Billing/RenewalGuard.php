@@ -15,14 +15,14 @@ use WHMCS\Database\Capsule;
  * placed is remembered with the last payment of the service; the next one needs a newer payment.
  *
  * Not refused: a renewal whose order ended without a certificate (cancelled, rejected ...), and one without an invoice
- * once the previous renewal is older than PERIOD (a service renewed by hand every year).
+ * once most of the renewed term has passed (a service renewed by hand every year or month).
  */
 class RenewalGuard
 {
     const NAME = 'renewalDone';
 
-    /** seconds a renewal counts without a new payment: under the shortest order (12 months) less its longest lead */
-    const PERIOD = 300 * 86400;
+    /** days a renewal counts without a new payment, per month of its term: 300 for a year, less than the term and its lead */
+    const DAYS_PER_MONTH = 25;
 
     /** the renewal's order ended without a certificate: it may be placed again */
     const ENDED = ['cancelled', 'canceled', 'rejected', 'failed', 'revoked', 'refunded'];
@@ -47,13 +47,13 @@ class RenewalGuard
     /**
      * Whether the renewal done covers this one
      *
-     * @param array  $done    what remember() stored: at, invoice, target
+     * @param array  $done    what remember() stored: at, invoice, target, months
      * @param int    $payment the service's last paid invoice (0: none)
      * @param string $status  status of the order that renewal placed
      */
     public static function covers(array $done, int $payment, string $status, int $now): bool
     {
-        if(empty($done['at']) || $now - (int)$done['at'] >= self::PERIOD)
+        if(empty($done['at']) || $now - (int)$done['at'] >= (int)($done['months'] ?? 12) * self::DAYS_PER_MONTH * 86400)
         {
             return false;
         }
@@ -61,13 +61,16 @@ class RenewalGuard
         return $payment === (int)($done['invoice'] ?? 0) && !in_array(strtolower($status), self::ENDED, true);
     }
 
-    /** the renewal is placed ($target: the service that carries it). Never fails: the order exists already */
-    public static function remember(int $serviceId, int $target): void
+    /**
+     * The renewal is placed ($target: the service that carries it, $months: its term, 12 is the shortest one of a
+     * certificate). Never fails: the order exists already
+     */
+    public static function remember(int $serviceId, int $target, int $months = 12): void
     {
         try
         {
             Request::updateOrInsert(['serviceid' => $serviceId, 'name' => self::NAME], [
-                'request'    => json_encode(['at' => time(), 'invoice' => self::lastPayment($serviceId), 'target' => $target]),
+                'request'    => json_encode(['at' => time(), 'invoice' => self::lastPayment($serviceId), 'target' => $target, 'months' => $months]),
                 'status'     => 'done',
                 'created_at' => date('Y-m-d H:i:s'),
                 'updated_at' => date('Y-m-d H:i:s'),

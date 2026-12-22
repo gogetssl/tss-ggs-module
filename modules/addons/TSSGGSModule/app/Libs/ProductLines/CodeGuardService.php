@@ -162,7 +162,7 @@ class CodeGuardService extends GatewayOrderService
      * on its renewal date, so only the period the client is shown moves on by the term that was paid for (from the
      * renewal date). There is no renewal call, neither at the gateway nor at TheSSLStore.
      *
-     * @return string 'kept' (nothing to order) or '' (nothing ordered yet)
+     * @return string 'extended' (nothing to order; a repeat would move the period on again) or '' (nothing ordered yet)
      */
     public static function renewal($serviceId)
     {
@@ -182,7 +182,7 @@ class CodeGuardService extends GatewayOrderService
         CertificateService::event($serviceId, 'info', 'CodeGuard renewal paid: the licence continues until ' . $stored['periodEnd']
             . ($renewal !== '' ? ' (TheSSLStore renews it on ' . $renewal . ')' : ''));
 
-        return 'kept';
+        return 'extended';
     }
 
     /**

@@ -79,6 +79,9 @@ class Renew
             $renewal = $gatewayType::renewal($serviceId);
             if(in_array($renewal, ['ordered', 'form'], true)) {
                 RenewalGuard::remember((int)$serviceId, (int)$serviceId);
+            } elseif($renewal === 'extended') {
+                // CodeGuard: nothing is ordered, the paid period moved on by the licence's term (monthly or yearly)
+                RenewalGuard::remember((int)$serviceId, (int)$serviceId, (int)($gatewayType::stored($serviceId)['term'] ?? 12) ?: 12);
             }
             if($renewal === 'form') {
                 $sslOrder = SSL::getByServiceId($serviceId);

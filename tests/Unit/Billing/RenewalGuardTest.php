@@ -47,6 +47,14 @@ class RenewalGuardTest extends TestCase
         $this->assertFalse($this->covers(['at' => self::NOW - 335 * 86400, 'invoice' => 0], 0));
     }
 
+    /** a monthly CodeGuard licence without invoices may be renewed by hand every month */
+    public function testTheTermSetsHowLongARenewalCounts(): void
+    {
+        $this->assertTrue($this->covers(['at' => self::NOW - 20 * 86400, 'invoice' => 0, 'months' => 1], 0));
+        $this->assertFalse($this->covers(['at' => self::NOW - 28 * 86400, 'invoice' => 0, 'months' => 1], 0));
+        $this->assertTrue($this->covers(['at' => self::NOW - 28 * 86400, 'invoice' => 0, 'months' => 12], 0));
+    }
+
     public function testNothingRemembered(): void
     {
         $this->assertFalse(RenewalGuard::covers([], 0, '', self::NOW));
@@ -57,6 +65,6 @@ class RenewalGuardTest extends TestCase
     {
         $source = (string)file_get_contents(dirname(__DIR__, 3) . '/modules/servers/TSSGGSModule/app/services/Renew.php');
         $this->assertMatchesRegularExpression('/GET_LOCK.*RenewalGuard::check\(.*\$this->renewLocked\(/s', $source);
-        $this->assertSame(3, substr_count($source, 'RenewalGuard::remember('));
+        $this->assertSame(4, substr_count($source, 'RenewalGuard::remember('));
     }
 }
