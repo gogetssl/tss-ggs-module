@@ -228,6 +228,33 @@ class Swap
         return true;
     }
 
+    /**
+     * The new version's database changes do not fit the previous one (release.json "rollback_safe" is false): from here
+     * a swap whose process dies keeps the new files - recover.php repairs only "swapping" and "swapped"
+     */
+    public static function keepNewFiles($from, $to)
+    {
+        self::writeJournal(['state' => 'kept', 'from' => $from, 'to' => $to, 'pid' => getmypid()]);
+    }
+
+    /** The update still waits for the database upgrade: the crons stay paused and the swap does not count as abandoned */
+    public static function keepAlive()
+    {
+        State::set(['since' => time()], 'moduleUpdateLock');
+        $journal = self::journal();
+        if($journal)
+        {
+            try
+            {
+                self::writeJournal($journal);
+            }
+            catch(\RuntimeException $e)
+            {
+                // the journal of the swap itself is there; the next round tries again
+            }
+        }
+    }
+
     public static function commit($from, $to)
     {
         self::writeJournal(['state' => 'committed', 'from' => $from, 'to' => $to]);

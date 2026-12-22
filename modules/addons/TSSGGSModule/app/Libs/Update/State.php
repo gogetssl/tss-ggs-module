@@ -10,6 +10,7 @@ use WHMCS\Database\Capsule;
  * - moduleUpdate        last check, the newest release found (verified), its notes, errors, revoked keys
  * - moduleUpdateHistory the last updates and rollbacks (who, when, from, to, result)
  * - moduleUpdateLock    set while files are being swapped: the module's crons pause (cron/cron.php)
+ * - moduleUpdateResult  the database upgrade of the update that is being checked (App\Libs\Update\Health)
  * - moduleUpdateHealth  hash + expiry of the one-time token of the health check (update-health.php)
  */
 class State

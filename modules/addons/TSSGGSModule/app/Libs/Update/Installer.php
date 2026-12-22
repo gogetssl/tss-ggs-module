@@ -2,6 +2,7 @@
 
 namespace TSSGGSModule\App\Libs\Update;
 
+use TSSGGSModule\App\Libs\Support\DbLock;
 use TSSGGSModule\App\Libs\Support\Edition;
 use TSSGGSModule\App\Libs\Support\GeneralSettings;
 use WHMCS\Database\Capsule;
@@ -410,7 +411,7 @@ class Installer
         $from = State::installedVersion();
         // every class used after the swap is loaded now: the autoloader would otherwise read the NEW files into
         // this process, which still runs the old ones
-        foreach([Health::class, State::class, Workdir::class, Edition::class, GeneralSettings::class] as $class)
+        foreach([Health::class, State::class, Workdir::class, Edition::class, GeneralSettings::class, DbLock::class] as $class)
         {
             class_exists($class, true);
         }
@@ -424,7 +425,22 @@ class Installer
             self::log(ucfirst($kind) . ' ' . $from . ' -> ' . $toVersion . ' started. If the site breaks, run: php ' . Workdir::path('recover.php'), $adminId);
 
             Swap::forward($from, $toVersion);
+            if(!$rollbackSafe)
+            {
+                Swap::keepNewFiles($from, $toVersion);
+            }
             $health = Health::upgradeAndCheck($toVersion, $from);
+            if(empty($health['ok']) && !self::canUndo($health, (bool)$rollbackSafe))
+            {
+                Swap::commit($from, $toVersion);
+                State::merge(['rollbackSafe' => (bool)$rollbackSafe, 'installedAt' => time()]);
+                $message = ucfirst($kind) . ' to ' . $toVersion . ' was not confirmed: ' . $health['error'] . '. The new files stay in place, because '
+                    . (!empty($health['running']) ? 'the previous version must not run while the database changes' : 'the previous version does not work with the changed database')
+                    . '. ' . (!empty($health['running']) ? 'Wait until it has finished, then open' : 'Fix the cause, then open') . ' the module once in the admin area: WHMCS runs the database upgrade again if it is not complete.';
+                self::log($message, $adminId);
+                State::history(['kind' => $kind, 'from' => $from, 'to' => $toVersion, 'result' => 'not confirmed', 'error' => $health['error'], 'admin' => $adminId]);
+                throw new \RuntimeException($message);
+            }
             if(empty($health['ok']))
             {
                 Swap::rollBack($from, $toVersion, (string)$health['error']);
@@ -451,6 +467,15 @@ class Installer
             'custommessage' => '<p>' . htmlspecialchars(Edition::name() . ' was updated from ' . $from . ' to ' . $toVersion . '.') . '</p>']);
 
         return ['from' => $from, 'to' => $toVersion];
+    }
+
+    /**
+     * Whether a failed update may put the previous files back: not while the new version still changes the database, and
+     * not once it began to when the previous version can not work with the result
+     */
+    public static function canUndo(array $health, bool $rollbackSafe): bool
+    {
+        return empty($health['running']) && ($rollbackSafe || empty($health['started']));
     }
 
     /** The newest backup of a version, if any */

@@ -41,7 +41,8 @@ if(($stored['mode'] ?? '') === 'reset')
     exit;
 }
 
-$answer = ['ok' => false];
+$answer  = ['ok' => false];
+$upgrade = ''; // ID of the upgrade this request began (App\Libs\Update\Health::begin)
 try
 {
     require_once dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'init.php';
@@ -88,6 +89,14 @@ try
         // the new version stored - so it is not run again on the next admin page (running it twice is harmless too)
         require_once __DIR__ . DIRECTORY_SEPARATOR . 'TSSGGSModule.php';
         $from = (string)($stored['from'] ?? '');
+        // the updater follows the upgrade in the database: it goes on when nobody waits for the answer any more
+        @ignore_user_abort(true);
+        @set_time_limit(0);
+        if(!empty($stored['id'])) // an earlier updater sends none
+        {
+            \TSSGGSModule\App\Libs\Update\Health::begin((string)$stored['id']);
+            $upgrade = (string)$stored['id'];
+        }
         if($from !== '' && function_exists('TSSGGSModule_upgrade'))
         {
             // a failed database change fails the check: the update is undone instead of kept with half a schema
@@ -106,6 +115,11 @@ try
 catch(\Throwable $e)
 {
     $answer = ['ok' => false, 'error' => get_class($e) . ': ' . $e->getMessage()];
+}
+if($upgrade !== '')
+{
+    $answer['started'] = true;
+    \TSSGGSModule\App\Libs\Update\Health::finish($upgrade, $answer);
 }
 
 echo json_encode($answer);

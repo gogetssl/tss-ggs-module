@@ -3,6 +3,8 @@
 namespace Tests\Unit\Update;
 
 use PHPUnit\Framework\TestCase;
+use TSSGGSModule\App\Libs\Update\Health;
+use TSSGGSModule\App\Libs\Update\Installer;
 
 /** Rules of the module updater and its public files (review 2.14.0, items 5, 6 and 8) */
 class UpdateRulesTest extends TestCase
@@ -31,6 +33,37 @@ class UpdateRulesTest extends TestCase
         $this->assertStringContainsString("'health-' . hash('sha256', \$token) . '.json'", $health);
         $this->assertStringContainsString("\$work . 'health.json'", $health);
         $this->assertStringContainsString("(\$upgraded['status'] ?? '') !== 'success'", $health);
+    }
+
+    /** no answer in time says nothing about the database upgrade: its lock and its record do (item 7) */
+    public function testOutcomeOfAnUpgradeWithoutAnswer(): void
+    {
+        $this->assertSame('wait', Health::outcome(['id' => 'a', 'state' => 'running'], 'a', false));
+        $this->assertSame('died', Health::outcome(['id' => 'a', 'state' => 'running'], 'a', true));
+        $this->assertSame('done', Health::outcome(['id' => 'a', 'state' => 'done'], 'a', false));
+        $this->assertSame('done', Health::outcome(['id' => 'a', 'state' => 'done'], 'a', true));
+        $this->assertSame('not started', Health::outcome(['id' => 'a', 'state' => 'waiting'], 'a', true));
+        // the record of another update says nothing about this one
+        $this->assertSame('not started', Health::outcome(['id' => 'b', 'state' => 'running'], 'a', true));
+        $this->assertSame('not started', Health::outcome([], 'a', true));
+    }
+
+    /** the previous files never come back under a running upgrade, or on a database they can not work with (item 7) */
+    public function testWhenAFailedUpdateIsUndone(): void
+    {
+        $this->assertTrue(Installer::canUndo(['ok' => false], true));
+        $this->assertTrue(Installer::canUndo(['ok' => false], false));
+        $this->assertTrue(Installer::canUndo(['ok' => false, 'started' => true], true));
+        $this->assertFalse(Installer::canUndo(['ok' => false, 'started' => true], false));
+        $this->assertFalse(Installer::canUndo(['ok' => false, 'started' => true, 'running' => true], true));
+        $this->assertFalse(Installer::canUndo(['ok' => false, 'started' => true, 'running' => true], false));
+    }
+
+    /** the request says it began before the first database change, and what became of it (item 7) */
+    public function testUpgradeRequestReportsToTheDatabase(): void
+    {
+        $health = self::source('addons/TSSGGSModule/update-health.php');
+        $this->assertMatchesRegularExpression('/ignore_user_abort\(true\).*Health::begin\(.*TSSGGSModule_upgrade\(\[.*Health::finish\(/s', $health);
     }
 
     /** a journal that can not be written stops the swap before its first rename (review item 28) */

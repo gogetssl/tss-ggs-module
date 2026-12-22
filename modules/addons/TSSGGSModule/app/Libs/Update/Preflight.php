@@ -68,7 +68,7 @@ class Preflight
         $add('space', $free === false || $free >= $need, $free === false ? '' : round($free / 1048576) . ' MB free, needs ' . round($need / 1048576) . ' MB');
 
         $journal = Swap::journal();
-        $idle    = !$journal || in_array($journal['state'] ?? '', ['committed', 'rolled_back'], true);
+        $idle    = !$journal || in_array($journal['state'] ?? '', ['committed', 'rolled_back', 'kept'], true);
         $add('idle', $idle, $idle ? '' : 'an update is already in progress');
 
         $opcache = self::opcacheOk();

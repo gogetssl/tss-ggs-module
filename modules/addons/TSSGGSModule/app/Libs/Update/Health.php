@@ -2,7 +2,9 @@
 
 namespace TSSGGSModule\App\Libs\Update;
 
+use TSSGGSModule\App\Libs\Support\DbLock;
 use TSSGGSModule\App\Libs\Support\Edition;
+use WHMCS\Database\Capsule;
 
 /**
  * Asks the module, in a separate request through the web server, whether it loads: modules/addons/<folder>/update-health.php.
@@ -11,10 +13,25 @@ use TSSGGSModule\App\Libs\Support\Edition;
  *
  * The request carries a one-time token (stored as a hash, valid 5 minutes, one file per check): without it the
  * endpoint answers nothing.
+ *
+ * The database upgrade of a large install can take longer than a web request may. No answer then says nothing about
+ * it, so the check does not go by the HTTP answer alone: the request that runs the upgrade holds a MySQL lock and
+ * writes what became of it to the database (RESULT: waiting > running > done). While the lock is held the updater
+ * waits; a lock that is free without a result means the request died. A request that has not started its upgrade when
+ * the updater gives up on it is cancelled, so the upgrade never runs twice.
  */
 class Health
 {
     const SETTING = 'moduleUpdateHealth';
+
+    /** setting: the upgrade being checked [id, state, answer] */
+    const RESULT = 'moduleUpdateResult';
+
+    /** seconds the web check may take to answer; an upgrade that runs longer is followed in the database */
+    const WEB_TIMEOUT = 120;
+
+    /** longest wait for a running database upgrade, in seconds */
+    const MAX_WAIT = 1800;
 
     /** The last answer of ping() (what the web server's PHP reported) */
     public static $lastAnswer = [];
@@ -49,14 +66,15 @@ class Health
 
     /**
      * After the swap: the new files run WHMCS's addon upgrade (new tables / columns) and report their version
-     * @return array ['ok' => bool, 'version' => ..., 'error' => ...]
+     * @return array ['ok' => bool, 'version' => ..., 'error' => ..., 'started' => the database upgrade began,
+     *                'running' => it is still running after MAX_WAIT]
      */
     public static function upgradeAndCheck($expectedVersion, $fromVersion)
     {
         try
         {
             self::resetWebOpcache();
-            $answer = self::call('upgrade', ['from' => $fromVersion]);
+            $answer = self::call('upgrade', ['from' => $fromVersion, 'id' => self::expect()]);
         }
         catch(\Throwable $e)
         {
@@ -64,14 +82,146 @@ class Health
         }
         if(empty($answer['ok']))
         {
-            return ['ok' => false, 'error' => (string)($answer['error'] ?? 'the new version did not answer')];
+            return ['ok' => false, 'error' => (string)($answer['error'] ?? 'the new version did not answer'),
+                    'started' => !empty($answer['started']), 'running' => !empty($answer['running'])];
         }
         if((string)($answer['version'] ?? '') !== (string)$expectedVersion)
         {
-            return ['ok' => false, 'error' => 'the new files report version ' . ($answer['version'] ?? '?')];
+            return ['ok' => false, 'error' => 'the new files report version ' . ($answer['version'] ?? '?'), 'started' => !empty($answer['started'])];
         }
 
         return $answer;
+    }
+
+    // ------------------------------------------------------------------ the upgrade in the database
+
+    /** The updater: an upgrade request is about to be sent. Returns its ID */
+    protected static function expect(): string
+    {
+        $id = bin2hex(random_bytes(8));
+        State::set(['id' => $id, 'state' => 'waiting'], self::RESULT);
+
+        return $id;
+    }
+
+    /** both editions of the module can run on one database: each has its own lock */
+    protected static function resultLock(): string
+    {
+        return DbLock::name('tssggs_upgrade_' . strtolower(Edition::folder()));
+    }
+
+    protected static function lockResult(int $wait): bool
+    {
+        return (int)(Capsule::selectOne('SELECT GET_LOCK(?, ?) AS l', [self::resultLock(), $wait])->l ?? 0) === 1;
+    }
+
+    protected static function unlockResult(): void
+    {
+        Capsule::select('SELECT RELEASE_LOCK(?)', [self::resultLock()]);
+    }
+
+    /**
+     * The request that runs the upgrade (update-health.php): called right before it. Throws when the updater does not
+     * wait for it any more. The lock is held until finish(), or until the process ends.
+     */
+    public static function begin(string $id): void
+    {
+        if(!self::lockResult(10))
+        {
+            throw new \RuntimeException('another database upgrade of the module is running');
+        }
+        $record = State::get(self::RESULT);
+        if(($record['id'] ?? '') !== $id || ($record['state'] ?? '') !== 'waiting')
+        {
+            self::unlockResult();
+            throw new \RuntimeException('the update does not wait for this check any more');
+        }
+        State::set(['id' => $id, 'state' => 'running'], self::RESULT);
+    }
+
+    /** ... and what became of it */
+    public static function finish(string $id, array $answer): void
+    {
+        State::set(['id' => $id, 'state' => 'done', 'answer' => $answer], self::RESULT);
+        self::unlockResult();
+    }
+
+    /**
+     * What the record of an upgrade says: 'done', 'wait' (it runs), 'died' (it began and its process is gone) or
+     * 'not started'
+     */
+    public static function outcome(array $record, string $id, bool $lockFree): string
+    {
+        $state = ($record['id'] ?? '') === $id ? (string)($record['state'] ?? '') : '';
+        if($state === 'done')
+        {
+            return 'done';
+        }
+        if(!$lockFree)
+        {
+            return 'wait';
+        }
+
+        return $state === 'running' ? 'died' : 'not started';
+    }
+
+    /**
+     * The upgrade request ended without an answer ($error): waits for its upgrade when it runs and returns the answer.
+     * Null when the upgrade never started - it can not start any more then.
+     */
+    protected static function settle(string $id, string $error): ?array
+    {
+        try
+        {
+            return self::waitFor($id, $error);
+        }
+        catch(\Throwable $e)
+        {
+            // not known: the upgrade counts as running, so nothing is started again or put back under it
+            return ['ok' => false, 'started' => true, 'running' => true, 'error' => 'the state of the database upgrade could not be read (' . $e->getMessage() . ')'];
+        }
+    }
+
+    protected static function waitFor(string $id, string $error): ?array
+    {
+        $until = time() + self::MAX_WAIT;
+        while(true)
+        {
+            $free = self::lockResult(0);
+            try
+            {
+                $record  = State::get(self::RESULT);
+                $outcome = self::outcome($record, $id, $free);
+                if($outcome === 'not started')
+                {
+                    State::set(['id' => $id, 'state' => 'cancelled'], self::RESULT);
+
+                    return null;
+                }
+            }
+            finally
+            {
+                if($free)
+                {
+                    self::unlockResult();
+                }
+            }
+            if($outcome === 'done')
+            {
+                return (array)($record['answer'] ?? []);
+            }
+            if($outcome === 'died')
+            {
+                return ['ok' => false, 'started' => true, 'error' => 'the database upgrade stopped before it finished (' . $error . ')'];
+            }
+            if(time() >= $until)
+            {
+                return ['ok' => false, 'started' => true, 'running' => true,
+                        'error' => 'the database upgrade is still running after ' . (int)round(self::MAX_WAIT / 60) . ' minutes'];
+            }
+            Swap::keepAlive();
+            sleep(2);
+        }
     }
 
     /** How the last check reached the module: 'web' (through the web server) or 'cli' (a separate command-line PHP) */
@@ -80,7 +230,8 @@ class Health
     /**
      * Through the web server first. When that is blocked (password-protected site, firewall) and the update runs from
      * the command line, a separate command-line PHP process runs the same check instead. A PHP error (HTTP 5xx) in
-     * the web check is a failure and is never retried another way.
+     * the web check is a failure and is never retried another way. An upgrade that began is never sent again either:
+     * its result is waited for.
      */
     protected static function call($mode, array $params = [])
     {
@@ -92,12 +243,35 @@ class Health
         }
         catch(\RuntimeException $e)
         {
+            $answer = $mode === 'upgrade' ? self::settle($params['id'], $e->getMessage()) : null;
+            if($answer !== null)
+            {
+                return $answer;
+            }
             if(PHP_SAPI !== 'cli' || $mode === 'reset' || $e->getCode() >= 500)
             {
                 throw $e;
             }
-            $answer = self::callCli($mode, $params);
-            self::$via = 'cli';
+        }
+
+        self::$via = 'cli';
+        if($mode !== 'upgrade')
+        {
+            return self::callCli($mode, $params);
+        }
+        // its own ID: the web request given up above must not start with it
+        $params['id'] = self::expect();
+        try
+        {
+            return self::callCli($mode, $params);
+        }
+        catch(\RuntimeException $e)
+        {
+            $answer = self::settle($params['id'], $e->getMessage());
+            if($answer === null)
+            {
+                throw $e;
+            }
 
             return $answer;
         }
@@ -194,7 +368,7 @@ class Health
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_FOLLOWLOCATION => false,
                 CURLOPT_CONNECTTIMEOUT => 10,
-                CURLOPT_TIMEOUT        => 120,
+                CURLOPT_TIMEOUT        => self::WEB_TIMEOUT,
                 CURLOPT_USERAGENT      => 'TSSGGSModule-Updater/' . State::installedVersion(),
             ]);
             $body   = curl_exec($curl);
