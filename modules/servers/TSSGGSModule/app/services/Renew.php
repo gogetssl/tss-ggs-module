@@ -14,6 +14,7 @@ use TSSGGSModule\App\Models\Request;
 use TSSGGSModule\App\Repositories\Whmcs\AddonModuleRepository;
 use TSSGGSModule\App\Repositories\Whmcs\ProductRepository;
 use TSSGGSModule\App\Models\Whmcs\InvoiceItem;
+use WHMCS\Database\Capsule;
 
 class Renew
 {
@@ -44,6 +45,28 @@ class Renew
         if($service && \TSSGGSModule\App\Libs\Subscriptions\SubscriptionBilling::isSubscriptionProduct($service->packageid)) {
             return 'success';
         }
+
+        // one renewal at a time per service, under the lock its order placement holds too (SSLStepThree): two runs at
+        // once (a payment reported twice, an admin's click during the payment) would each buy a certificate. The second
+        // is refused, not queued behind the first: it would buy the second certificate a moment later
+        $lock = \TSSGGSModule\App\Libs\Support\DbLock::name('tssggs_service_' . (int)$serviceId);
+        if((int)(Capsule::selectOne('SELECT GET_LOCK(?, 0) AS l', [$lock])->l ?? 0) !== 1)
+        {
+            throw new \Exception('another request for this service is running, so this renewal was not started. Check whether the service is already renewed before you retry it');
+        }
+        try
+        {
+            return $this->renewLocked($params, $service);
+        }
+        finally
+        {
+            Capsule::select('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+    }
+
+    protected function renewLocked($params, $service)
+    {
+        $serviceId = $params['serviceid'];
 
         // S/MIME: a renewal is a new certificate order - the service goes back to Awaiting Configuration and the client
         // gets the configuration link (the current certificate stays valid until it expires)

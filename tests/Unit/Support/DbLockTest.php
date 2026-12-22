@@ -37,4 +37,19 @@ class DbLockTest extends TestCase
         }
         $this->assertStringContainsString("DbLock::name('tssggs_service_'", (string)file_get_contents($root . 'servers/TSSGGSModule/app/services/SSLStepThree.php'));
     }
+
+    /** two renewals of a service at once bought two certificates: the renewal takes the order placement's lock, without waiting */
+    public function testRenewalRunsUnderTheServiceLock(): void
+    {
+        $source = (string)file_get_contents(dirname(__DIR__, 3) . '/modules/servers/TSSGGSModule/app/services/Renew.php');
+        $lock   = strpos($source, "DbLock::name('tssggs_service_' . (int)\$serviceId)");
+        $taken  = strpos($source, 'GET_LOCK(?, 0)');
+        $run    = strpos($source, '$this->renewLocked(');
+        $this->assertNotFalse($lock);
+        $this->assertNotFalse($taken);
+        $this->assertNotFalse($run);
+        $this->assertTrue($lock < $taken && $taken < $run, 'the lock is taken before anything is ordered');
+        $this->assertSame(1, substr_count($source, '$this->renewLocked('), 'no way around the lock');
+        $this->assertMatchesRegularExpression('/finally\s*\{\s*Capsule::select\(\'SELECT RELEASE_LOCK/', $source);
+    }
 }
