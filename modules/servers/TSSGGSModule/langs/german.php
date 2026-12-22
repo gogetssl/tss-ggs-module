@@ -1026,6 +1026,7 @@ $_LANG['serverCA']['home']['acmeDomainsAdded'] = 'Die Domains wurden hinzugefüg
 $_LANG['serverCA']['home']['anErrorOccurred'] = 'Es ist ein Fehler aufgetreten.';
 $_LANG['serverCA']['home']['codeGuardNoDashboardLink'] = 'Es wurde kein Dashboard-Link zurückgegeben.';
 $_LANG['clientText']['certificateNotAvailable'] = 'Das Zertifikat ist nicht verfügbar: Der Dienst wurde storniert oder beendet.';
+$_LANG['clientText']['cancelByRequest'] = 'Dieser Dienst wird mit einer Kündigungsanfrage gekündigt. Bitte senden Sie diese über die Seite des Dienstes.';
 $_LANG['clientText']['reissueAfterIssue'] = 'Das Zertifikat kann neu ausgestellt werden, sobald es ausgestellt wurde';
 $_LANG['clientText']['noFileValidation'] = 'Die Bestellung verwendet keine Dateivalidierung (HTTP/HTTPS)';
 $_LANG['clientText']['notIssuedYet'] = 'Das Zertifikat wurde noch nicht ausgestellt';

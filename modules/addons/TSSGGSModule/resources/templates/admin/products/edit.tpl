@@ -39,13 +39,16 @@
         <label class="mod-field-label"><span>{t key="{$f}.description"}</span></label>
         <textarea name="description" class="mod-input" rows="4">{$product.description}</textarea>
     </div>
-    <div class="mod-field">
+    <div class="mod-field" x-data="{ setup: '{$product.autoSetup|escape:'javascript'}' }">
         <label class="mod-field-label"><span>{t key="{$f}.autoSetup"}</span></label>
-        <select name="autoSetup" class="mod-input">
+        <select name="autoSetup" class="mod-input" x-model="setup">
             {foreach ['order' => 'autoSetupOrder', 'payment' => 'autoSetupPayment', 'on' => 'autoSetupOn', 'off' => 'autoSetupOff'] as $value => $text}
                 <option value="{$value}"{if $product.autoSetup === $value} selected{/if}>{t key="{$p}.{$text}"}</option>
             {/foreach}
         </select>
+        <div class="mod-alert mod-alert--soft mod-alert--warning" style="margin-top: 8px" x-show="setup === 'order'" x-cloak>
+            <div class="mod-alert-body">{t key="{$f}.autoSetupBeforePayment"}</div>
+        </div>
     </div>
 
     {if $product.hasSan}

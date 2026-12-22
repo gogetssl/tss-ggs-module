@@ -1026,6 +1026,7 @@ $_LANG['serverCA']['home']['acmeDomainsAdded'] = 'Domænerne er tilføjet.';
 $_LANG['serverCA']['home']['anErrorOccurred'] = 'Der opstod en fejl.';
 $_LANG['serverCA']['home']['codeGuardNoDashboardLink'] = 'Der blev ikke returneret et link til dashboardet.';
 $_LANG['clientText']['certificateNotAvailable'] = 'Certifikatet er ikke tilgængeligt: tjenesten er annulleret eller afsluttet.';
+$_LANG['clientText']['cancelByRequest'] = 'Denne tjeneste opsiges med en opsigelsesanmodning. Send den fra tjenestens side.';
 $_LANG['clientText']['reissueAfterIssue'] = 'Certifikatet kan genudstedes, når det er udstedt';
 $_LANG['clientText']['noFileValidation'] = 'Ordren bruger ikke filvalidering (HTTP/HTTPS)';
 $_LANG['clientText']['notIssuedYet'] = 'Certifikatet er endnu ikke udstedt';

@@ -1026,6 +1026,7 @@ $_LANG['serverCA']['home']['acmeDomainsAdded'] = 'Los dominios se han añadido c
 $_LANG['serverCA']['home']['anErrorOccurred'] = 'Se ha producido un error.';
 $_LANG['serverCA']['home']['codeGuardNoDashboardLink'] = 'No se ha devuelto ningún enlace al panel.';
 $_LANG['clientText']['certificateNotAvailable'] = 'El certificado no está disponible: el servicio se ha cancelado o terminado.';
+$_LANG['clientText']['cancelByRequest'] = 'Este servicio se cancela mediante una solicitud de cancelación. Envíela desde la página del servicio.';
 $_LANG['clientText']['reissueAfterIssue'] = 'El certificado se puede volver a emitir una vez emitido';
 $_LANG['clientText']['noFileValidation'] = 'El pedido no utiliza la validación por archivo (HTTP/HTTPS)';
 $_LANG['clientText']['notIssuedYet'] = 'El certificado aún no se ha emitido';

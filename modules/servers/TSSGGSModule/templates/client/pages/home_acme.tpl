@@ -43,7 +43,12 @@
                         <button class="tssggs-btn acme-action" data-action="stopAutoRenewal">{$text->t('acmeStopAutoRenewal')}</button>
                     {/if}
                     {if !$endsAtPeriodEnd}
-                        <button class="tssggs-btn tssggs-btn--danger acme-action" data-action="cancelSubscription">{$text->t('acmeCancelSubscription')}</button>
+                        {* only with the WHMCS cancellation request (setting): a link to it, nothing when WHMCS takes none *}
+                        {if !$cancelButton.byRequest}
+                            <button class="tssggs-btn tssggs-btn--danger acme-action" data-action="cancelSubscription">{$text->t('acmeCancelSubscription')}</button>
+                        {elseif $cancelButton.url !== ''}
+                            <a class="tssggs-btn tssggs-btn--danger" href="{$cancelButton.url|escape}">{$text->t('acmeCancelSubscription')}</a>
+                        {/if}
                     {/if}
                 {/if}
             </div>
@@ -174,7 +179,12 @@
                             <button style="margin-bottom: 10px;" class="btn btn-default acme-action" data-action="stopAutoRenewal">{$text->t('acmeStopAutoRenewal')}</button>
                         {/if}
                         {if !$endsAtPeriodEnd}
-                            <button style="margin-bottom: 10px;" class="btn btn-danger acme-action" data-action="cancelSubscription">{$text->t('acmeCancelSubscription')}</button>
+                            {* only with the WHMCS cancellation request (setting): a link to it, nothing when WHMCS takes none *}
+                            {if !$cancelButton.byRequest}
+                                <button style="margin-bottom: 10px;" class="btn btn-danger acme-action" data-action="cancelSubscription">{$text->t('acmeCancelSubscription')}</button>
+                            {elseif $cancelButton.url !== ''}
+                                <a style="margin-bottom: 10px;" class="btn btn-danger" href="{$cancelButton.url|escape}">{$text->t('acmeCancelSubscription')}</a>
+                            {/if}
                         {else}
                             <p>{$endsAtPeriodEndNote nofilter}</p>
                         {/if}

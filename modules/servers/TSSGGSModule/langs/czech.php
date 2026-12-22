@@ -1026,6 +1026,7 @@ $_LANG['serverCA']['home']['acmeDomainsAdded'] = 'Domény byly úspěšně přid
 $_LANG['serverCA']['home']['anErrorOccurred'] = 'Došlo k chybě.';
 $_LANG['serverCA']['home']['codeGuardNoDashboardLink'] = 'Odkaz na nástěnku nebyl vrácen.';
 $_LANG['clientText']['certificateNotAvailable'] = 'Certifikát není k dispozici: služba byla zrušena nebo ukončena.';
+$_LANG['clientText']['cancelByRequest'] = 'Tato služba se ruší žádostí o zrušení. Odešlete ji prosím ze stránky služby.';
 $_LANG['clientText']['reissueAfterIssue'] = 'Certifikát lze znovu vystavit až po jeho vydání';
 $_LANG['clientText']['noFileValidation'] = 'Objednávka nepoužívá ověření souborem (HTTP/HTTPS)';
 $_LANG['clientText']['notIssuedYet'] = 'Certifikát zatím nebyl vydán';

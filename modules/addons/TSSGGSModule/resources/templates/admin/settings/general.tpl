@@ -16,6 +16,7 @@
 
 {include file='admin/settings/section_start.tpl' name='lifecycle' icon='sync'}
     {include file='admin/settings/field.tpl' type='yesno' name='terminateCancelsOrder'}
+    {include file='admin/settings/field.tpl' type='yesno' name='clientCancelsAtOnce'}
 {include file='admin/settings/section_end.tpl'}
 
 {if in_array('ggs', $vendors)}

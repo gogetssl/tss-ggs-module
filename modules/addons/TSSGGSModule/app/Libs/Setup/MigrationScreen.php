@@ -11,6 +11,7 @@ use TSSGGSModule\App\Migration\Credentials;
 use TSSGGSModule\App\Migration\Detector;
 use TSSGGSModule\App\Migration\Engine;
 use TSSGGSModule\App\Migration\LegacyBlock;
+use TSSGGSModule\App\Migration\SalesSince;
 use TSSGGSModule\App\Migration\Store;
 use WHMCS\Database\Capsule;
 
@@ -86,7 +87,7 @@ class MigrationScreen
             if(!$active || (int)$active['id'] !== (int)$row->id)
             {
                 $run = $this->run((array)Store::getRun((int)$row->id), false);
-                if($run['canRollback'] || $run['errorReport'])
+                if($run['canRollback'] || $run['noRollback'] !== '' || $run['errorReport'])
                 {
                     $blocks[] = $run;
                 }
@@ -298,6 +299,8 @@ class MigrationScreen
         $summary = (array)($run['summary'] ?? []);
         $id      = (int)$run['id'];
         $module  = \TSSGGSModule\App\Kernel\Kernel::module();
+        $sales   = $run['backup_prefix'] ? SalesSince::count($run) : ['orders' => 0, 'renewals' => 0];
+        $sold    = $sales['orders'] || $sales['renewals'];
 
         $block = [
             'kind'   => 'run',
@@ -327,7 +330,9 @@ class MigrationScreen
             'errorReport'  => !empty($summary['auto_rollback']) || $run['status'] === Store::RUN_FAILED,
             'hasBackups'   => (bool)$run['backup_prefix'],
             'backupsUntil' => $this->t('backups_until', ['date' => (string)$run['backup_expires_at']]),
-            'canRollback'  => $run['backup_prefix'] && (in_array($run['status'], [Store::RUN_COMPLETED, Store::RUN_FAILED], true) || $status['stale']),
+            'canRollback'  => $run['backup_prefix'] && !$sold && (in_array($run['status'], [Store::RUN_COMPLETED, Store::RUN_FAILED], true) || $status['stale']),
+            // new orders or renewals on this module: the reason instead of the button
+            'noRollback'   => $sold ? $this->t('rollback_sold', $sales) : '',
             'steps'        => $this->steps($run['source'] === 'tss' && !empty($run['options']['fetch_cpanel_keys']),
                                            !isset($run['options']['deactivate_legacy']) || !empty($run['options']['deactivate_legacy'])),
         ];

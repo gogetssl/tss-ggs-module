@@ -42,10 +42,18 @@
             {if $status != 'failed'}<p>{$product_title nofilter}</p>{/if}
             <div class="tssggs-actions">
                 {if $serviceOpen}
-                    <button type="button" data-toggle="modal" data-target="#myModalCancel" class="tssggs-btn">
-                        <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
-                        {$text->t('validation_page', 'CancelCertificate')}
-                    </button>
+                    {* only with the WHMCS cancellation request (setting): a link to it, nothing when WHMCS takes none *}
+                    {if !$cancelButton.byRequest}
+                        <button type="button" data-toggle="modal" data-target="#myModalCancel" class="tssggs-btn">
+                            <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                            {$text->t('validation_page', 'CancelCertificate')}
+                        </button>
+                    {elseif $cancelButton.url !== ''}
+                        <a class="tssggs-btn" href="{$cancelButton.url|escape}">
+                            <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                            {$text->t('validation_page', 'CancelCertificate')}
+                        </a>
+                    {/if}
                 {/if}
             </div>
             {if !$serviceOpen}

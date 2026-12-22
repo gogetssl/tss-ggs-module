@@ -53,6 +53,7 @@ class GeneralSettings
         'debugUntil'               => 0,
         // Lifecycle
         'terminateCancelsOrder'    => true,
+        'clientCancelsAtOnce'      => true,   // false: only with the WHMCS cancellation request (App\Libs\Certificates\ClientCancellation)
         'renewReuseOrderDetails'   => true,   // S/MIME / code signing: a paid renewal orders with the previous details
         // Interface
         'hideInfoMessages'         => false,

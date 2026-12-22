@@ -11,6 +11,7 @@ use TSSGGSModule\Server\app\services\InvoiceRenew;
 use TSSGGSModule\Server\Text;
 use TSSGGSModule\App\Libs\AutoInstall\Cpanel;
 use TSSGGSModule\App\Libs\Certificates\CertificateService;
+use TSSGGSModule\App\Libs\Certificates\ClientCancellation;
 use TSSGGSModule\App\Libs\Support\ClientText;
 
 /**
@@ -123,6 +124,7 @@ trait SslServiceActions
             {
                 throw new \Exception(ClientText::get('certificateNotAvailable', 'The certificate is not available: the service has been cancelled or terminated.'));
             }
+            ClientCancellation::requireAtOnce();
             CertificateService::cancel((int)$input['id'], 'Cancelled by customer');
             Service::where('id', (int)$input['id'])->update(['domainstatus' => 'Cancelled']);
             // a product addon's certificate: the addon is billed no more either (M-14)

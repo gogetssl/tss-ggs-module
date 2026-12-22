@@ -34,7 +34,7 @@ class Products extends Page
     const TABLE = 'index.data_tables.products.array_data_provider.data_table.';
     const FORMS = 'index.data_tables.products.forms.';
 
-    const BADGE_TONES = ['imported' => 'success', 'not_imported' => 'default', 'hidden' => 'warning', 'retired' => 'danger', 'removed' => 'danger', 'options' => 'warning'];
+    const BADGE_TONES = ['imported' => 'success', 'not_imported' => 'default', 'hidden' => 'warning', 'retired' => 'danger', 'removed' => 'danger', 'options' => 'warning', 'before_payment' => 'warning'];
 
     /** actions of the Manage column that ask first: action => text of the question */
     const CONFIRM = ['retire' => 'confirm_retire', 'cancelRenewals' => 'confirm_cancel_renewals', 'sellAsAddon' => 'confirm_sell_as_addon'];
@@ -383,7 +383,8 @@ class Products extends Page
             $badges = [];
             foreach(ProductCatalog::badges((array)$remoteProduct->rawData, $whmcsProduct) as $badge)
             {
-                $badges[] = ['text' => $this->t(self::TABLE . 'badge_' . $badge), 'tone' => self::BADGE_TONES[$badge] ?? 'default'];
+                $badges[] = ['text' => $this->t(self::TABLE . 'badge_' . $badge), 'tone' => self::BADGE_TONES[$badge] ?? 'default',
+                             'hint' => $badge === 'before_payment' ? $this->t('index.data_tables.products.forms.configuration_form.autoSetupBeforePayment') : ''];
             }
             $rows[] = [
                 'id'          => (int)$remoteProduct->id,

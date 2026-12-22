@@ -181,10 +181,18 @@
                     {/foreach}
                 </div>
                 <div class="tssggs-links tssggs-links--danger">
-                    <button type="button" class="tssggs-link" data-toggle="modal" data-target="#myModalCancel">
-                        <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
-                        {$text->t('validation_page', 'CancelCertificate')}
-                    </button>
+                    {* only with the WHMCS cancellation request (setting): a link to it, nothing when WHMCS takes none *}
+                    {if !$cancelButton.byRequest}
+                        <button type="button" class="tssggs-link" data-toggle="modal" data-target="#myModalCancel">
+                            <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+                            {$text->t('validation_page', 'CancelCertificate')}
+                        </button>
+                    {elseif $cancelButton.url !== ''}
+                        <a class="tssggs-link" href="{$cancelButton.url|escape}">
+                            <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+                            {$text->t('validation_page', 'CancelCertificate')}
+                        </a>
+                    {/if}
                 </div>
             </section>
 

@@ -166,6 +166,11 @@ class ProductCatalog
         {
             $badges[] = 'options';
         }
+        // set up at the order: the certificate is bought at the vendor before the client pays
+        if(($whmcsProduct->autosetup ?? '') === 'order' && ($whmcsProduct->paytype ?? '') !== 'free' && empty($whmcsProduct->retired))
+        {
+            $badges[] = 'before_payment';
+        }
 
         return $badges;
     }

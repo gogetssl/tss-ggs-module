@@ -55,7 +55,12 @@
                             </button>
                         {/if}
                         {if !$endsAtPeriodEnd}
-                            <button id="ais-cancel-subscription" type="button" class="tssggs-btn tssggs-btn--danger">{$text->t('aisCancelSubscription')}</button>
+                            {* only with the WHMCS cancellation request (setting): a link to it, nothing when WHMCS takes none *}
+                            {if !$cancelButton.byRequest}
+                                <button id="ais-cancel-subscription" type="button" class="tssggs-btn tssggs-btn--danger">{$text->t('aisCancelSubscription')}</button>
+                            {elseif $cancelButton.url !== ''}
+                                <a class="tssggs-btn tssggs-btn--danger" href="{$cancelButton.url|escape}">{$text->t('aisCancelSubscription')}</a>
+                            {/if}
                         {/if}
                     {/if}
                 {/if}

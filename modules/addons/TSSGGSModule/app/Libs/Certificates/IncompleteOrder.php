@@ -498,4 +498,12 @@ class IncompleteOrder
 
         return true;
     }
+
+    /** an addOrder row noted for an order the legacy module had bought: not a purchase of this module */
+    public static function isMigratedPurchase(string $request): bool
+    {
+        $data = json_decode((string)\decrypt($request), true);
+
+        return is_array($data) && array_keys($data) === ['migrated'];
+    }
 }
