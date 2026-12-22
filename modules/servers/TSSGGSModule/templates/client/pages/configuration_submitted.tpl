@@ -1,6 +1,6 @@
 <div class="validate-ssl-unified tssggs-cert">
     {if $processing_guide}
-        <div class="alert alert-info tssggs-processing-guide" role="alert">{$processing_guide}</div>
+        <div class="alert alert-info tssggs-processing-guide" role="alert">{$processing_guide nofilter}</div>
     {/if}
     {if $autoinstall}
         {assign var=aiDomain value=$autoinstall.domain|escape}
@@ -39,7 +39,7 @@
         </div>
         <div class="tssggs-hero__foot">
             {* a failed order can not be validated: only cancelled *}
-            {if $status != 'failed'}<p>{$product_title}</p>{/if}
+            {if $status != 'failed'}<p>{$product_title nofilter}</p>{/if}
             <div class="tssggs-actions">
                 {if $serviceOpen}
                     <button type="button" data-toggle="modal" data-target="#myModalCancel" class="tssggs-btn">
@@ -60,7 +60,7 @@
     {/if}
 
     {* a CAA DNS record keeps the certificate authority from issuing (App\Libs\Certificates\CaaCheck) *}
-    {if $caa_warning}{$caa_warning}{/if}
+    {if $caa_warning}{$caa_warning nofilter}{/if}
 
     <div class="tssggs-grid">
         <section class="tssggs-card">
@@ -70,15 +70,15 @@
             </h4>
             <dl class="tssggs-dl">
                 <dt>{$text->t('validation_page', 'DomainName')}</dt><dd>{if $domain}{$domain|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $valid_from}{$valid_from}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $valid_till}{$valid_till}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'SubscribtionStarts')}</dt><dd>{if $subscribtion_starts}{$subscribtion_starts}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'SubscribtionsEnds')}</dt><dd>{if $subscribtion_ends}{$subscribtion_ends}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'NextReissue')}</dt><dd>{if $next_reissue}{$next_reissue}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $valid_from}{$valid_from|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $valid_till}{$valid_till|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'SubscribtionStarts')}</dt><dd>{if $subscribtion_starts}{$subscribtion_starts|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'SubscribtionsEnds')}</dt><dd>{if $subscribtion_ends}{$subscribtion_ends|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'NextReissue')}</dt><dd>{if $next_reissue}{$next_reissue|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 {if $signature_hash|default:''}<dt>{$text->t('validation_page', 'SignatureHash')}</dt><dd>{$signature_hash|escape}</dd>{/if}
                 {if $dcv_scope|default:''}<dt>{$text->t('validation_page', 'DcvScope')}</dt><dd>{if $dcv_scope == 'base_domain'}{$text->t('sslConfigScopeBase')}{elseif $dcv_scope == 'fqdn'}{$text->t('sslConfigScopeFqdn')}{else}{$text->t('sslConfigScopeDefault')}{/if}</dd>{/if}
-                <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$api_order_id}</dd>
-                <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{$vendor_order_id}</dd>
+                <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$api_order_id|escape}</dd>
+                <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{$vendor_order_id|escape}</dd>
             </dl>
         </section>
 
@@ -88,11 +88,11 @@
                 {$text->t('validation_page', 'cardBilling')}
             </h4>
             <dl class="tssggs-dl">
-                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{$order_details.registration_date}</dd>
-                <dt>{$text->t('validation_page', 'OrderExpires')}</dt><dd>{$order_details.expiration_date}</dd>
-                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$order_details.reccuring_amount}</dd>
-                <dt>{$text->t('validation_page', 'BillingCycle')}</dt><dd>{$order_details.billing_cycle}</dd>
-                <dt>{$text->t('validation_page', 'PaymentMethod')}</dt><dd>{$order_details.payment_method}</dd>
+                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{$order_details.registration_date|escape}</dd>
+                <dt>{$text->t('validation_page', 'OrderExpires')}</dt><dd>{$order_details.expiration_date|escape}</dd>
+                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$order_details.reccuring_amount|escape:'html':'UTF-8':false}</dd>
+                <dt>{$text->t('validation_page', 'BillingCycle')}</dt><dd>{$order_details.billing_cycle|escape:'html':'UTF-8':false}</dd>
+                <dt>{$text->t('validation_page', 'PaymentMethod')}</dt><dd>{$order_details.payment_method|escape:'html':'UTF-8':false}</dd>
             </dl>
         </section>
     </div>
@@ -111,7 +111,7 @@
                 <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">{$text->t('validation_page', 'Download')} <span class="caret"></span></button>
                 <ul class="dropdown-menu">
                     {foreach $download_formats as $format}
-                        <li><a class="dropdown-item" href="clientarea.php?action=productdetails&id={$serviceid}&mod-action=download&format={$format}">{$text->t('download_formats', $format)}</a></li>
+                        <li><a class="dropdown-item" href="clientarea.php?action=productdetails&id={$serviceid}&mod-action=download&format={$format|escape}">{$text->t('download_formats', $format)}</a></li>
                     {/foreach}
                 </ul>
             </div>
@@ -148,7 +148,7 @@
         <tr>
             <td>{$text->t('validation_page', 'CSR Status')}</td>
             <td class="green-bold"><i class="fa fa-check" aria-hidden="true"></i> {$text->t('validation_page', 'Completed')}</td>
-            <td>{$order_details.csr_status_updated}</td>
+            <td>{$order_details.csr_status_updated|escape}</td>
         </tr>
         <tr>
             <td>{$text->t('validation_page', 'DCV Status')}</td>
@@ -169,7 +169,7 @@
                 {else}
                     <td class="gold-bold"><i class="fa fa-cog" aria-hidden="true"></i> {$text->t('validation_page', 'Pending')}</td>
                 {/if}
-                <td>{$org_status.updated|default:'-'}</td>
+                <td>{$org_status.updated|default:'-'|escape}</td>
             </tr>
         {/if}
         <tr>
@@ -183,9 +183,9 @@
                 {if $mainDomainMethodLabel}
                     {$mainDomainMethodLabel|escape}
                 {elseif $order_details_api.orderData.common_name.validation_method == 'dns' || $order_details_api.orderData.common_name.validation_method == 'http' || $order_details_api.orderData.common_name.validation_method == 'https'}
-                    {$order_details_api.orderData.common_name.validation_method|upper}
+                    {$order_details_api.orderData.common_name.validation_method|upper|escape}
                 {else}
-                    {$order_details_api.orderData.common_name.validation_method}
+                    {$order_details_api.orderData.common_name.validation_method|escape}
                 {/if}
             </td>
             <td></td>
@@ -194,11 +194,11 @@
         {if ($mainDomainMethod == 'http' || $mainDomainMethod == 'https') && $mainDomainValidation.file_name}
             <tr>
                 <td>{$text->t('validation_page', 'File Url')}</td>
-                <td colspan="2">{$mainDomainMethod}://{$domain}/.well-known/pki-validation/{$mainDomainValidation.file_name}</td>
+                <td colspan="2">{$mainDomainMethod|escape}://{$domain|escape}/.well-known/pki-validation/{$mainDomainValidation.file_name|escape}</td>
             </tr>
             <tr>
                 <td>{$text->t('validation_page', 'File Content')}</td>
-                <td class="break-all" colspan="2">{$mainDomainValidation.value}</td>
+                <td class="break-all" colspan="2">{$mainDomainValidation.value|escape}</td>
             </tr>
         {/if}
 
@@ -229,7 +229,7 @@
                         <tbody>
                         {foreach $additional_names as $san}
                             <tr class="title-domain">
-                                <td colspan="2">{$san.name}</td>
+                                <td colspan="2">{$san.name|escape}</td>
                             </tr>
                             <tr>
                                 <td style="word-break: break-all;" class="break-all">
@@ -239,9 +239,9 @@
                                         {$text->t('validation_page', 'DNS Host')}: {$san.dns.host|escape}<br>
                                         {$text->t('validation_page', 'DNS Content')}: {if $san.dns.value}{$san.dns.value|escape}{else}<i>{$text->t('validation_page', 'DNS value pending')}</i>{/if}
                                     {elseif $san.method == 'http' || $san.method == 'https'}
-                                        {$san.method|upper}<br>{$san.validation.file_name}<br>{$san.validation.value}
+                                        {$san.method|upper|escape}<br>{$san.validation.file_name|escape}<br>{$san.validation.value|escape}
                                     {else}
-                                        {$san.method|upper}<br>{$san.validation.value}
+                                        {$san.method|upper|escape}<br>{$san.validation.value|escape}
                                     {/if}
                                 </td>
                                 {if $san.approved}
@@ -294,19 +294,19 @@
             {if $configurableOptions.sans}
                 <tr>
                     <td>{$text->t('validation_page', 'Single SAN items')}</td>
-                    <td>{$configurableOptions.sans} ({$countSAN} {$text->t('validation_page', 'used')})</td>
+                    <td>{$configurableOptions.sans|escape} ({$countSAN|escape} {$text->t('validation_page', 'used')})</td>
                 </tr>
             {/if}
             {if $configurableOptions.sans_wildcard}
                 <tr>
                     <td>{$text->t('validation_page', 'Wildcard SAN items')}</td>
-                    <td>{$configurableOptions.sans_wildcard} ({$countSANWildcard} {$text->t('validation_page', 'used')})</td>
+                    <td>{$configurableOptions.sans_wildcard|escape} ({$countSANWildcard|escape} {$text->t('validation_page', 'used')})</td>
                 </tr>
             {/if}
             </tbody>
         </table>
 
-        <a href="{$whmcs_url}/upgrade.php?type=configoptions&id={$serviceid}" style="margin-bottom: 10px;" class="btn btn-default">{$text->t('validation_page', 'Purchase additional SANs')}</a>
+        <a href="{$whmcs_url|escape}/upgrade.php?type=configoptions&id={$serviceid}" style="margin-bottom: 10px;" class="btn btn-default">{$text->t('validation_page', 'Purchase additional SANs')}</a>
 
     {/if}
 
@@ -360,23 +360,23 @@
                 </tr>
                 <tr>
                     <td>{$text->t('validation_page', 'First Name')}</td>
-                    <td>{$order_details_api.orderData.contacts.administrator.first_name}</td>
+                    <td>{$order_details_api.orderData.contacts.administrator.first_name|escape}</td>
                 </tr>
                 <tr>
                     <td>{$text->t('validation_page', 'Last Name')}</td>
-                    <td>{$order_details_api.orderData.contacts.administrator.last_name}</td>
+                    <td>{$order_details_api.orderData.contacts.administrator.last_name|escape}</td>
                 </tr>
                 <tr>
                     <td>{$text->t('validation_page', 'Email')}</td>
-                    <td>{$order_details_api.orderData.contacts.administrator.email}</td>
+                    <td>{$order_details_api.orderData.contacts.administrator.email|escape}</td>
                 </tr>
                 <tr>
                     <td>{$text->t('validation_page', 'Title')}</td>
-                    <td>{$order_details_api.orderData.contacts.administrator.title}</td>
+                    <td>{$order_details_api.orderData.contacts.administrator.title|escape}</td>
                 </tr>
                 <tr>
                     <td>{$text->t('validation_page', 'Phone')}</td>
-                    <td>{$order_details_api.orderData.contacts.administrator.phone}</td>
+                    <td>{$order_details_api.orderData.contacts.administrator.phone|escape}</td>
                 </tr>
                 </tbody>
             </table>
@@ -389,23 +389,23 @@
                 </tr>
                 <tr>
                     <td>{$text->t('validation_page', 'First Name')}</td>
-                    <td>{$order_details_api.orderData.contacts.technical.first_name}</td>
+                    <td>{$order_details_api.orderData.contacts.technical.first_name|escape}</td>
                 </tr>
                 <tr>
                     <td>{$text->t('validation_page', 'Last Name')}</td>
-                    <td>{$order_details_api.orderData.contacts.technical.last_name}</td>
+                    <td>{$order_details_api.orderData.contacts.technical.last_name|escape}</td>
                 </tr>
                 <tr>
                     <td>{$text->t('validation_page', 'Email')}</td>
-                    <td>{$order_details_api.orderData.contacts.technical.email}</td>
+                    <td>{$order_details_api.orderData.contacts.technical.email|escape}</td>
                 </tr>
                 <tr>
                     <td>{$text->t('validation_page', 'Title')}</td>
-                    <td>{$order_details_api.orderData.contacts.technical.title}</td>
+                    <td>{$order_details_api.orderData.contacts.technical.title|escape}</td>
                 </tr>
                 <tr>
                     <td>{$text->t('validation_page', 'Phone')}</td>
-                    <td>{$order_details_api.orderData.contacts.technical.phone}</td>
+                    <td>{$order_details_api.orderData.contacts.technical.phone|escape}</td>
                 </tr>
                 </tbody>
             </table>
@@ -421,7 +421,7 @@
             <form method="POST">
                 <input type="hidden" name="mod-action" value="cancel">
                 <input type="hidden" name="token" value="{$csrfToken}">
-                <input type="hidden" name="remoteid" value="{$api_order_id}">
+                <input type="hidden" name="remoteid" value="{$api_order_id|escape}">
                 <div class="modal-header" style="display: block;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                     <h4 class="modal-title" style="text-align: left;" id="myModalCancelLabel">{$text->t('validation_page', 'Cancel Certificate')}</h4>

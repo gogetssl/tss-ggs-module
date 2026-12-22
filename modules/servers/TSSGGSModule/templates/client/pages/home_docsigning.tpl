@@ -3,7 +3,7 @@
 
     <div id="tssggs-ds-alerts">
         {if $flashSuccess}
-            <div class="alert alert-success" role="alert">{$flashSuccess}</div>
+            <div class="alert alert-success" role="alert">{$flashSuccess nofilter}</div>
         {/if}
         {if $flashError}
             <div class="alert alert-danger" role="alert">{$flashError|escape}</div>
@@ -13,13 +13,13 @@
         {/if}
     </div>
 
-    <section class="tssggs-card tssggs-hero tssggs-hero--{$dsTone}">
+    <section class="tssggs-card tssggs-hero tssggs-hero--{$dsTone|escape}">
         <div class="tssggs-hero__head">
             <span class="tssggs-hero__icon">
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg>
             </span>
             <div class="tssggs-hero__title">
-                <span class="tssggs-badge tssggs-badge--{$dsTone}">{$dsStatusText|escape}</span>
+                <span class="tssggs-badge tssggs-badge--{$dsTone|escape}">{$dsStatusText|escape}</span>
                 <h3>{$productName|escape}</h3>
                 {if $dsOrganization}
                     <p class="tssggs-hero__domain">
@@ -71,9 +71,9 @@
                 <dt>{$text->t('dsOrganization')}</dt><dd>{if $dsOrganization}{$dsOrganization|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('dsDelivery')}</dt><dd>{if $dsDelivery}{$dsDelivery|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 {if $dsTrackingUrl}<dt>{$text->t('csTracking')}</dt><dd><a href="{$dsTrackingUrl|escape}" target="_blank" rel="noopener">{$text->t('csTrackingOpen')}</a></dd>{/if}
-                <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $dsValidFrom}{$dsValidFrom}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $dsValidTill}{$dsValidTill}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $dsOrderedAt}{$dsOrderedAt}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $dsValidFrom}{$dsValidFrom|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $dsValidTill}{$dsValidTill|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $dsOrderedAt}{$dsOrderedAt|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$dsItemId|escape}</dd>
                 <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{if $dsVendorOrderId}{$dsVendorOrderId|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
             </dl>
@@ -85,9 +85,9 @@
                 {$text->t('validation_page', 'cardBilling')}
             </h4>
             <dl class="tssggs-dl">
-                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{if $billing.registration}{$billing.registration}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount}</dd>
+                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{if $billing.registration}{$billing.registration|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount|escape:'html':'UTF-8':false}</dd>
                 <dt>{$text->t('validation_page', 'BillingCycle')}</dt><dd>{$billing.cycle|escape}</dd>
             </dl>
         </section>

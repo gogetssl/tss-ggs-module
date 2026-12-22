@@ -3,7 +3,7 @@
 
     <div id="tssggs-mc-alerts">
         {if $flashSuccess}
-            <div class="alert alert-success" role="alert">{$flashSuccess}</div>
+            <div class="alert alert-success" role="alert">{$flashSuccess nofilter}</div>
         {/if}
         {if $flashError}
             <div class="alert alert-danger" role="alert">{$flashError|escape}</div>
@@ -13,13 +13,13 @@
         {/if}
     </div>
 
-    <section class="tssggs-card tssggs-hero tssggs-hero--{$mcTone}">
+    <section class="tssggs-card tssggs-hero tssggs-hero--{$mcTone|escape}">
         <div class="tssggs-hero__head">
             <span class="tssggs-hero__icon">
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"/><path d="m8.21 13.89-1.21 7.11 5-3 5 3-1.21-7.12"/></svg>
             </span>
             <div class="tssggs-hero__title">
-                {if $mcOrdered}<span class="tssggs-badge tssggs-badge--{$mcTone}">{$mcStatusText|escape}</span>{/if}
+                {if $mcOrdered}<span class="tssggs-badge tssggs-badge--{$mcTone|escape}">{$mcStatusText|escape}</span>{/if}
                 <h3>{$productName|escape}</h3>
             </div>
         </div>
@@ -107,7 +107,7 @@
         </h4>
         <div class="tssggs-mark">
             <div class="tssggs-mark__logo">
-                {if $mcLogo}<img src="{$mcLogo}" alt="{$text->t('mcLogoAlt')|escape}" width="140" height="140">{else}<span class="tssggs-note tssggs-note--plain">{$text->t('mcNoLogo')}</span>{/if}
+                {if $mcLogo}<img src="{$mcLogo|escape}" alt="{$text->t('mcLogoAlt')|escape}" width="140" height="140">{else}<span class="tssggs-note tssggs-note--plain">{$text->t('mcNoLogo')}</span>{/if}
             </div>
             {if $mcMark}
             <dl class="tssggs-dl tssggs-mark__details">
@@ -126,7 +126,7 @@
         <div class="tssggs-form">
             <div class="tssggs-actions">
                 {if $mcLogo}
-                    <a class="tssggs-btn" href="{$mcLogo}" download="logo.svg">
+                    <a class="tssggs-btn" href="{$mcLogo|escape}" download="logo.svg">
                         <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
                         {$text->t('mcDownloadLogo')}
                     </a>
@@ -188,9 +188,9 @@
                 {$text->t('mcDetailsSection')}
             </h4>
             <dl class="tssggs-dl">
-                <dt>{$text->t('mcValidity')}</dt><dd>{if $mcValidFrom || $mcValidTill}{if $mcValidFrom}{$mcValidFrom}{else}-{/if} &ndash; {if $mcValidTill}{$mcValidTill}{else}-{/if}{elseif $mcTerm}{$mcTerm} {$text->t('mcMonths')}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                {if $mcSans || $mcSansWildcard}<dt>{$text->t('mcAdditionalDomains')}</dt><dd>{$mcSans}{if $mcSansWildcard} + {$mcSansWildcard} {$text->t('mcWildcard')}{/if}</dd>{/if}
-                <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $mcOrderedAt}{$mcOrderedAt}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('mcValidity')}</dt><dd>{if $mcValidFrom || $mcValidTill}{if $mcValidFrom}{$mcValidFrom|escape}{else}-{/if} &ndash; {if $mcValidTill}{$mcValidTill|escape}{else}-{/if}{elseif $mcTerm}{$mcTerm|escape} {$text->t('mcMonths')}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                {if $mcSans || $mcSansWildcard}<dt>{$text->t('mcAdditionalDomains')}</dt><dd>{$mcSans|escape}{if $mcSansWildcard} + {$mcSansWildcard|escape} {$text->t('mcWildcard')}{/if}</dd>{/if}
+                <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $mcOrderedAt}{$mcOrderedAt|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{if $mcItemId}{$mcItemId|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{if $mcVendorOrderId}{$mcVendorOrderId|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
             </dl>
@@ -202,9 +202,9 @@
                 {$text->t('validation_page', 'cardBilling')}
             </h4>
             <dl class="tssggs-dl">
-                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{if $billing.registration}{$billing.registration}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount}</dd>
+                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{if $billing.registration}{$billing.registration|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount|escape:'html':'UTF-8':false}</dd>
                 <dt>{$text->t('validation_page', 'BillingCycle')}</dt><dd>{$billing.cycle|escape}</dd>
             </dl>
         </section>

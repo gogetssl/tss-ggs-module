@@ -13,13 +13,13 @@
     {else}{assign var=acmeTone value='wait'}{/if}
 
     {* ---------- Hero: subscription state and what the client can do ---------- *}
-    <section class="tssggs-card tssggs-hero tssggs-hero--{$acmeTone}">
+    <section class="tssggs-card tssggs-hero tssggs-hero--{$acmeTone|escape}">
         <div class="tssggs-hero__head">
             <span class="tssggs-hero__icon">
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
             </span>
             <div class="tssggs-hero__title">
-                <span class="tssggs-badge tssggs-badge--{$acmeTone}">{$acmeStatus|capitalize|escape}</span>
+                <span class="tssggs-badge tssggs-badge--{$acmeTone|escape}">{$acmeStatus|capitalize|escape}</span>
                 <h3>{$productName|escape}</h3>
                 <p class="tssggs-hero__domain">
                     <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
@@ -47,7 +47,7 @@
                     {/if}
                 {/if}
             </div>
-            {if $endsAtPeriodEnd}<p class="tssggs-note" id="acme-ends-note">{$endsAtPeriodEndNote}</p>{/if}
+            {if $endsAtPeriodEnd}<p class="tssggs-note" id="acme-ends-note">{$endsAtPeriodEndNote nofilter}</p>{/if}
             {if $renewalUnpaid}<p class="tssggs-note" id="acme-renewal-unpaid">{$text->t('subscriptionRenewalUnpaid')}</p>{/if}
         </div>
     </section>
@@ -176,7 +176,7 @@
                         {if !$endsAtPeriodEnd}
                             <button style="margin-bottom: 10px;" class="btn btn-danger acme-action" data-action="cancelSubscription">{$text->t('acmeCancelSubscription')}</button>
                         {else}
-                            <p>{$endsAtPeriodEndNote}</p>
+                            <p>{$endsAtPeriodEndNote nofilter}</p>
                         {/if}
                     {/if}
                 </td>

@@ -3,7 +3,7 @@
 
     <div id="tssggs-smime-alerts">
         {if $flashSuccess}
-            <div class="alert alert-success" role="alert">{$flashSuccess}</div>
+            <div class="alert alert-success" role="alert">{$flashSuccess nofilter}</div>
         {/if}
         {if $flashError}
             <div class="alert alert-danger" role="alert">{$flashError|escape}</div>
@@ -13,7 +13,7 @@
         {/if}
     </div>
 
-    <section class="tssggs-card tssggs-hero tssggs-hero--{$smimeTone}">
+    <section class="tssggs-card tssggs-hero tssggs-hero--{$smimeTone|escape}">
         <div class="tssggs-hero__head">
             <span class="tssggs-hero__icon">
                 {if $smimeTone == 'ok'}
@@ -23,7 +23,7 @@
                 {/if}
             </span>
             <div class="tssggs-hero__title">
-                <span class="tssggs-badge tssggs-badge--{$smimeTone}">{$smimeStatusText|escape}</span>
+                <span class="tssggs-badge tssggs-badge--{$smimeTone|escape}">{$smimeStatusText|escape}</span>
                 <h3>{$productName|escape}</h3>
 {if $smimeSubject}
                 <p class="tssggs-hero__domain">
@@ -87,9 +87,9 @@
                         {/foreach}
                     </ul>
                 </dd>
-                <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $smimeValidFrom}{$smimeValidFrom}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $smimeValidTill}{$smimeValidTill}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $smimeOrderedAt}{$smimeOrderedAt}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $smimeValidFrom}{$smimeValidFrom|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $smimeValidTill}{$smimeValidTill|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $smimeOrderedAt}{$smimeOrderedAt|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$smimeItemId|escape}</dd>
                 <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{if $smimeVendorOrderId}{$smimeVendorOrderId|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
             </dl>
@@ -101,9 +101,9 @@
                 {$text->t('validation_page', 'cardBilling')}
             </h4>
             <dl class="tssggs-dl">
-                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{if $billing.registration}{$billing.registration}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount}</dd>
+                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{if $billing.registration}{$billing.registration|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount|escape:'html':'UTF-8':false}</dd>
                 <dt>{$text->t('validation_page', 'BillingCycle')}</dt><dd>{$billing.cycle|escape}</dd>
             </dl>
             <p class="tssggs-note tssggs-note--card">{if $smimeCsrProvided}{$text->t('smimeCollectCsr')}{else}{$text->t('smimeCollectEmail')}{/if}</p>

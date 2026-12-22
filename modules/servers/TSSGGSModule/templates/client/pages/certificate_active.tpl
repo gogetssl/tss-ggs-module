@@ -5,7 +5,7 @@
         <div class="alert alert-danger" role="alert">{$errors|escape}</div>
     {/if}
     {if $issued_message}
-        <div class="alert alert-info tssggs-issued-message" role="alert">{$issued_message}</div>
+        <div class="alert alert-info tssggs-issued-message" role="alert">{$issued_message nofilter}</div>
     {/if}
 
     {if $sendEmail}
@@ -57,10 +57,10 @@
         </div>
 
         {if $progress}
-            <div class="tssggs-progress tssggs-progress--{$progress.state}">
+            <div class="tssggs-progress tssggs-progress--{$progress.state|escape}">
                 <div class="tssggs-progress__steps">
                     {foreach $progress.segments as $segment}
-                        <div style="width:{$segment[1]}%">
+                        <div style="width:{$segment[1]|escape}%">
                             {if $segment[0] == 'current' && $progress.message}
                                 {assign var=pbDays value=$text->t('validation_page', $progress.daysKey)|sprintf:$progress.days}
                                 {if $progress.message == 'ends'}{$text->t('validation_page', 'pbSubExpires')|sprintf:$pbDays}{elseif $progress.message == 'expires'}{$text->t('validation_page', 'pbExpires')|sprintf:$pbDays}{else}{$text->t('validation_page', 'pbNextReissue')|sprintf:$pbDays}{/if}
@@ -70,14 +70,14 @@
                 </div>
                 <div class="tssggs-progress__bar">
                     {foreach $progress.segments as $segment}
-                        <div class="tssggs-pb tssggs-pb--{$segment[0]}" style="width:{$segment[1]}%"><span>{if $segment[0] == 'current'}{$text->t('validation_page', 'pbCurrent')}{elseif $segment[0] == 'future'}{$text->t('validation_page', 'pbAvailable')}{else}{$text->t('validation_page', 'pbExpired')}{/if}</span></div>
+                        <div class="tssggs-pb tssggs-pb--{$segment[0]|escape}" style="width:{$segment[1]|escape}%"><span>{if $segment[0] == 'current'}{$text->t('validation_page', 'pbCurrent')}{elseif $segment[0] == 'future'}{$text->t('validation_page', 'pbAvailable')}{else}{$text->t('validation_page', 'pbExpired')}{/if}</span></div>
                     {/foreach}
                 </div>
                 <div class="tssggs-progress__labels">
                     {foreach $progress.segments as $segment}
-                        <div class="tssggs-progress__cell" style="width:{$segment[1]}%">
-                            {if $segment[2]}<div class="tssggs-pl{if $segment[2][2]} tssggs-pl--{$segment[2][2]}{/if}"><b>{$segment[2][0]}</b><span>{$text->t('validation_page', $segment[2][1])}</span></div>{else}<div></div>{/if}
-                            {if $segment[3]}<div class="tssggs-pl tssggs-pl--right{if $segment[3][2]} tssggs-pl--{$segment[3][2]}{/if}"><b>{$segment[3][0]}</b><span>{$text->t('validation_page', $segment[3][1])}</span></div>{/if}
+                        <div class="tssggs-progress__cell" style="width:{$segment[1]|escape}%">
+                            {if $segment[2]}<div class="tssggs-pl{if $segment[2][2]} tssggs-pl--{$segment[2][2]|escape}{/if}"><b>{$segment[2][0]|escape}</b><span>{$text->t('validation_page', $segment[2][1])}</span></div>{else}<div></div>{/if}
+                            {if $segment[3]}<div class="tssggs-pl tssggs-pl--right{if $segment[3][2]} tssggs-pl--{$segment[3][2]|escape}{/if}"><b>{$segment[3][0]|escape}</b><span>{$text->t('validation_page', $segment[3][1])}</span></div>{/if}
                         </div>
                     {/foreach}
                 </div>
@@ -99,7 +99,7 @@
                         </button>
                     {/if}
                     {if $download_formats}
-                        <a class="tssggs-btn{if !$install_available} tssggs-btn--primary{/if}" href="{$whmcs_url}/clientarea.php?action=productdetails&id={$serviceid}&mod-action=download&format={$download_formats[0]}">
+                        <a class="tssggs-btn{if !$install_available} tssggs-btn--primary{/if}" href="{$whmcs_url|escape}/clientarea.php?action=productdetails&id={$serviceid}&mod-action=download&format={$download_formats[0]|escape}">
                             <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
                             {$text->t('validation_page', 'Download')}
                         </a>
@@ -125,10 +125,10 @@
             </h4>
             <dl class="tssggs-dl">
                 <dt>{$text->t('validation_page', 'DomainName')}</dt><dd>{$domain|escape}</dd>
-                <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $valid_from}{$valid_from}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $valid_till}{$valid_till}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'rowSubscription')}</dt><dd>{if $subscription_period}{$subscription_period}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                {if $certificateUsable}<dt>{$text->t('validation_page', 'NextReissue')}</dt><dd>{if $next_reissue}{$next_reissue}{else}{$text->t('validation_page', 'NA')}{/if}</dd>{/if}
+                <dt>{$text->t('validation_page', 'ValidFrom')}</dt><dd>{if $valid_from}{$valid_from|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ValidTill')}</dt><dd>{if $valid_till}{$valid_till|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'rowSubscription')}</dt><dd>{if $subscription_period}{$subscription_period|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                {if $certificateUsable}<dt>{$text->t('validation_page', 'NextReissue')}</dt><dd>{if $next_reissue}{$next_reissue|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>{/if}
                 {if $signature_hash|default:''}<dt>{$text->t('validation_page', 'SignatureHash')}</dt><dd>{$signature_hash|escape}</dd>{/if}
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$api_order_id|escape}</dd>
                 <dt>{$text->t('validation_page', 'VendorOrderID')}</dt><dd class="tssggs-mono">{$vendor_order_id|escape}</dd>
@@ -142,9 +142,9 @@
                 {$text->t('validation_page', 'cardBilling')}
             </h4>
             <dl class="tssggs-dl">
-                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{$order_details.registration_date}</dd>
-                <dt>{$text->t('validation_page', 'OrderExpires')}</dt><dd>{if $order_details.expiration_date}{$order_details.expiration_date}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$order_details.reccuring_amount}</dd>
+                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{$order_details.registration_date|escape}</dd>
+                <dt>{$text->t('validation_page', 'OrderExpires')}</dt><dd>{if $order_details.expiration_date}{$order_details.expiration_date|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$order_details.reccuring_amount|escape:'html':'UTF-8':false}</dd>
                 <dt>{$text->t('validation_page', 'BillingCycle')}</dt><dd>{$order_details.billing_cycle|escape}</dd>
                 <dt>{$text->t('validation_page', 'PaymentMethod')}</dt><dd>{$order_details.payment_method|escape}</dd>
             </dl>
@@ -162,19 +162,19 @@
                         <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>
                         {$text->t('validation_page', 'View Certificate')}
                     </button>
-                    <form method="post" action="{$whmcs_url}/clientarea.php?action=productdetails&id={$serviceid}">
+                    <form method="post" action="{$whmcs_url|escape}/clientarea.php?action=productdetails&id={$serviceid}">
                         <input type="hidden" name="mod-action" value="sendCertificate"><input type="hidden" name="token" value="{$csrfToken}">
                         <button type="submit" class="tssggs-link">
                             <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                             {$text->t('validation_page', 'linkSendCertificate')}
                         </button>
                     </form>
-                    <a class="tssggs-link" href="{$whmcs_url}/clientarea.php?action=productdetails&id={$serviceid}&mod-action=reissueSSL">
+                    <a class="tssggs-link" href="{$whmcs_url|escape}/clientarea.php?action=productdetails&id={$serviceid}&mod-action=reissueSSL">
                         <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
                         {$text->t('validation_page', 'Reissue SSL')}
                     </a>
                     {foreach $cpanel_services as $cpanelService}
-                        <a class="tssggs-link" href="{$whmcs_url}/clientarea.php?action=productdetails&id={$cpanelService.id}&dosinglesignon=1" target="_blank" rel="noopener">
+                        <a class="tssggs-link" href="{$whmcs_url|escape}/clientarea.php?action=productdetails&id={$cpanelService.id|escape}&dosinglesignon=1" target="_blank" rel="noopener">
                             <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
                             {$text->t('validation_page', 'Login to cPanel')}{if $cpanel_services|@count > 1} ({$cpanelService.domain|escape}){/if}
                         </a>
@@ -197,7 +197,7 @@
                 <ul class="tssggs-files">
                     {foreach $download_formats as $format}
                         <li>
-                            <a href="{$whmcs_url}/clientarea.php?action=productdetails&id={$serviceid}&mod-action=download&format={$format}">
+                            <a href="{$whmcs_url|escape}/clientarea.php?action=productdetails&id={$serviceid}&mod-action=download&format={$format|escape}">
                                 <span>{$text->t('download_formats', $format)}</span>
                                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
                             </a>
@@ -258,14 +258,14 @@
                 <div class="tssggs-pane" data-tssggs-pane="options" hidden>
                     <dl class="tssggs-dl">
                         {if $configurableOptions.sans}
-                            <dt>{$text->t('validation_page', 'Single SAN items')}</dt><dd>{$configurableOptions.sans} ({$countSAN} {$text->t('validation_page', 'used')})</dd>
+                            <dt>{$text->t('validation_page', 'Single SAN items')}</dt><dd>{$configurableOptions.sans|escape} ({$countSAN|escape} {$text->t('validation_page', 'used')})</dd>
                         {/if}
                         {if $configurableOptions.sans_wildcard}
-                            <dt>{$text->t('validation_page', 'Wildcard SAN items')}</dt><dd>{$configurableOptions.sans_wildcard} ({$countSANWildcard} {$text->t('validation_page', 'used')})</dd>
+                            <dt>{$text->t('validation_page', 'Wildcard SAN items')}</dt><dd>{$configurableOptions.sans_wildcard|escape} ({$countSANWildcard|escape} {$text->t('validation_page', 'used')})</dd>
                         {/if}
                     </dl>
                     {if $certificateUsable && !$addonNotice}
-                        <a href="{$whmcs_url}/upgrade.php?type=configoptions&id={$serviceid}" class="tssggs-btn" style="margin-top:14px;">{$text->t('validation_page', 'Purchase additional SANs')}</a>
+                        <a href="{$whmcs_url|escape}/upgrade.php?type=configoptions&id={$serviceid}" class="tssggs-btn" style="margin-top:14px;">{$text->t('validation_page', 'Purchase additional SANs')}</a>
                     {/if}
                 </div>
             {/if}
@@ -313,7 +313,7 @@
 <div class="modal fade" id="tssggsInstallCertificate" tabindex="-1" role="dialog" aria-labelledby="tssggsInstallCertificateLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <form method="POST" action="{$whmcs_url}/clientarea.php?action=productdetails&id={$serviceid}">
+            <form method="POST" action="{$whmcs_url|escape}/clientarea.php?action=productdetails&id={$serviceid}">
                 <input type="hidden" name="mod-action" value="installCertificate">
                 <input type="hidden" name="token" value="{$csrfToken}">
                 <div class="modal-header" style="display: block;">
@@ -350,7 +350,7 @@
             <form method="POST">
                 <input type="hidden" name="mod-action" value="cancel">
                 <input type="hidden" name="token" value="{$csrfToken}">
-                <input type="hidden" name="remoteid" value="{$api_order_id}">
+                <input type="hidden" name="remoteid" value="{$api_order_id|escape}">
                 <div class="modal-header" style="display: block;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                     <h4 class="modal-title" style="text-align: left;" id="myModalCancelLabel">{$text->t('validation_page', 'Cancel Certificate')}</h4>
@@ -373,7 +373,7 @@
             <form method="POST">
                 <input type="hidden" name="mod-action" value="renew">
                 <input type="hidden" name="token" value="{$csrfToken}">
-                <input type="hidden" name="remoteid" value="{$api_order_id}">
+                <input type="hidden" name="remoteid" value="{$api_order_id|escape}">
                 <div class="modal-header" style="display: block;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                     <h4 class="modal-title" style="text-align: left;" id="myModalRenewLabel">{$text->t('validation_page', 'Renew Certificate')}</h4>

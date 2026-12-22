@@ -54,21 +54,21 @@
                                         <label class="control-label" for="C">{$text->t('reissue_page', 'Country')}</label>
                                         <select class="form-control generateCsrInput" id="countryName" name="C">
                                             {foreach $countries as $code => $data}
-                                                <option value="{$code}">{$data.name}</option>
+                                                <option value="{$code|escape}">{$data.name|escape}</option>
                                             {/foreach}
                                         </select>
                                     </div>
                                     <div class="form-group">
                                         <label class="control-label" for="ST">{$text->t('reissue_page', 'State or Province')}</label>
-                                        <input {if $use_profile_data}value="{$client.state}"{/if} class="form-control generateCsrInput" id="stateOrProvinceName" placeholder="{$text->t('reissue_page', 'State or Province')}" name="ST" type="text">
+                                        <input {if $use_profile_data}value="{$client.state|escape:'html':'UTF-8':false}"{/if} class="form-control generateCsrInput" id="stateOrProvinceName" placeholder="{$text->t('reissue_page', 'State or Province')}" name="ST" type="text">
                                     </div>
                                     <div class="form-group">
                                         <label class="control-label" for="L">{$text->t('reissue_page', 'Locality')}</label>
-                                        <input {if $use_profile_data}value="{$client.city}"{/if} class="form-control generateCsrInput" id="localityName" placeholder="{$text->t('reissue_page', 'Locality')}" name="L" type="text">
+                                        <input {if $use_profile_data}value="{$client.city|escape:'html':'UTF-8':false}"{/if} class="form-control generateCsrInput" id="localityName" placeholder="{$text->t('reissue_page', 'Locality')}" name="L" type="text">
                                     </div>
                                     <div class="form-group">
                                         <label class="control-label" for="O">{$text->t('reissue_page', 'Organization')}</label>
-                                        <input {if $use_profile_data}value="{$client.companyname}"{/if} class="form-control generateCsrInput" id="organizationName" placeholder="{$text->t('reissue_page', 'Organization')}" name="O" type="text">
+                                        <input {if $use_profile_data}value="{$client.companyname|escape:'html':'UTF-8':false}"{/if} class="form-control generateCsrInput" id="organizationName" placeholder="{$text->t('reissue_page', 'Organization')}" name="O" type="text">
                                     </div>
                                     <div class="form-group">
                                         <label class="control-label" for="OU">{$text->t('reissue_page', 'Organization Unit')}</label>
@@ -76,11 +76,11 @@
                                     </div>
                                     <div class="form-group"{if $ipProduct} style="display:none;"{/if}>
                                         <label class="control-label" for="CN">{$text->t('reissue_page', 'Common Name')}</label>
-                                        <input {if $use_profile_data}value="{$domain}"{/if} class="form-control generateCsrInput" autocomplete="off" id="commonName" placeholder="{$text->t('reissue_page', 'Common Name')}" name="CN" type="text">
+                                        <input {if $use_profile_data}value="{$domain|escape}"{/if} class="form-control generateCsrInput" autocomplete="off" id="commonName" placeholder="{$text->t('reissue_page', 'Common Name')}" name="CN" type="text">
                                     </div>
                                     <div class="form-group">
                                         <label class="control-label" for="EA">{$text->t('reissue_page', 'Email')}</label>
-                                        <input {if $use_profile_data}value="{$client.email}"{/if} class="form-control generateCsrInput" id="emailAddress" placeholder="{$text->t('reissue_page', 'Email')}" name="EA" type="text">
+                                        <input {if $use_profile_data}value="{$client.email|escape:'html':'UTF-8':false}"{/if} class="form-control generateCsrInput" id="emailAddress" placeholder="{$text->t('reissue_page', 'Email')}" name="EA" type="text">
                                     </div>
                                 </div>
                                 <div class="modal-footer">
@@ -126,7 +126,7 @@
             {/if}
 
             {if $buy_sans_url}
-                <p style="margin:10px 0 20px;">{$text->t('reissue_page', 'reissue_buy_sans_desc')} <a href="{$buy_sans_url}" class="btn btn-default btn-sm">{$text->t('reissue_page', 'reissue_buy_sans')}</a></p>
+                <p style="margin:10px 0 20px;">{$text->t('reissue_page', 'reissue_buy_sans_desc')} <a href="{$buy_sans_url|escape}" class="btn btn-default btn-sm">{$text->t('reissue_page', 'reissue_buy_sans')}</a></p>
             {/if}
 
             {if $sans || $sans_wildcard}
@@ -136,7 +136,7 @@
             {if $sans}
                 <fieldset>
                     <div class="form-group row">
-                        <label class="col-md-4 col-form-label text-md-right" for="inputAdditionalField">{$lang_san}</label>
+                        <label class="col-md-4 col-form-label text-md-right" for="inputAdditionalField">{$lang_san nofilter}</label>
                         <div class="col-md-8">
                             <textarea name="fields[sans_domains]" cols="60" rows="" class="form-control">{$post_san|escape}</textarea> {$text->t('reissue_page', 'desc_san')}
                         </div>
@@ -147,7 +147,7 @@
             {if $sans_wildcard}
                 <fieldset>
                     <div class="form-group row">
-                        <label class="col-md-4 col-form-label text-md-right" for="inputAdditionalField">{$lang_san_wildcard}</label>
+                        <label class="col-md-4 col-form-label text-md-right" for="inputAdditionalField">{$lang_san_wildcard nofilter}</label>
                         <div class="col-md-8">
                             <textarea name="fields[sans_domains_wildcard]" cols="60" rows="" class="form-control">{$post_san_wildcard|escape}</textarea> {$text->t('reissue_page', 'desc_san_wildcard')}
                         </div>
@@ -215,13 +215,13 @@
 
         {if $default_csr_country}
 
-        $('#countryName').val('{$default_csr_country}');
+        $('#countryName').val('{$default_csr_country|escape:'javascript'}');
 
         {/if}
 
         {if $use_profile_data}
 
-        $('#countryName').val('{$client.country}');
+        $('#countryName').val('{$client.country|escape:'javascript'}');
 
         {/if}
 

@@ -3,7 +3,7 @@
 
     <div id="tssggs-lei-alerts">
         {if $flashSuccess}
-            <div class="alert alert-success" role="alert">{$flashSuccess}</div>
+            <div class="alert alert-success" role="alert">{$flashSuccess nofilter}</div>
         {/if}
         {if $flashError}
             <div class="alert alert-danger" role="alert">{$flashError|escape}</div>
@@ -13,13 +13,13 @@
         {/if}
     </div>
 
-    <section class="tssggs-card tssggs-hero tssggs-hero--{$leiTone}">
+    <section class="tssggs-card tssggs-hero tssggs-hero--{$leiTone|escape}">
         <div class="tssggs-hero__head">
             <span class="tssggs-hero__icon">
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>
             </span>
             <div class="tssggs-hero__title">
-                <span class="tssggs-badge tssggs-badge--{$leiTone}">{$leiStatusText|escape}</span>
+                <span class="tssggs-badge tssggs-badge--{$leiTone|escape}">{$leiStatusText|escape}</span>
                 <h3>{$productName|escape}</h3>
                 {if $leiLegalName}
                     <p class="tssggs-hero__domain">{$leiLegalName|escape}</p>
@@ -101,11 +101,11 @@
                 {$text->t('validation_page', 'cardBilling')}
             </h4>
             <dl class="tssggs-dl">
-                <dt>{$text->t('leiValidFrom')}</dt><dd>{if $leiValidFrom}{$leiValidFrom}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('leiValidTill')}</dt><dd>{if $leiValidTill}{$leiValidTill}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $leiOrderedAt}{$leiOrderedAt}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
-                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount}</dd>
+                <dt>{$text->t('leiValidFrom')}</dt><dd>{if $leiValidFrom}{$leiValidFrom|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('leiValidTill')}</dt><dd>{if $leiValidTill}{$leiValidTill|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('smimeOrderedAt')}</dt><dd>{if $leiOrderedAt}{$leiOrderedAt|escape}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue|escape:'html':'UTF-8':false}{else}{$text->t('validation_page', 'NA')}{/if}</dd>
+                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount|escape:'html':'UTF-8':false}</dd>
                 <dt>{$text->t('validation_page', 'BillingCycle')}</dt><dd>{$billing.cycle|escape}</dd>
                 <dt>{$text->t('validation_page', 'StoreAPIOrder')}</dt><dd class="tssggs-mono">{$leiItemId|escape}</dd>
             </dl>

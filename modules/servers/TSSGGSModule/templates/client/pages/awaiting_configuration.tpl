@@ -70,11 +70,11 @@
             </h4>
             <dl class="tssggs-dl">
                 <dt>{$text->t('validation_page', 'RegistrationDate')}</dt>
-                <dd>{if $billing.registration}{$billing.registration}{else}{$text->t('awaiting_configuration', 'N/A')}{/if}</dd>
+                <dd>{if $billing.registration}{$billing.registration|escape:'html':'UTF-8':false}{else}{$text->t('awaiting_configuration', 'N/A')}{/if}</dd>
                 <dt>{$text->t('smimeNextDue')}</dt>
-                <dd>{if $billing.nextDue}{$billing.nextDue}{else}{$text->t('awaiting_configuration', 'N/A')}{/if}</dd>
+                <dd>{if $billing.nextDue}{$billing.nextDue|escape:'html':'UTF-8':false}{else}{$text->t('awaiting_configuration', 'N/A')}{/if}</dd>
                 <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt>
-                <dd>{$billing.amount}</dd>
+                <dd>{$billing.amount|escape:'html':'UTF-8':false}</dd>
                 <dt>{$text->t('validation_page', 'BillingCycle')}</dt>
                 <dd>{$billing.cycle|escape}</dd>
             </dl>

@@ -13,13 +13,13 @@
     {else}{assign var=aisTone value='wait'}{/if}
 
     {* ---------- Hero: subscription state, the way in, and the actions ---------- *}
-    <section class="tssggs-card tssggs-hero tssggs-hero--{$aisTone}">
+    <section class="tssggs-card tssggs-hero tssggs-hero--{$aisTone|escape}">
         <div class="tssggs-hero__head">
             <span class="tssggs-hero__icon">
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
             <div class="tssggs-hero__title">
-                <span class="tssggs-badge tssggs-badge--{$aisTone}">{$aisStatus|capitalize|escape}</span>
+                <span class="tssggs-badge tssggs-badge--{$aisTone|escape}">{$aisStatus|capitalize|escape}</span>
                 <h3>{$productName|escape}</h3>
                 {if $subscription && $subscription->autoinstall_status && $aisInstallMethod != 'acme'}
                     <p class="tssggs-hero__domain">{$text->t('aisAutoinstallStatus')}: {$subscription->autoinstall_status|capitalize|escape}</p>
@@ -60,7 +60,7 @@
                     {/if}
                 {/if}
             </div>
-            {if $endsAtPeriodEnd}<p class="tssggs-note" id="ais-ends-note">{$endsAtPeriodEndNote}</p>{/if}
+            {if $endsAtPeriodEnd}<p class="tssggs-note" id="ais-ends-note">{$endsAtPeriodEndNote nofilter}</p>{/if}
             {if $renewalUnpaid}<p class="tssggs-note" id="ais-renewal-unpaid">{$text->t('subscriptionRenewalUnpaid')}</p>{/if}
         </div>
     </section>

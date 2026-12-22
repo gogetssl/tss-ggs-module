@@ -5,7 +5,6 @@ namespace TSSGGSModule\Server\app\services;
 use TSSGGSModule\Server\app\models\whmcs\Service;
 use TSSGGSModule\Server\app\models\whmcs\SSL;
 use TSSGGSModule\App\Libs\Certificates\CertificateService;
-use TSSGGSModule\App\Libs\Products\ProductSettings;
 use TSSGGSModule\App\Libs\Billing\SanUpgrade;
 use TSSGGSModule\App\Libs\Gateway\SSLTrustCenterApi;
 use TSSGGSModule\App\Repositories\Whmcs\AddonModuleRepository;
@@ -53,40 +52,8 @@ class SSLStepThree
             // a product addon's certificate: its term follows the addon's billing cycle (the service itself is free)
             $serviceDetails['billingcycle'] = \TSSGGSModule\App\Libs\Certificates\AddonCertificates::billingCycleOf((int)$params['serviceid']) ?? $serviceDetails['billingcycle'];
 
-            $billingCycle = 12;
-            switch ($serviceDetails['billingcycle']) {
-                case "Free Account":
-                    $billingCycle = 12;
-                    break;
-                case "One Time":
-                    $billingCycle = 12;
-                    break;
-                case "Monthly":
-                    $billingCycle = 12;
-                    break;
-                case "Quarterly":
-                    $billingCycle = 12;
-                    break;
-                case "Semi-Annually":
-                    $billingCycle = 12;
-                    break;
-                case "Annually":
-                    $billingCycle = 12;
-                    break;
-                case "Biennially":
-                    $billingCycle = 24;
-                    break;
-                case "Triennially":
-                    $billingCycle = 36;
-                    break;
-            }
-
-            // Term set on the Products page wins over the billing cycle (e.g. a monthly billed 1-year certificate)
-            $productMonths = (int)ProductSettings::get($params['packageid'])['months'];
-            if($productMonths > 0)
-            {
-                $billingCycle = $productMonths;
-            }
+            // the term set on the Products page wins over the billing cycle (e.g. a monthly billed 1-year certificate)
+            $term = \TSSGGSModule\App\Libs\Certificates\IncompleteOrder::term($params['packageid'], $serviceDetails['billingcycle']);
 
             $configProduct = (new ProductRepository())->forNewOrder($params['packageid']);
             $addonConfig = (new AddonModuleRepository())->getModuleConfiguration();
@@ -118,7 +85,7 @@ class SSLStepThree
             $orderParams = [
                 'product' => [
                     'id' => $configProduct['product_id'],
-                    'term' => $billingCycle,
+                    'term' => $term,
                 ],
                 'csr' => trim($params['csr']),
                 'common_name' => [

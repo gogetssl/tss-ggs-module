@@ -16,7 +16,7 @@
     </section>
 
     <div id="tssggs-cs-alerts">
-        {if $csError}<div class="alert alert-danger" role="alert">{$csError}</div>{/if}
+        {if $csError}<div class="alert alert-danger" role="alert">{$csError|escape:'html':'UTF-8':false}</div>{/if}
     </div>
 
     {if !$csError}
@@ -30,7 +30,7 @@
             </h4>
             <div class="tssggs-form">
                 {if $csFixedMethod}
-                    <p class="tssggs-note tssggs-note--plain">{$text->t('csDeliveryChosen')} <strong>{$csFixedLabel}{if $csShippingLabel} ({$csShippingLabel|escape}){/if}</strong></p>
+                    <p class="tssggs-note tssggs-note--plain">{$text->t('csDeliveryChosen')} <strong>{$csFixedLabel nofilter}{if $csShippingLabel} ({$csShippingLabel|escape}){/if}</strong></p>
                     <input type="hidden" name="cs_method" value="{$csFixedMethod|escape:'htmlall'}">
                 {else}
                     {if $csRenewal}<p class="tssggs-note tssggs-note--plain">{$text->t('csRenewalInfo')}</p>{/if}
@@ -39,7 +39,7 @@
                         {foreach from=$csMethods key=method item=label name=methods}
                             <label class="tssggs-check">
                                 <input type="radio" name="cs_method" value="{$method|escape:'htmlall'}" required{if ($csPreviousMethod && $method == $csPreviousMethod) || (!$csPreviousMethod && $smarty.foreach.methods.first)} checked{/if}>
-                                <span>{$label}</span>
+                                <span>{$label nofilter}</span>
                             </label>
                         {/foreach}
                     </div>
@@ -166,7 +166,7 @@
         {if $agreement}
             <section class="tssggs-card">
                 <div class="tssggs-form tssggs-agreement">
-                    {if $agreement.text}<p class="tssggs-note tssggs-note--plain">{$agreement.text}</p>{/if}
+                    {if $agreement.text}<p class="tssggs-note tssggs-note--plain">{$agreement.text nofilter}</p>{/if}
                     <label class="tssggs-check">
                         <input type="checkbox" name="agreement" value="1" required>
                         <span>{$text->t('sslConfigAgreement')} {if $agreement.url}<a href="{$agreement.url|escape}" target="_blank" rel="noopener">{$agreement.name|escape}</a>{else}{$agreement.name|escape}{/if}</span>

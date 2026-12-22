@@ -70,7 +70,7 @@
         {if $agreement}
             <section class="tssggs-card">
                 <div class="tssggs-form tssggs-agreement">
-                    {if $agreement.text}<p class="tssggs-note tssggs-note--plain">{$agreement.text}</p>{/if}
+                    {if $agreement.text}<p class="tssggs-note tssggs-note--plain">{$agreement.text nofilter}</p>{/if}
                     <label class="tssggs-check">
                         <input type="checkbox" name="agreement" value="1" required>
                         <span>{$text->t('sslConfigAgreement')} {if $agreement.url}<a href="{$agreement.url|escape}" target="_blank" rel="noopener">{$agreement.name|escape}</a>{else}{$agreement.name|escape}{/if}</span>

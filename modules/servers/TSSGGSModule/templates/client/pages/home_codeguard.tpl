@@ -8,14 +8,14 @@
     {/if}
 
     {* ---------- Hero: licence state and the way into the CodeGuard dashboard ---------- *}
-    <section class="tssggs-card tssggs-hero tssggs-hero--{if $codeGuardOrdered}{$codeGuardTone}{else}wait{/if}">
+    <section class="tssggs-card tssggs-hero tssggs-hero--{if $codeGuardOrdered}{$codeGuardTone|escape}{else}wait{/if}">
         <div class="tssggs-hero__head">
             <span class="tssggs-hero__icon">
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
             </span>
             <div class="tssggs-hero__title">
                 {if $codeGuardOrdered}
-                    <span class="tssggs-badge tssggs-badge--{$codeGuardTone}">{$codeGuardStatus|capitalize|escape}</span>
+                    <span class="tssggs-badge tssggs-badge--{$codeGuardTone|escape}">{$codeGuardStatus|capitalize|escape}</span>
                 {else}
                     <span class="tssggs-badge tssggs-badge--wait">{$text->t('codeGuardNotOrdered')}</span>
                 {/if}
@@ -78,9 +78,9 @@
                 {$text->t('validation_page', 'cardBilling')}
             </h4>
             <dl class="tssggs-dl">
-                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{if $billing.registration}{$billing.registration}{else}-{/if}</dd>
-                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue}{else}-{/if}</dd>
-                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount}</dd>
+                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{if $billing.registration}{$billing.registration|escape:'html':'UTF-8':false}{else}-{/if}</dd>
+                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue|escape:'html':'UTF-8':false}{else}-{/if}</dd>
+                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount|escape:'html':'UTF-8':false}</dd>
                 <dt>{$text->t('validation_page', 'BillingCycle')}</dt><dd>{$billing.cycle|escape}</dd>
             </dl>
         </section>
@@ -95,7 +95,7 @@
             <dl class="tssggs-dl">
                 {foreach from=$codeGuardLicense item=row}
                     {* the label comes from the language file, which Lang has escaped already *}
-                    <dt>{$row.label}</dt><dd>{$row.value|escape}</dd>
+                    <dt>{$row.label nofilter}</dt><dd>{$row.value|escape}</dd>
                 {/foreach}
             </dl>
         </section>

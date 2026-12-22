@@ -75,15 +75,15 @@
                         <tbody>
                         {foreach $approvers as $domain => $emails}
                             <tr>
-                                <td>{$domain}</td>
+                                <td>{$domain|escape}</td>
                                 <td>
-                                    <select name="method[{$domain}]" class="select_method form-control">
-                                        {foreach $dcv_methods as $dcvMethod}<option value="{$dcvMethod}">{$dcvMethod|upper}</option>{/foreach}
+                                    <select name="method[{$domain|escape}]" class="select_method form-control">
+                                        {foreach $dcv_methods as $dcvMethod}<option value="{$dcvMethod|escape}">{$dcvMethod|upper|escape}</option>{/foreach}
                                     </select>
                                 </td>
                                 <td>
-                                    <select name="approver[{$domain}]" class="form-control select_email">
-                                        {$emails}
+                                    <select name="approver[{$domain|escape}]" class="form-control select_email">
+                                        {$emails nofilter}
                                     </select>
                                 </td>
                             </tr>

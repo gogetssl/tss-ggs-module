@@ -392,7 +392,7 @@ trait SslReissueActions
             $options = '';
             foreach($approver['emails'] as $option)
             {
-                $options .= '<option value="' . $option . '">' . $option . '</option>';
+                $options .= '<option value="' . htmlspecialchars((string)$option, ENT_QUOTES) . '">' . htmlspecialchars((string)$option, ENT_QUOTES) . '</option>';
             }
             $results[$approver['domain']] = $options;
         }
@@ -440,7 +440,8 @@ trait SslReissueActions
         catch(\Exception $e)
         {
 
-            return ['json' => ['status' => 'error', 'message' => $e->getMessage()]];
+            // the page puts the message in its error box as HTML; the module's own texts are encoded already
+            return ['json' => ['status' => 'error', 'message' => htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8', false)]];
 
         }
 

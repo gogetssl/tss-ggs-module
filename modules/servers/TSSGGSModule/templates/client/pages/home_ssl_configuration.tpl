@@ -83,12 +83,12 @@
         </h4>
         <div class="tssggs-grid tssggs-grid--flush">
             <dl class="tssggs-dl">
-                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{if $billing.registration}{$billing.registration}{else}-{/if}</dd>
-                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount}</dd>
+                <dt>{$text->t('validation_page', 'RegistrationDate')}</dt><dd>{if $billing.registration}{$billing.registration|escape:'html':'UTF-8':false}{else}-{/if}</dd>
+                <dt>{$text->t('validation_page', 'ReccuringAmount')}</dt><dd>{$billing.amount|escape:'html':'UTF-8':false}</dd>
                 <dt>{$text->t('validation_page', 'PaymentMethod')}</dt><dd>{$billing.paymentMethod|escape}</dd>
             </dl>
             <dl class="tssggs-dl">
-                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue}{else}-{/if}</dd>
+                <dt>{$text->t('smimeNextDue')}</dt><dd>{if $billing.nextDue}{$billing.nextDue|escape:'html':'UTF-8':false}{else}-{/if}</dd>
                 <dt>{$text->t('validation_page', 'BillingCycle')}</dt><dd>{$billing.cycle|escape}</dd>
             </dl>
         </div>
@@ -507,7 +507,7 @@
 
     {if $agreement}
     <div class="tssggs-agreement" style="margin-top:25px;">
-        {if $agreement.text}<div style="margin-bottom:8px;">{$agreement.text}</div>{/if}
+        {if $agreement.text}<div style="margin-bottom:8px;">{$agreement.text nofilter}</div>{/if}
         <label style="font-weight:normal;">
             <input type="checkbox" id="tssggs_agreement" value="1">
             {$text->t('sslConfigAgreement')} {if $agreement.url}<a href="{$agreement.url|escape}" target="_blank" rel="noopener">{$agreement.name|escape}</a>{else}{$agreement.name|escape}{/if}

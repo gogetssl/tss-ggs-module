@@ -60,7 +60,7 @@
         $('input[name="approval_method"]').parents('form').find('label').remove();
 
         let optionsMethod = '';
-        let availableMethod = {/literal}{$available_method_validation}{literal};
+        let availableMethod = {/literal}{$available_method_validation nofilter}{literal};
         for (let index = 0; index < availableMethod.length; ++index) {
             const element = availableMethod[index];
             optionsMethod += '<option value="'+element+'">'+element.toUpperCase()+'</option>';
@@ -101,7 +101,7 @@
 
         {/literal}{foreach $approvers as $domain => $emails}{literal}
 
-        $('.step2-validation-certificate table tbody').append('<tr><td>{/literal}{$domain}{literal}</td><td><select name="method[{/literal}{$domain}{literal}]" class="select_method form-control">'+optionsMethod+'</select></td><td><select name="approver[{/literal}{$domain}{literal}]" class="form-control select_email">{/literal}{$emails}{literal}</select></td></tr>');
+        $('.step2-validation-certificate table tbody').append('<tr><td>{/literal}{$domain|escape|escape:'javascript'}{literal}</td><td><select name="method[{/literal}{$domain|escape|escape:'javascript'}{literal}]" class="select_method form-control">'+optionsMethod+'</select></td><td><select name="approver[{/literal}{$domain|escape|escape:'javascript'}{literal}]" class="form-control select_email">{/literal}{$emails|escape:'javascript' nofilter}{literal}</select></td></tr>');
 
         {/literal}{/foreach}{literal}
 

@@ -5,6 +5,9 @@ namespace TSSGGSModule\Server;
 /**
  * Renders a client area template of the module with the Smarty WHMCS ships. Templates live in templates/client;
  * each gets its variables and $text (Text: {$text->t('key')}), nothing else.
+ *
+ * Every variable is escaped where it is printed: {$x|escape}, in a script {$x|escape:'javascript'}. {$text->t()} is
+ * HTML-safe already. A value that is ready HTML or JSON says so with "nofilter" (tests/Unit/Support/ClientTemplatesTest).
  */
 class View
 {

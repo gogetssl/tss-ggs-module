@@ -20,7 +20,7 @@
     <div class="tssggs-actions">
         <a class="tssggs-btn" href="clientarea.php?action=productdetails&amp;id={$serviceid}">
             <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            {$LANG.clientareabacklink|default:'Back'}
+            {$LANG.clientareabacklink|default:'Back' nofilter}
         </a>
     </div>
 </div>

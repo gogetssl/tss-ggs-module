@@ -69,9 +69,9 @@
                     <tbody>
                     {foreach $domains as $domain}
                         <tr>
-                            <td>{$domain}</td>
+                            <td>{$domain|escape}</td>
                             <td>
-                                <select name="method[{$domain}]" class="select_method form-control">
+                                <select name="method[{$domain|escape}]" class="select_method form-control">
                                     {assign var=currentMethod value=$currentMethods[$domain]|default:''}
                                     {if 'email'|in_array:$available_method_validation}<option value="email"{if $currentMethod == 'email'} selected{/if}>EMAIL</option>{/if}
                                     {if 'dns'|in_array:$available_method_validation}<option value="dns"{if $currentMethod == 'dns'} selected{/if}>DNS</option>{/if}
@@ -82,8 +82,8 @@
                                 </select>
                             </td>
                             <td>
-                                <select name="approver[{$domain}]" class="form-control select_email">
-                                    {$approvers[$domain]}
+                                <select name="approver[{$domain|escape}]" class="form-control select_email">
+                                    {$approvers[$domain] nofilter}
                                 </select>
                             </td>
                         </tr>

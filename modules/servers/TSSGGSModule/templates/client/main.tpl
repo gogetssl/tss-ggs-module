@@ -8,13 +8,13 @@
             {if $error}
                 <div class="alert alert-danger" role="alert">
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    <strong>{$error}</strong>
+                    <strong>{$error|escape:'html':'UTF-8':false}</strong>
                 </div>
             {/if}
             {if $success}
                 <div class="alert alert-success" role="status">
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    <strong>{$success|htmlspecialchars_decode}</strong>
+                    <strong>{$success|htmlspecialchars_decode nofilter}</strong>
                 </div>
             {/if}
             <div data-prototype="error" hidden>
