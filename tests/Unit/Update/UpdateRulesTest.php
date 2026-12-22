@@ -35,6 +35,15 @@ class UpdateRulesTest extends TestCase
         $this->assertStringContainsString("(\$upgraded['status'] ?? '') !== 'success'", $health);
     }
 
+    /** after a rollback the check is answered by the older version's file: before 2.15.0 it reads health.json only */
+    public function testTokenFileFitsTheInstalledVersion(): void
+    {
+        $this->assertSame('health-' . hash('sha256', 'abc') . '.json', Health::tokenFileName('abc', self::source('addons/TSSGGSModule/update-health.php')));
+        $before = "\$file  = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . '.' . strtolower(basename(__DIR__)) . '-update' . DIRECTORY_SEPARATOR . 'health.json';";
+        $this->assertSame('health.json', Health::tokenFileName('abc', $before));
+        $this->assertSame('health.json', Health::tokenFileName('abc', ''));
+    }
+
     /** no answer in time says nothing about the database upgrade: its lock and its record do (item 7) */
     public function testOutcomeOfAnUpgradeWithoutAnswer(): void
     {

@@ -300,10 +300,21 @@ class Health
         return $token;
     }
 
-    /** the file of a token (read by update-health.php) */
+    /**
+     * The file of a token, read by the update-health.php that is installed now. After a rollback that can be the one
+     * of a version before 2.15.0, which knows health.json only
+     */
     protected static function tokenFile($token)
     {
-        return Workdir::path('health-' . hash('sha256', $token) . '.json');
+        $installed = (string)@file_get_contents(Workdir::addonDir() . DIRECTORY_SEPARATOR . 'update-health.php');
+
+        return Workdir::path(self::tokenFileName($token, $installed));
+    }
+
+    /** @param string $healthSource the installed update-health.php */
+    public static function tokenFileName($token, $healthSource): string
+    {
+        return strpos($healthSource, "'health-'") !== false ? 'health-' . hash('sha256', $token) . '.json' : 'health.json';
     }
 
     protected static function callCli($mode, array $params)

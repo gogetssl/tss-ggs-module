@@ -19,6 +19,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { setZipModes } = require('./lib/zipModes');
 
 const SOURCE_NAME  = 'TSSGGSModule';
 const SHORT_NAME   = 'tssggs';
@@ -169,6 +170,7 @@ function build(edition) {
     const zipFile = path.join(root, 'dist', edition.package + '_' + version + '.zip');
     fs.rmSync(zipFile, { force: true });
     execFileSync(TAR, ['-a', '-c', '-f', zipFile, '-C', dir, ...fs.readdirSync(dir)]);
+    setZipModes(zipFile);
     console.log(edition.package + ' ' + version + ' (' + edition.edition + ', folder ' + name + ') -> dist/' + path.basename(zipFile));
 }
 
