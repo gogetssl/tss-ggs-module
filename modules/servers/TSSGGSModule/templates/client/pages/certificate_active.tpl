@@ -2,7 +2,7 @@
 
     {* $success is shown by main.tpl *}
     {if $errors}
-        <div class="alert alert-danger" role="alert">{$errors|escape}</div>
+        <div class="alert alert-danger" role="alert">{$errors|escape:'html':'UTF-8':false}</div>
     {/if}
     {if $issued_message}
         <div class="alert alert-info tssggs-issued-message" role="alert">{$issued_message nofilter}</div>

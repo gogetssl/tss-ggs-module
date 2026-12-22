@@ -386,7 +386,7 @@
                 if (!isNaN(newWildcard) && newWildcard >= 0) { payload['new_sans_wildcard_count'] = newWildcard; }
                 runAction('upgradeConfigOptions', payload, {
                     onError: function (errorMessage) {
-                        $('#acmeUpgradeDomainsError').text(errorMessage).show();
+                        $('#acmeUpgradeDomainsError').text($.alertText(errorMessage)).show();
                     },
                     onSuccess: function () {
                         $('#acmeUpgradeDomainsError').hide().text('');
@@ -403,7 +403,7 @@
                     wildcard_domains: wildcardDomainsInput
                 }, {
                     onError: function (errorMessage) {
-                        $('#acmeAddDomainError').text(errorMessage).show();
+                        $('#acmeAddDomainError').text($.alertText(errorMessage)).show();
                     },
                     onSuccess: function () {
                         $('#acmeAddDomainError').hide().text('');

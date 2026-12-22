@@ -196,7 +196,7 @@
         });
 
         $('body').on('click', '#ais-switch-method', function () {
-            if (!window.confirm('{$text->t('aisSwitchConfirm')|escape:'javascript'}')) {
+            if (!window.confirm($.alertText('{$text->t('aisSwitchConfirm')|escape:'javascript'}'))) {
                 return;
             }
             runAction('changeAisInstallMethod', {ldelim}install_method: $(this).data('method'){rdelim});

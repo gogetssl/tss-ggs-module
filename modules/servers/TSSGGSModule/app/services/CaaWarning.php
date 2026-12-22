@@ -28,7 +28,8 @@ class CaaWarning
         $texts = [];
         foreach(['title', 'intro', 'inherited', 'now', 'add', 'fix', 'gateway', 'gateway_fix'] as $key)
         {
-            $texts[$key] = Text::get('caa_' . $key);
+            // CaaCheck::html() encodes them
+            $texts[$key] = (string)Text::plain('caa_' . $key);
         }
 
         return $texts;

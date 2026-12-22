@@ -4,7 +4,7 @@
 <div class="validate-ssl-unified tssggs-cert">
 
     {if $refreshError}
-        <div class="alert alert-warning" role="alert">{$refreshError|escape}</div>
+        <div class="alert alert-warning" role="alert">{$refreshError|escape:'html':'UTF-8':false}</div>
     {/if}
 
     {* ---------- Hero: licence state and the way into the CodeGuard dashboard ---------- *}

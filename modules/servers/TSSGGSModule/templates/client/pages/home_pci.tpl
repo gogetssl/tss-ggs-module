@@ -6,10 +6,10 @@
             <div class="alert alert-success" role="alert">{$flashSuccess nofilter}</div>
         {/if}
         {if $flashError}
-            <div class="alert alert-danger" role="alert">{$flashError|escape}</div>
+            <div class="alert alert-danger" role="alert">{$flashError|escape:'html':'UTF-8':false}</div>
         {/if}
         {if $refreshError}
-            <div class="alert alert-warning" role="alert">{$text->t('smimeRefreshFailed')} {$refreshError|escape}</div>
+            <div class="alert alert-warning" role="alert">{$text->t('smimeRefreshFailed')} {$refreshError|escape:'html':'UTF-8':false}</div>
         {/if}
     </div>
 
@@ -19,7 +19,7 @@
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></svg>
             </span>
             <div class="tssggs-hero__title">
-                <span class="tssggs-badge tssggs-badge--{$pciTone|escape}">{$pciStatusText|escape}</span>
+                <span class="tssggs-badge tssggs-badge--{$pciTone|escape}">{$pciStatusText|escape:'html':'UTF-8':false}</span>
                 <h3>{$productName|escape}</h3>
                 {if $pciOrganization}
                     <p class="tssggs-hero__domain">
@@ -123,13 +123,13 @@
     $(document).on('click', '#tssggs-pci-show', function () {
         var pass = $('#tssggs-pci-pass'), shown = pass.data('shown');
         pass.text(shown ? '••••••••' : pass.attr('data-secret')).data('shown', !shown);
-        $(this).text(shown ? '{$text->t('pciShow')|escape:'javascript'}' : '{$text->t('pciHide')|escape:'javascript'}');
+        $(this).html(shown ? '{$text->t('pciShow')|escape:'javascript'}' : '{$text->t('pciHide')|escape:'javascript'}');
     });
     $(document).on('click', '[data-tssggs-copy]', function () {
         var el = $($(this).attr('data-tssggs-copy')), btn = $(this), text = el.attr('data-secret') || el.text();
         var done = function () {
-            btn.text('{$text->t('pciCopied')|escape:'javascript'}');
-            window.setTimeout(function () { btn.text('{$text->t('pciCopy')|escape:'javascript'}'); }, 1500);
+            btn.html('{$text->t('pciCopied')|escape:'javascript'}');
+            window.setTimeout(function () { btn.html('{$text->t('pciCopy')|escape:'javascript'}'); }, 1500);
         };
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(text).then(done);
@@ -159,7 +159,7 @@
             }
             window.location.reload();
         }).fail(function () {
-            alerts.html($('<div class="alert alert-danger" role="alert"></div>').text('{$text->t('smimeErrorOccurred')|escape:'javascript'}'));
+            alerts.html($('<div class="alert alert-danger" role="alert"></div>').text($.alertText('{$text->t('smimeErrorOccurred')|escape:'javascript'}')));
             btn.prop('disabled', false);
         });
     });

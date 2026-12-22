@@ -6,10 +6,10 @@
             <div class="alert alert-success" role="alert">{$flashSuccess nofilter}</div>
         {/if}
         {if $flashError}
-            <div class="alert alert-danger" role="alert">{$flashError|escape}</div>
+            <div class="alert alert-danger" role="alert">{$flashError|escape:'html':'UTF-8':false}</div>
         {/if}
         {if $refreshError}
-            <div class="alert alert-warning" role="alert">{$text->t('smimeRefreshFailed')} {$refreshError|escape}</div>
+            <div class="alert alert-warning" role="alert">{$text->t('smimeRefreshFailed')} {$refreshError|escape:'html':'UTF-8':false}</div>
         {/if}
     </div>
 
@@ -19,7 +19,7 @@
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>
             </span>
             <div class="tssggs-hero__title">
-                <span class="tssggs-badge tssggs-badge--{$leiTone|escape}">{$leiStatusText|escape}</span>
+                <span class="tssggs-badge tssggs-badge--{$leiTone|escape}">{$leiStatusText|escape:'html':'UTF-8':false}</span>
                 <h3>{$productName|escape}</h3>
                 {if $leiLegalName}
                     <p class="tssggs-hero__domain">{$leiLegalName|escape}</p>
@@ -164,7 +164,7 @@
 
     $(document).on('click', '#tssggs-lei-confirm', function () {
         var btn = $(this), alerts = $('#tssggs-lei-alerts');
-        if (!window.confirm('{$text->t('leiConfirmAsk')|escape:'javascript'}')) {
+        if (!window.confirm($.alertText('{$text->t('leiConfirmAsk')|escape:'javascript'}'))) {
             return;
         }
         btn.prop('disabled', true);
@@ -182,7 +182,7 @@
             }
             window.location.reload();
         }).fail(function () {
-            alerts.html($('<div class="alert alert-danger" role="alert"></div>').text('{$text->t('smimeErrorOccurred')|escape:'javascript'}'));
+            alerts.html($('<div class="alert alert-danger" role="alert"></div>').text($.alertText('{$text->t('smimeErrorOccurred')|escape:'javascript'}')));
             btn.prop('disabled', false);
         });
     });
@@ -203,7 +203,7 @@
             }
             window.location.reload();
         }).fail(function () {
-            alerts.html($('<div class="alert alert-danger" role="alert"></div>').text('{$text->t('smimeErrorOccurred')|escape:'javascript'}'));
+            alerts.html($('<div class="alert alert-danger" role="alert"></div>').text($.alertText('{$text->t('smimeErrorOccurred')|escape:'javascript'}')));
             btn.prop('disabled', false);
         });
     });

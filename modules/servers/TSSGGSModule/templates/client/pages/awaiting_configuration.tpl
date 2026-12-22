@@ -18,15 +18,15 @@
             </div>
         </div>
         <div class="tssggs-hero__foot">
-            {if $renewalNotice}<p class="tssggs-renewal-notice"><strong>{$renewalNotice|escape}</strong></p>{/if}
+            {if $renewalNotice}<p class="tssggs-renewal-notice"><strong>{$renewalNotice|escape:'html':'UTF-8':false}</strong></p>{/if}
             {if $certificateToken}
                 {* the certificate is bought: its token completes and manages the order in any plugin (IncompleteOrder) *}
                 <div class="tssggs-token">
                     <p class="tssggs-token__title">{$text->t('awaiting_configuration', 'tokenTitle')}</p>
                     <p class="tssggs-token__text">{$text->t('awaiting_configuration', 'tokenText')}</p>
                     <div class="tssggs-token__row">
-                        <input type="text" class="tssggs-token__value tssggs-mono" id="tssggs-token-{$serviceid}" value="{$certificateToken|escape}" readonly aria-label="{$text->t('awaiting_configuration', 'tokenTitle')|escape}">
-                        <button type="button" class="tssggs-btn tssggs-token__copy" data-copy-target="tssggs-token-{$serviceid}" data-copied="{$text->t('awaiting_configuration', 'tokenCopied')|escape}">
+                        <input type="text" class="tssggs-token__value tssggs-mono" id="tssggs-token-{$serviceid}" value="{$certificateToken|escape}" readonly aria-label="{$text->t('awaiting_configuration', 'tokenTitle')}">
+                        <button type="button" class="tssggs-btn tssggs-token__copy" data-copy-target="tssggs-token-{$serviceid}" data-copied="{$text->t('awaiting_configuration', 'tokenCopied')}">
                             <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                             <span>{$text->t('awaiting_configuration', 'tokenCopy')}</span>
                         </button>

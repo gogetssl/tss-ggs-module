@@ -6,10 +6,10 @@
             <div class="alert alert-success" role="alert">{$flashSuccess nofilter}</div>
         {/if}
         {if $flashError}
-            <div class="alert alert-danger" role="alert">{$flashError|escape}</div>
+            <div class="alert alert-danger" role="alert">{$flashError|escape:'html':'UTF-8':false}</div>
         {/if}
         {if $refreshError}
-            <div class="alert alert-warning" role="alert">{$text->t('smimeRefreshFailed')} {$refreshError|escape}</div>
+            <div class="alert alert-warning" role="alert">{$text->t('smimeRefreshFailed')} {$refreshError|escape:'html':'UTF-8':false}</div>
         {/if}
     </div>
 
@@ -23,7 +23,7 @@
                 {/if}
             </span>
             <div class="tssggs-hero__title">
-                <span class="tssggs-badge tssggs-badge--{$smimeTone|escape}">{$smimeStatusText|escape}</span>
+                <span class="tssggs-badge tssggs-badge--{$smimeTone|escape}">{$smimeStatusText|escape:'html':'UTF-8':false}</span>
                 <h3>{$productName|escape}</h3>
 {if $smimeSubject}
                 <p class="tssggs-hero__domain">
@@ -197,7 +197,7 @@
             }
             window.location.reload();
         }).fail(function () {
-            alerts.html($('<div class="alert alert-danger" role="alert"></div>').text('{$text->t('smimeErrorOccurred')|escape:'javascript'}'));
+            alerts.html($('<div class="alert alert-danger" role="alert"></div>').text($.alertText('{$text->t('smimeErrorOccurred')|escape:'javascript'}')));
             btn.prop('disabled', false);
         });
     });

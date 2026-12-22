@@ -340,7 +340,7 @@
         $('input[name="fields[js_custom]"]').hide();
         $('textarea[name="fields[sans_domains]"]').addClass("form-control");
         $('textarea[name="fields[wildcard_san]"]').addClass("form-control");
-        $("#inputCsr").parents(".card-body").find(".alert-info").text("{$text->t('csr_details', 'description')}");
+        $("#inputCsr").parents(".card-body").find(".alert-info").html("{$text->t('csr_details', 'description')}");
         {if !$ask_webserver}
         $("#inputServerType").parent(".form-group").hide();
         $("#inputServerType").val("1000");

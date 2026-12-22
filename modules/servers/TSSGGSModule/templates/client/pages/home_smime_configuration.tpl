@@ -177,7 +177,7 @@
         }
 
         btn.prop('disabled', true);
-        label.text('{$text->t('smimeOrdering')|escape:'javascript'}');
+        label.html('{$text->t('smimeOrdering')|escape:'javascript'}');
 
         $.post('clientarea.php?action=productdetails&id={$serviceid}&json=1', $.param(data), function (ret) {
             var payload;
@@ -191,7 +191,7 @@
                 fail(payload.error || '{$text->t('smimeErrorOccurred')|escape:'javascript'}');
                 return;
             }
-            alerts.html($('<div class="alert alert-success" role="alert"></div>').text((payload.data && payload.data.message) || '{$text->t('smimeOrderedSuccessfully')|escape:'javascript'}'));
+            alerts.html($('<div class="alert alert-success" role="alert"></div>').text($.alertText((payload.data && payload.data.message) || '{$text->t('smimeOrderedSuccessfully')|escape:'javascript'}')));
             window.setTimeout(function () {
                 window.location.href = 'clientarea.php?action=productdetails&id={$serviceid}';
             }, 1200);

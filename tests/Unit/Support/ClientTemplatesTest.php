@@ -80,4 +80,25 @@ class ClientTemplatesTest extends TestCase
         }
         $this->assertSame([], $open);
     }
+
+    /** $text->t() gives HTML: encoded again (or shown as plain text by a script) the client sees "&uuml;" */
+    public function testTextsAreEncodedOnce(): void
+    {
+        $root = realpath(__DIR__ . '/../../../modules/servers/TSSGGSModule/templates/client');
+        $open = [];
+        foreach(array_merge(glob($root . '/*.tpl'), glob($root . '/*/*.tpl'), glob($root . '/../../../../addons/TSSGGSModule/templates/clientarea/*.tpl')) as $file)
+        {
+            foreach(file($file) as $i => $line)
+            {
+                if(preg_match('/\$text->t\([^)]*\)\|escape(?!:\'javascript\')/', $line)
+                    || preg_match('/(?:\.text|confirm|alert)\((?!\$\.alertText)[^;]*?\{\$text->t\(/', $line)
+                    || preg_match('/\{\$(?:\w*[eE]rrors?|\w+Notice|\w+StatusText|statusLabel)\|escape\}/', $line) && strpos($file, 'addons') === false
+                    || preg_match('/\{\$t\.[^}]*\|escape\}/', $line))
+                {
+                    $open[] = basename($file) . ':' . ($i + 1);
+                }
+            }
+        }
+        $this->assertSame([], $open);
+    }
 }

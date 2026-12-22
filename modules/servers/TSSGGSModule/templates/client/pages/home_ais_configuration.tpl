@@ -85,7 +85,7 @@
                 var payload = typeof ret === 'object' ? ret : JSON.parse(String(ret).replace('<JSONRESPONSE#', '').replace('#ENDJSONRESPONSE>', ''));
                 if (payload.result === 'error') {
                     $('#ModAlerts').alerts('error', payload.error || '{$text->t('anErrorOccurred')}');
-                    btn.prop('disabled', false).text('{$text->t('aisSubmitConfiguration')}');
+                    btn.prop('disabled', false).html('{$text->t('aisSubmitConfiguration')}');
                 } else {
                     var msg = (payload.data && payload.data.message) ? payload.data.message : '{$text->t('aisCreatedSuccessfully')}';
                     $('#ModAlerts').alerts('success', msg);

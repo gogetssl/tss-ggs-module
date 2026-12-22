@@ -70,7 +70,7 @@
             <span class="tssggs-step"><span class="tssggs-step__n">4</span> {$text->t('sslStepIssued')}</span>
         </div>
         <div class="tssggs-hero__foot">
-            {if $renewalNotice}<p class="tssggs-renewal-notice"><strong>{$renewalNotice|escape}</strong></p>{/if}
+            {if $renewalNotice}<p class="tssggs-renewal-notice"><strong>{$renewalNotice|escape:'html':'UTF-8':false}</strong></p>{/if}
             <p>{$text->t('sslConfigIntro')}</p>
         </div>
     </section>
@@ -675,7 +675,7 @@
     // ---- Approver emails ----
     function loadApproverEmails(domain, $select, $wrap, emptyOptionText) {
         $wrap.show();
-        $select.html($('<option>').val('').text(lang.loading));
+        $select.html($('<option>').val('').text(decodeEntities(lang.loading)));
         $.post(serviceUrl, { 'mod-action': 'getApproverEmails', 'domain': domain, 'token': '{$csrfToken}' }, function (ret) {
             var emails = [];
             try {
@@ -693,7 +693,7 @@
                     $select.append($('<option>').val(email).text(email));
                 });
             } else {
-                $select.append($('<option>').val('').text(lang.firstSelect));
+                $select.append($('<option>').val('').text(decodeEntities(lang.firstSelect)));
             }
         });
     }

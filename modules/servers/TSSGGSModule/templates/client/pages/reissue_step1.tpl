@@ -16,7 +16,7 @@
 
         {if $errors}
             <div class="alert alert-danger">
-                {$errors|escape}
+                {$errors|escape:'html':'UTF-8':false}
             </div>
         {/if}
 
@@ -24,7 +24,7 @@
 
     
             <div class="alert alert-info">{$text->t('reissue_page', 'desc_page')}</div>
-            {if $ipProduct}<div class="alert alert-warning">{$ip_csr_hint|escape}</div>{/if}
+            {if $ipProduct}<div class="alert alert-warning">{$ip_csr_hint|escape:'html':'UTF-8':false}</div>{/if}
 
             <div class="form-group">
                 <label for="inputCsr" class="text-md-right">{$text->t('reissue_page', 'Certificate Signing Request')}</label>

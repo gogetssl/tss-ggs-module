@@ -6,10 +6,10 @@
             <div class="alert alert-success" role="alert">{$flashSuccess nofilter}</div>
         {/if}
         {if $flashError}
-            <div class="alert alert-danger" role="alert">{$flashError|escape}</div>
+            <div class="alert alert-danger" role="alert">{$flashError|escape:'html':'UTF-8':false}</div>
         {/if}
         {if $refreshError}
-            <div class="alert alert-warning" role="alert">{$text->t('smimeRefreshFailed')} {$refreshError|escape}</div>
+            <div class="alert alert-warning" role="alert">{$text->t('smimeRefreshFailed')} {$refreshError|escape:'html':'UTF-8':false}</div>
         {/if}
     </div>
 
@@ -19,7 +19,7 @@
                 <svg class="tssggs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"/><path d="m8.21 13.89-1.21 7.11 5-3 5 3-1.21-7.12"/></svg>
             </span>
             <div class="tssggs-hero__title">
-                {if $mcOrdered}<span class="tssggs-badge tssggs-badge--{$mcTone|escape}">{$mcStatusText|escape}</span>{/if}
+                {if $mcOrdered}<span class="tssggs-badge tssggs-badge--{$mcTone|escape}">{$mcStatusText|escape:'html':'UTF-8':false}</span>{/if}
                 <h3>{$productName|escape}</h3>
             </div>
         </div>
@@ -107,11 +107,11 @@
         </h4>
         <div class="tssggs-mark">
             <div class="tssggs-mark__logo">
-                {if $mcLogo}<img src="{$mcLogo|escape}" alt="{$text->t('mcLogoAlt')|escape}" width="140" height="140">{else}<span class="tssggs-note tssggs-note--plain">{$text->t('mcNoLogo')}</span>{/if}
+                {if $mcLogo}<img src="{$mcLogo|escape}" alt="{$text->t('mcLogoAlt')}" width="140" height="140">{else}<span class="tssggs-note tssggs-note--plain">{$text->t('mcNoLogo')}</span>{/if}
             </div>
             {if $mcMark}
             <dl class="tssggs-dl tssggs-mark__details">
-                {if $mcMark.typeLabel}<dt>{$text->t('mcMarkType')}</dt><dd>{$mcMark.typeLabel|escape}</dd>{/if}
+                {if $mcMark.typeLabel}<dt>{$text->t('mcMarkType')}</dt><dd>{$mcMark.typeLabel|escape:'html':'UTF-8':false}</dd>{/if}
                 {if $mcMark.registration.number}<dt>{$text->t('mcRegNumber')}</dt><dd class="tssggs-mono">{$mcMark.registration.number|escape}</dd>{/if}
                 {if $mcMark.registration.country}<dt>{$text->t('mcRegCountry')}</dt><dd>{$mcMark.registration.country|escape}</dd>{/if}
                 {if $mcMark.registration.state}<dt>{$text->t('mcRegState')}</dt><dd>{$mcMark.registration.state|escape}</dd>{/if}
@@ -160,7 +160,7 @@
             {if $mcOrg.duns}<dt>{$text->t('mcOrgDuns')}</dt><dd class="tssggs-mono">{$mcOrg.duns|escape}</dd>{/if}
             {/if}
             {foreach $mcContacts as $mcContact}
-            <dt>{$mcContact.label|escape}</dt>
+            <dt>{$mcContact.label|escape:'html':'UTF-8':false}</dt>
             <dd>{$mcContact.name|escape}{if $mcContact.title}, {$mcContact.title|escape}{/if}{if $mcContact.email}<br><a href="mailto:{$mcContact.email|escape}">{$mcContact.email|escape}</a>{/if}{if $mcContact.phone}<br>{$mcContact.phone|escape}{/if}</dd>
             {/foreach}
         </dl>
@@ -241,7 +241,7 @@
             }
             window.location.reload();
         }).fail(function () {
-            alerts.html($('<div class="alert alert-danger" role="alert"></div>').text('{$text->t('smimeErrorOccurred')|escape:'javascript'}'));
+            alerts.html($('<div class="alert alert-danger" role="alert"></div>').text($.alertText('{$text->t('smimeErrorOccurred')|escape:'javascript'}')));
             btn.prop('disabled', false);
         });
     }

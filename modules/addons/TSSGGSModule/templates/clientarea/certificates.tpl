@@ -32,7 +32,7 @@
                     <td>{$service.product|escape}</td>
                     <td>
                         {assign var=statusKey value="status_`$service.status_key`"}
-                        <span class="label {$service.status_class}">{$t.$statusKey|default:$service.status_text|escape}</span>
+                        <span class="label {$service.status_class}">{$t.$statusKey|default:$service.status_text|escape:'html':'UTF-8':false}</span>
                     </td>
                     <td>{if $service.nextduedate && $service.nextduedate != '0000-00-00'}{$service.nextduedate|escape}{else}-{/if}</td>
                     <td class="text-right">

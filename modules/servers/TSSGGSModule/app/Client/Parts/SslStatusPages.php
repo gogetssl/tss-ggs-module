@@ -213,7 +213,7 @@ trait SslStatusPages
         }
         if(isset($_SESSION['mod-error']))
         {
-            $vars['error'] = htmlspecialchars($_SESSION['mod-error']);
+            $vars['error'] = $_SESSION['mod-error'];
             unset($_SESSION['mod-error']);
         }
 
